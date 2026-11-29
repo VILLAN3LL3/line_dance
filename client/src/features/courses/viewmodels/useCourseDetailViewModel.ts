@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { openInNewTab } from "../../../shared/browser/window";
 import { getApiErrorMessage } from "../../../shared/http/apiErrors";
 import {
+  buildChoreographyEditPath,
   useAllChoreographiesQuery,
   useChoreographyCardViewModel,
   useDeleteChoreographyMutation,
@@ -262,7 +263,7 @@ export const useCourseDetailViewModel = () => {
       removeChoreography,
       chooseSong,
       editChoreography: (choreographyId: number) =>
-        openInNewTab(`/choreographies/${choreographyId}?edit=1`),
+        openInNewTab(buildChoreographyEditPath(choreographyId)),
       deleteChoreography: deleteChoreographyEverywhere,
     },
   };

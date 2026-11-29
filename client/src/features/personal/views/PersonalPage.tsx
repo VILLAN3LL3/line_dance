@@ -3,7 +3,7 @@ import "../../../styles/App.css";
 import React from "react";
 import { Navigate } from "react-router-dom";
 
-import { EmptyState, ErrorMessage, LoadingState } from "../../../shared/ui";
+import { confirmAction, EmptyState, ErrorMessage, LoadingState } from "../../../shared/ui";
 import { ChoreographyCard } from "../../choreographies";
 import { PracticeDeck, PracticeLogList, QuickLogPanel } from "../../practice";
 import { RepertoireDashboard } from "../../statistics";
@@ -19,6 +19,11 @@ import { usePersonalViewModel } from "../viewmodels/usePersonalViewModel";
 const PersonalPage: React.FC = () => {
   const { state, actions } = usePersonalViewModel();
   const { activeId, activeSection, choreographies, isLoading, error } = state;
+
+  const handleDelete = (id: number) => {
+    if (!confirmAction("Are you sure you want to delete this choreography?")) return;
+    void actions.deleteChoreography(id);
+  };
 
   if (activeId === null) {
     return <Navigate to={`${PERSONAL_PATH}/${DEFAULT_PERSONAL_SECTION}`} replace />;
@@ -50,6 +55,8 @@ const PersonalPage: React.FC = () => {
             key={choreography.id}
             choreography={choreography}
             cardViewModel={state.cardViewModel}
+            onEdit={actions.editChoreography}
+            onDelete={handleDelete}
           />
         ))}
       </div>

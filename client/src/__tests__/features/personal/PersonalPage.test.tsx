@@ -4,6 +4,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import {
+  deleteChoreography,
   deleteChoreographyLearningStatus,
   searchChoreographies,
   setChoreographyLearningStatus,
@@ -25,6 +26,7 @@ import type { Choreography, LearningStatus } from "../../../types";
 
 vi.mock("../../../features/choreographies/api", () => ({
   searchChoreographies: vi.fn(),
+  deleteChoreography: vi.fn(),
   setChoreographyLearningStatus: vi.fn().mockResolvedValue(undefined),
   deleteChoreographyLearningStatus: vi.fn().mockResolvedValue(undefined),
   deleteChoreographyRating: vi.fn().mockResolvedValue(undefined),
@@ -91,6 +93,7 @@ function renderSection(section: string) {
 describe("PersonalPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(deleteChoreography).mockResolvedValue({ message: "Deleted" });
     vi.mocked(fetchPracticeSuggestions).mockResolvedValue([]);
     vi.mocked(fetchPracticeLog).mockResolvedValue({ data: [], total: 0 });
     vi.mocked(fetchRepertoireStatistics).mockResolvedValue(statistics);
@@ -111,6 +114,71 @@ describe("PersonalPage", () => {
     expect(searchChoreographies).toHaveBeenCalledWith({ learning_status: "wishlist" });
     expect(searchChoreographies).toHaveBeenCalledWith({ learning_status: "learned" });
     expect(await screen.findByRole("heading", { name: "Wishlist (1)" })).toBeInTheDocument();
+  });
+
+  it("opens the editor of a dance in a new tab", async () => {
+    mockLists([makeChoreography(1, "Wished Dance", "wishlist")], []);
+    const openSpy = vi.spyOn(globalThis, "open").mockReturnValue(null);
+    renderSection("wishlist");
+
+    fireEvent.click(await screen.findByRole("link", { name: "Edit" }));
+
+    expect(openSpy).toHaveBeenCalledWith(
+      "/choreographies/1?edit=1",
+      "_blank",
+      "noopener,noreferrer",
+    );
+    openSpy.mockRestore();
+  });
+
+  it.each(["wishlist", "learned"] as const)(
+    "deletes a choreography from %s after confirmation and refreshes the list",
+    async (status) => {
+      let dances = [makeChoreography(1, "Dance", status)];
+      vi.mocked(searchChoreographies).mockImplementation(async (filters) =>
+        page(filters.learning_status === status ? dances : []),
+      );
+      vi.mocked(deleteChoreography).mockImplementation(async () => {
+        dances = [];
+        return { message: "Deleted" };
+      });
+      const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
+      renderSection(status);
+
+      fireEvent.click(await screen.findByRole("button", { name: "Delete choreography" }));
+
+      await waitFor(() => expect(deleteChoreography).toHaveBeenCalledWith(1));
+      await waitFor(() => expect(screen.queryByText("Dance")).not.toBeInTheDocument());
+      expect(confirmSpy).toHaveBeenCalledWith("Are you sure you want to delete this choreography?");
+      confirmSpy.mockRestore();
+    },
+  );
+
+  it("does not delete when confirmation is cancelled", async () => {
+    mockLists([makeChoreography(1, "Dance", "wishlist")], []);
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
+    renderSection("wishlist");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Delete choreography" }));
+
+    expect(deleteChoreography).not.toHaveBeenCalled();
+    expect(screen.getByText("Dance")).toBeInTheDocument();
+    confirmSpy.mockRestore();
+  });
+
+  it("shows a deletion error and keeps the dance", async () => {
+    mockLists([makeChoreography(1, "Dance", "wishlist")], []);
+    vi.mocked(deleteChoreography).mockRejectedValueOnce(new Error("offline"));
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    renderSection("wishlist");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Delete choreography" }));
+
+    expect(await screen.findByText("Failed to delete choreography")).toBeInTheDocument();
+    expect(screen.getByText("Dance")).toBeInTheDocument();
+    confirmSpy.mockRestore();
+    errorSpy.mockRestore();
   });
 
   it("redirects an unknown section to the dashboard", async () => {

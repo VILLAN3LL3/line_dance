@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { browserHistory } from "../../../shared/browser/history";
+import { openInNewTab } from "../../../shared/browser/window";
 import { storage } from "../../../shared/storage/storage";
 import type { Choreography, SearchFilters } from "../../../types";
 import { deleteChoreography, searchChoreographies } from "../api";
@@ -15,6 +16,7 @@ import {
   resolveInitialFilters,
   type DisplayMode,
 } from "../model/search-session";
+import { buildChoreographyEditPath } from "../model/choreography-paths";
 import { choreographyKeys } from "../queryKeys";
 import { useChoreographyCardViewModel } from "./useChoreographyCardViewModel";
 import { useChoreographyTableViewModel } from "./useChoreographyTableViewModel";
@@ -152,8 +154,7 @@ export const useChoreographySearchViewModel = () => {
       showList: () => setView("list"),
       removeChoreography,
       addChoreography: () => void navigate("/choreographies/new"),
-      editChoreography: (id: number) =>
-        void navigate(`/choreographies/${id}`, { state: { editMode: true } }),
+      editChoreography: (id: number) => openInNewTab(buildChoreographyEditPath(id)),
     },
   };
 };

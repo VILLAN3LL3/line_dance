@@ -154,13 +154,19 @@ describe("useChoreographySearchViewModel", () => {
     expect(result.current.state.view).toBe("detail");
   });
 
-  it("navigates to the create and edit pages", async () => {
+  it("navigates to the create page and opens the editor in a new tab", async () => {
     const { result } = renderViewModel();
     await waitFor(() => expect(result.current.state.isLoading).toBe(false));
 
     result.current.actions.addChoreography();
     expect(mockNavigate).toHaveBeenCalledWith("/choreographies/new");
+    const openSpy = vi.spyOn(globalThis, "open").mockReturnValue(null);
     result.current.actions.editChoreography(5);
-    expect(mockNavigate).toHaveBeenCalledWith("/choreographies/5", { state: { editMode: true } });
+    expect(openSpy).toHaveBeenCalledWith(
+      "/choreographies/5?edit=1",
+      "_blank",
+      "noopener,noreferrer",
+    );
+    openSpy.mockRestore();
   });
 });

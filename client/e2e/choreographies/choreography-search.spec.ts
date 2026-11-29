@@ -112,9 +112,13 @@ test.describe("Choreography Search", () => {
     const resultCard = page.locator(".choreography-card", { hasText: name }).first();
     await expect(resultCard).toBeVisible({ timeout: 30_000 });
 
-    await resultCard.getByRole("link", { name: /^Edit$/i }).click();
-    await expect(page.getByRole("button", { name: /Save Choreography/i })).toBeVisible();
-    await expect(page.getByLabel(/Choreography Name/i)).toHaveValue(name);
+    const [editor] = await Promise.all([
+      page.waitForEvent("popup"),
+      resultCard.getByRole("link", { name: /^Edit$/i }).click(),
+    ]);
+    await expect(editor.getByRole("button", { name: /Save Choreography/i })).toBeVisible();
+    await expect(editor.getByLabel(/Choreography Name/i)).toHaveValue(name);
+    await expect(resultCard).toBeVisible();
   });
 
   test("persists display mode and filters after reload", async ({ page, request }) => {

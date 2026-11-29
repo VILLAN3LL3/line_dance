@@ -11,6 +11,7 @@ export type { ChoreographyCardViewModel } from "./viewmodels/useChoreographyCard
 export { default as ChoreographyCreatePage } from "./views/ChoreographyCreatePage";
 export { default as ChoreographyDetailPage } from "./views/ChoreographyDetailPage";
 export { ChoreographyFormListSection } from "./views/form/ChoreographyFormListSection";
+export { buildChoreographyEditPath } from "./model/choreography-paths";
 export { getDefaultSong } from "./model/choreography-songs";
 export { formatSongLabel, resolveSongLinks } from "./model/song-search";
 export { getInformationCategoryIcon } from "./model/choreography-card";

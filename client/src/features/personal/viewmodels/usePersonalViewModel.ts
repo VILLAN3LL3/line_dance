@@ -1,9 +1,13 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 
+import { openInNewTab } from "../../../shared/browser/window";
 import { matchesName } from "../../../shared/utils/search";
 import {
+  buildChoreographyEditPath,
   useChoreographyCardViewModel,
+  useDeleteChoreographyMutation,
   useLearningStatusChoreographiesQuery,
 } from "../../choreographies";
 import { usePracticeViewModel } from "../../practice";
@@ -16,6 +20,9 @@ export const usePersonalViewModel = () => {
   const { section: sectionName } = useParams();
   const activeId = parsePersonalSection(sectionName);
   const [query, setQuery] = useState("");
+  const [actionError, setActionError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const deleteMutation = useDeleteChoreographyMutation();
   const wishlist = useLearningStatusChoreographiesQuery("wishlist");
   const learned = useLearningStatusChoreographiesQuery("learned");
   const cardViewModel = useChoreographyCardViewModel();
@@ -26,6 +33,18 @@ export const usePersonalViewModel = () => {
   const queries = { wishlist, learned };
   const active = activeId !== null && isStatusSection(activeId) ? queries[activeId] : null;
 
+  const deleteChoreography = async (id: number) => {
+    if (deleteMutation.isPending) return;
+    setActionError(null);
+    try {
+      await deleteMutation.mutateAsync(id);
+      await queryClient.invalidateQueries();
+    } catch (error) {
+      console.error(error);
+      setActionError("Failed to delete choreography");
+    }
+  };
+
   return {
     state: {
       /** Null for a name that is no section; the page then redirects to the default one. */
@@ -35,12 +54,16 @@ export const usePersonalViewModel = () => {
       query,
       choreographies: (active?.data ?? []).filter((dance) => matchesName(dance.name, query)),
       isLoading: active?.isPending ?? false,
-      error: active?.isError ? "Failed to load your dances" : null,
+      error: actionError ?? (active?.isError ? "Failed to load your dances" : null),
       cardViewModel,
       practice,
       statistics,
     },
-    actions: { setQuery },
+    actions: {
+      setQuery,
+      editChoreography: (id: number) => openInNewTab(buildChoreographyEditPath(id)),
+      deleteChoreography,
+    },
   };
 };
 
