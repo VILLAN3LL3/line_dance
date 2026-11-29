@@ -12,6 +12,8 @@ interface PracticeFlipCardProps {
   cardViewModel: ChoreographyCardViewModel;
   isSaving: boolean;
   onPractice: (draft: CardPractice) => void;
+  onEdit: (id: number) => void;
+  onDelete: (id: number) => void;
 }
 
 /** The regular choreography card on the front, the flash card information on the back. */
@@ -20,10 +22,19 @@ export const PracticeFlipCard: React.FC<PracticeFlipCardProps> = ({
   cardViewModel,
   isSaving,
   onPractice,
+  onEdit,
+  onDelete,
 }) => (
   <FlipCard
     label={card.choreography.name}
-    front={<ChoreographyCard choreography={card.choreography} cardViewModel={cardViewModel} />}
+    front={
+      <ChoreographyCard
+        choreography={card.choreography}
+        cardViewModel={cardViewModel}
+        onEdit={onEdit}
+        onDelete={onDelete}
+      />
+    }
     back={
       <PracticeCardBack
         choreography={card.choreography}

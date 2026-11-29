@@ -34,7 +34,12 @@ const PersonalPage: React.FC = () => {
     content = (
       <>
         <QuickLogPanel viewModel={state.practice.quickLog} />
-        <PracticeDeck viewModel={state.practice.deck} cardViewModel={state.cardViewModel} />
+        <PracticeDeck
+          viewModel={state.practice.deck}
+          cardViewModel={state.cardViewModel}
+          onEdit={actions.editChoreography}
+          onDelete={handleDelete}
+        />
       </>
     );
   } else if (activeId === "dashboard") {
@@ -69,7 +74,9 @@ const PersonalPage: React.FC = () => {
         <h2>Personal</h2>
       </header>
 
-      {error && isStatusSection(activeId) && <ErrorMessage message={error} />}
+      {error && (isStatusSection(activeId) || activeId === "practice") && (
+        <ErrorMessage message={error} />
+      )}
 
       <div className="list-view">
         <h3 id="personal-section-title" className="personal-section-title">

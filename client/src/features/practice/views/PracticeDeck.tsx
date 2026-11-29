@@ -9,9 +9,16 @@ import { PracticeFlipCard } from "./PracticeFlipCard";
 interface PracticeDeckProps {
   viewModel: PracticeDeckViewModel;
   cardViewModel: ChoreographyCardViewModel;
+  onEdit: (id: number) => void;
+  onDelete: (id: number) => void;
 }
 
-export const PracticeDeck: React.FC<PracticeDeckProps> = ({ viewModel, cardViewModel }) => {
+export const PracticeDeck: React.FC<PracticeDeckProps> = ({
+  viewModel,
+  cardViewModel,
+  onEdit,
+  onDelete,
+}) => {
   const { state, actions } = viewModel;
   const { due, later } = state.deck;
 
@@ -44,6 +51,8 @@ export const PracticeDeck: React.FC<PracticeDeckProps> = ({ viewModel, cardViewM
                 cardViewModel={cardViewModel}
                 isSaving={state.practicingId === card.choreography.id}
                 onPractice={(draft) => void actions.practice(card.choreography, draft)}
+                onEdit={onEdit}
+                onDelete={onDelete}
               />
             ))}
           </div>

@@ -8,6 +8,25 @@ import {
 } from "../helpers/api";
 
 test.describe("Practice flash cards", () => {
+  test("edits and deletes a dance from its practice card", async ({ page, request }) => {
+    const name = `Practice Actions ${Date.now()}`;
+    await createLearnedChoreographyWithoutPractice(request, name);
+    await page.goto("/personal/practice");
+
+    const card = page.locator(".flip-card", { hasText: name });
+    const [editor] = await Promise.all([
+      page.waitForEvent("popup"),
+      card.getByRole("link", { name: "Edit" }).click(),
+    ]);
+    await expect(editor.getByLabel(/Choreography Name/i)).toHaveValue(name);
+    await expect(card).toHaveAttribute("data-flipped", "false");
+    await editor.close();
+
+    page.once("dialog", (dialog) => void dialog.accept());
+    await card.getByRole("button", { name: "Delete choreography" }).click();
+    await expect(card).toHaveCount(0);
+  });
+
   test("flips a learned dance, logs a practice and finds it in the log", async ({
     page,
     request,

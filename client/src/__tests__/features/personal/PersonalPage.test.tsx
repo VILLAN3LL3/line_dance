@@ -330,6 +330,79 @@ describe("PersonalPage", () => {
       ).toBeInTheDocument();
     });
 
+    it("opens editors and deletes from practice cards without flipping them", async () => {
+      let dances = [
+        makeChoreography(2, "Known Dance", "learned"),
+        makeChoreography(3, "Later Dance", "learned"),
+      ];
+      vi.mocked(searchChoreographies).mockImplementation(async (filters) =>
+        page(filters.learning_status === "learned" ? dances : []),
+      );
+      vi.mocked(fetchPracticeSuggestions).mockResolvedValue([
+        summary(2),
+        summary(3, { is_due: false, next_due_on: "2999-01-01", practice_count: 2 }),
+      ]);
+      vi.mocked(deleteChoreography).mockImplementation(async (id) => {
+        dances = dances.filter((dance) => dance.id !== id);
+        return { message: "Deleted" };
+      });
+      const openSpy = vi.spyOn(globalThis, "open").mockReturnValue(null);
+      const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
+      renderSection("practice");
+
+      const due = await screen.findByRole("region", { name: "Due now" });
+      fireEvent.click(within(due).getByRole("link", { name: "Edit" }));
+      expect(openSpy).toHaveBeenCalledWith(
+        "/choreographies/2?edit=1",
+        "_blank",
+        "noopener,noreferrer",
+      );
+      expect(within(due).getByRole("button", { name: "Show back of Known Dance" })).toHaveAttribute(
+        "aria-pressed",
+        "false",
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: /Show dances not due yet/ }));
+      const later = screen.getByRole("region", { name: "Due 2999-01-01" });
+      fireEvent.click(within(later).getByRole("link", { name: "Edit" }));
+      expect(openSpy).toHaveBeenLastCalledWith(
+        "/choreographies/3?edit=1",
+        "_blank",
+        "noopener,noreferrer",
+      );
+      fireEvent.click(within(later).getByRole("button", { name: "Delete choreography" }));
+      expect(deleteChoreography).not.toHaveBeenCalled();
+      expect(
+        within(later).getByRole("button", { name: "Show back of Later Dance" }),
+      ).toHaveAttribute("aria-pressed", "false");
+
+      confirmSpy.mockReturnValue(true);
+      fireEvent.click(within(due).getByRole("button", { name: "Delete choreography" }));
+      await waitFor(() => expect(deleteChoreography).toHaveBeenCalledWith(2));
+      await waitFor(() =>
+        expect(screen.queryByRole("button", { name: "Show back of Known Dance" })).toBeNull(),
+      );
+      expect(screen.getByRole("heading", { name: "Practice (0)" })).toBeInTheDocument();
+      openSpy.mockRestore();
+      confirmSpy.mockRestore();
+    });
+
+    it("shows an error when deleting a practice card fails", async () => {
+      mockLists([], [makeChoreography(2, "Known Dance", "learned")]);
+      vi.mocked(fetchPracticeSuggestions).mockResolvedValue([summary(2)]);
+      vi.mocked(deleteChoreography).mockRejectedValueOnce(new Error("offline"));
+      const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
+      const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+      renderSection("practice");
+
+      fireEvent.click(await screen.findByRole("button", { name: "Delete choreography" }));
+
+      expect(await screen.findByText("Failed to delete choreography")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Show back of Known Dance" })).toBeInTheDocument();
+      confirmSpy.mockRestore();
+      errorSpy.mockRestore();
+    });
+
     it("groups the dances by their due date", async () => {
       mockLists(
         [],
