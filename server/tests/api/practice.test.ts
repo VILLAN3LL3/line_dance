@@ -456,3 +456,40 @@ describe('first practice when a dance is marked as learned', () => {
     expect(await logEntries()).toEqual([]);
   });
 });
+
+describe('GET/PUT /api/practice/settings', () => {
+  it('defaults to every level', async () => {
+    const res = await request(app).get('/api/practice/settings');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ min_level_value: 0 });
+  });
+
+  it('persists the minimum level', async () => {
+    const put = await request(app).put('/api/practice/settings').send({ min_level_value: 40 });
+    expect(put.status).toBe(200);
+    expect(put.body).toEqual({ min_level_value: 40 });
+    expect((await request(app).get('/api/practice/settings')).body).toEqual({
+      min_level_value: 40,
+    });
+  });
+
+  it.each([{}, { min_level_value: -1 }, { min_level_value: 'high' }])(
+    'rejects %j with 400 and keeps the old value',
+    async (body) => {
+      await request(app).put('/api/practice/settings').send({ min_level_value: 40 });
+      const res = await request(app).put('/api/practice/settings').send(body);
+      expect(res.status).toBe(400);
+      expect(res.body.error).toMatch(/min_level_value/);
+      expect((await request(app).get('/api/practice/settings')).body.min_level_value).toBe(40);
+    },
+  );
+
+  it('reports the level value of each suggestion and keeps unconfigured dances in the list', async () => {
+    const id = await createChoreo();
+    await learn(id);
+    await request(app).put('/api/practice/settings').send({ min_level_value: 200 });
+    const res = await request(app).get('/api/practice/suggestions');
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0].level_value).toBeTypeOf('number');
+  });
+});

@@ -213,9 +213,16 @@ orphans. Practicing in a course session does not count automatically.
   entries matching `q` (dance name contains the text, ignoring case; `%` and `_` match literally);
   `400` for an invalid `limit`, `offset` or `q`. `DELETE /api/practice-log/:id` removes one.
 - `GET /api/practice/suggestions` returns every **learned** dance with `last_practiced_on`,
-  `last_note`, `practice_count`, `next_due_on`, `is_due` and `days_overdue`, the most urgent first.
-  The client combines it with the learned choreographies, so no second choreography serialization
-  exists.
+  `last_note`, `practice_count`, `next_due_on`, `is_due`, `days_overdue` and `level_value` (value of the
+  effective level), the most urgent first. The client combines it with the learned choreographies, so no
+  second choreography serialization exists.
+- `GET /api/practice/settings` returns `{ min_level_value }` (0 until configured, meaning every level);
+  `PUT /api/practice/settings` with `{ min_level_value }` (integer 0–1000, otherwise `400`) saves it in
+  the single row of `personal_data.practice_settings` (migration `023_add_practice_settings`). The value is
+  a level value, not a level id, so it survives renamed levels. The suggestions are not filtered on the
+  server: the client (`buildPracticeDeck`) leaves dances whose `level_value` is below the minimum out of
+  the flash card box and of the due count in the menu. Practice log, quick log and dashboard are not
+  affected. The Practice tab offers the setting as a "Minimum level" select above the cards.
 
 Spaced repetition (`server/features/practice/operations.ts`, pure): the interval until the next review
 grows with the number of consecutive `sure` practices; an `unsure` practice starts again at the first

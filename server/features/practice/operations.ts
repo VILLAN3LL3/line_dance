@@ -54,6 +54,8 @@ export type PracticeRow = {
 
 export type PracticeSummary = {
   choreography_id: number;
+  /** Value of the effective level, so clients can apply the minimum level of the box. */
+  level_value: number;
   last_practiced_on: string | null;
   last_note: string | null;
   practice_count: number;
@@ -165,6 +167,7 @@ function summarizeDance(
       urgency: Infinity,
       summary: {
         choreography_id: choreographyId,
+        level_value: levelValue,
         last_practiced_on: null,
         last_note: null,
         practice_count: 0,
@@ -188,6 +191,7 @@ function summarizeDance(
     urgency: (toDayNumber(today) - referenceDay) / Math.max(dueDay - referenceDay, 1),
     summary: {
       choreography_id: choreographyId,
+      level_value: levelValue,
       last_practiced_on: lastPractice?.practiced_on ?? null,
       last_note: lastPractice?.note ?? null,
       practice_count: practices.length,

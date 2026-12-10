@@ -8,6 +8,7 @@ import { searchChoreographies } from "../../features/choreographies/api";
 import {
   fetchPracticeIntervals,
   fetchPracticeLog,
+  fetchPracticeSettings,
   fetchPracticeSuggestions,
 } from "../../features/practice/api";
 import { fetchRepertoireStatistics } from "../../features/statistics/api";
@@ -26,6 +27,7 @@ vi.mock("../../features/choreographies/api", () => ({
 vi.mock("../../features/practice/api", () => ({
   fetchPracticeSuggestions: vi.fn(),
   fetchPracticeIntervals: vi.fn(),
+  fetchPracticeSettings: vi.fn(),
   fetchPracticeLog: vi.fn(),
   logPractice: vi.fn(),
   setPracticeBaseline: vi.fn(),
@@ -33,7 +35,10 @@ vi.mock("../../features/practice/api", () => ({
 }));
 vi.mock("../../features/statistics/api", () => ({ fetchRepertoireStatistics: vi.fn() }));
 vi.mock("../../features/trainers/api", () => ({ getTrainers: vi.fn() }));
-vi.mock("../../features/metadata/api", () => ({ getCountryCodes: vi.fn().mockResolvedValue({}) }));
+vi.mock("../../features/metadata/api", () => ({
+  getCountryCodes: vi.fn().mockResolvedValue({}),
+  getLevels: vi.fn().mockResolvedValue([]),
+}));
 
 const renderAt = (path: string) =>
   render(
@@ -54,6 +59,7 @@ describe("sidebar menu of the personal area", () => {
     });
     vi.mocked(fetchPracticeSuggestions).mockResolvedValue([makeSummary(2), makeSummary(3)]);
     vi.mocked(fetchPracticeIntervals).mockResolvedValue([]);
+    vi.mocked(fetchPracticeSettings).mockResolvedValue({ min_level_value: 0 });
     vi.mocked(fetchPracticeLog).mockResolvedValue({ data: [], total: 0 });
     vi.mocked(fetchRepertoireStatistics).mockResolvedValue(statistics);
     vi.mocked(getTrainers).mockResolvedValue([]);

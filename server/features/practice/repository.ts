@@ -148,6 +148,22 @@ export async function listLearnedPracticeRows(): Promise<PracticeRow[]> {
   );
 }
 
+/** Lowest level value shown in the flash card box; 0 (all levels) until it was configured. */
+export async function getMinLevelValue(): Promise<number> {
+  const row = await getQuery<{ min_level_value: number }>(
+    'SELECT min_level_value FROM personal_data.practice_settings WHERE id = 1',
+  );
+  return row?.min_level_value ?? 0;
+}
+
+export async function saveMinLevelValue(minLevelValue: number): Promise<WriteResult> {
+  return runQuery(
+    `INSERT INTO personal_data.practice_settings (id, min_level_value) VALUES (1, ?)
+     ON CONFLICT(id) DO UPDATE SET min_level_value = excluded.min_level_value`,
+    [minLevelValue],
+  );
+}
+
 export async function deleteOrphanedEntries(): Promise<WriteResult> {
   return runQuery(
     `DELETE FROM personal_data.choreography_practice_log

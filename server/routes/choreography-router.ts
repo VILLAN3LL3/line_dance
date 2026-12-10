@@ -61,12 +61,15 @@ import {
   preparePracticeLog,
   preparePracticeBaseline,
   preparePracticeList,
+  preparePracticeSettings,
   logPractice,
   listPracticeLog,
   deletePracticeEntry,
   getPracticeSuggestions,
   setPracticeBaseline,
   getIntervalTiers,
+  getPracticeSettings,
+  updatePracticeSettings,
 } from './practice.ts';
 
 export function createChoreographyRouter(): Router {
@@ -94,6 +97,8 @@ export function createChoreographyRouter(): Router {
   router.get('/api/practice/suggestions', getPracticeSuggestions);
   router.get('/api/practice/intervals', getIntervalTiers);
   router.post('/api/practice/baseline', preparePracticeBaseline, setPracticeBaseline);
+  router.get('/api/practice/settings', getPracticeSettings);
+  router.put('/api/practice/settings', preparePracticeSettings, updatePracticeSettings);
   router.get('/api/statistics/repertoire', getRepertoireStatistics);
   router.get('/api/levels', getLevels);
   router.post('/api/levels', prepareLevelInput, addLevel);

@@ -12,6 +12,7 @@ import type {
   LogListValidationResult,
   LogPracticeValidationResult,
   PracticeInputError,
+  PracticeSettingsValidationResult,
 } from './validation.ts';
 import * as practice from './repository.ts';
 import type { PracticeLogEntry } from './repository.ts';
@@ -20,6 +21,10 @@ export type LogPracticeRequest =
   LogPracticeValidationResult | { exception: TypeError | RangeError };
 export type BaselineRequest = BaselineValidationResult | { exception: TypeError | RangeError };
 export type LogListRequest = LogListValidationResult | { exception: TypeError | RangeError };
+export type PracticeSettingsRequest =
+  PracticeSettingsValidationResult | { exception: TypeError | RangeError };
+export type PracticeSettings = { min_level_value: number };
+type SettingsResult = { error: PracticeInputError } | { value: PracticeSettings };
 type LogResult =
   | { error: PracticeInputError | 'not_found' | 'future_date' }
   | { value: { logged: number; practiced_on: string } };
@@ -109,4 +114,17 @@ export async function setPracticeBaseline(input: BaselineRequest): Promise<Basel
 
 export function getIntervalTiers(): ReturnType<typeof describeIntervalTiers> {
   return describeIntervalTiers();
+}
+
+export async function getPracticeSettings(): Promise<PracticeSettings> {
+  return { min_level_value: await practice.getMinLevelValue() };
+}
+
+export async function updatePracticeSettings(
+  input: PracticeSettingsRequest,
+): Promise<SettingsResult> {
+  if ('exception' in input) throw input.exception;
+  if ('error' in input) return input;
+  await practice.saveMinLevelValue(input.value.min_level_value);
+  return { value: input.value };
 }

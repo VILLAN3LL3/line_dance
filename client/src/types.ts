@@ -20,6 +20,7 @@ export type {
   PracticeLogEntry,
   PracticeLogPage,
   PracticeLogRequest,
+  PracticeSettings,
   PracticeSummary,
   RepertoireStatistics,
   SavedFilterConfiguration,

@@ -72,6 +72,7 @@ export async function clearAllTables(): Promise<void> {
   await run(db, 'DELETE FROM personal_data.choreography_learning_status');
   await run(db, 'DELETE FROM personal_data.choreography_favorite_songs');
   await run(db, 'DELETE FROM personal_data.choreography_practice_log');
+  await run(db, 'DELETE FROM personal_data.practice_settings');
   // Reset autoincrement counters; sqlite_sequence is created on first insert,
   // so this is a no-op until data has been inserted.
   try {

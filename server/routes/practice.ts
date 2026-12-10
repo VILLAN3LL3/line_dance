@@ -4,6 +4,8 @@ import type {
   BaselineRequest,
   LogListRequest,
   LogPracticeRequest,
+  PracticeSettings,
+  PracticeSettingsRequest,
 } from '../features/practice/flow.ts';
 import type { PracticeSummary } from '../features/practice/operations.ts';
 import type { PracticeLogEntry } from '../features/practice/repository.ts';
@@ -11,6 +13,7 @@ import {
   validateBaseline,
   validateLogList,
   validateLogPractice,
+  validatePracticeSettings,
 } from '../features/practice/validation.ts';
 import { prepareInput } from './prepare-input.ts';
 import { captureError } from '../utils/choreographyRouteErrors.ts';
@@ -28,6 +31,7 @@ const practiceErrors: Record<string, [number, string]> = {
   invalid_limit: [400, 'limit must be an integer between 1 and 500'],
   invalid_offset: [400, 'offset must be a non-negative integer'],
   invalid_query: [400, 'q must be at most 100 characters'],
+  invalid_min_level_value: [400, 'min_level_value must be an integer between 0 and 1000'],
   invalid_id: [400, 'Invalid practice entry id'],
   future_date: [400, 'practiced_on must not be in the future'],
   not_found: [404, 'Choreography or practice entry not found'],
@@ -45,6 +49,8 @@ function sendPracticeError<T>(
 export const preparePracticeLog = prepareInput((req) => req.body, validateLogPractice);
 export const preparePracticeBaseline = prepareInput((req) => req.body, validateBaseline);
 export const preparePracticeList = prepareInput((req) => req.query, validateLogList);
+
+export const preparePracticeSettings = prepareInput((req) => req.body, validatePracticeSettings);
 
 export async function logPractice(
   _req: Request,
@@ -125,4 +131,30 @@ export function getIntervalTiers(
   res: Response<{ tiers: ReturnType<typeof practice.getIntervalTiers> }>,
 ): void {
   res.json({ tiers: practice.getIntervalTiers() });
+}
+
+export async function getPracticeSettings(
+  _req: Request,
+  res: Response<PracticeSettings | ErrorResponse>,
+): Promise<Response | void> {
+  try {
+    res.json(await practice.getPracticeSettings());
+  } catch (error) {
+    captureError(error);
+    res.status(500).json({ error: 'Failed to load practice settings' });
+  }
+}
+
+export async function updatePracticeSettings(
+  _req: Request,
+  res: Response<PracticeSettings | ErrorResponse, { input: PracticeSettingsRequest }>,
+): Promise<Response | void> {
+  try {
+    const result = await practice.updatePracticeSettings(res.locals.input);
+    if ('error' in result) return sendPracticeError(res, result.error);
+    res.json(result.value);
+  } catch (error) {
+    captureError(error);
+    res.status(500).json({ error: 'Failed to save practice settings' });
+  }
 }

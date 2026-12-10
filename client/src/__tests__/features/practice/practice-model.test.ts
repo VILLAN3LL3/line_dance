@@ -16,6 +16,7 @@ import {
   groupLogByDay,
   toggleSelection,
 } from "../../../features/practice/model/practice-log";
+import { buildMinLevelOptions } from "../../../features/practice/model/practice-settings";
 import { buildStepOptions } from "../../../features/practice/model/practice-steps";
 import {
   createQuickLogState,
@@ -67,6 +68,52 @@ describe("buildPracticeDeck", () => {
   it("ignores summaries of dances that are no longer learned", () => {
     const deck = buildPracticeDeck([makeDance(1, "A")], [makeSummary(1), makeSummary(9)]);
     expect([...deck.due, ...deck.later]).toHaveLength(1);
+  });
+});
+
+describe("buildPracticeDeck minimum level", () => {
+  const dances = [makeDance(1, "Easy"), makeDance(2, "Medium"), makeDance(3, "Hard")];
+  const summaries = [
+    makeSummary(1, { level_value: 30 }),
+    makeSummary(2, { level_value: 70 }),
+    makeSummary(3, { level_value: 110 }),
+  ];
+  const names = (deck: ReturnType<typeof buildPracticeDeck>) =>
+    deck.due.map((card) => card.choreography.name);
+
+  it("keeps every dance without a minimum level", () => {
+    expect(names(buildPracticeDeck(dances, summaries))).toEqual(["Easy", "Medium", "Hard"]);
+  });
+
+  it("drops dances below the minimum level and keeps the level itself", () => {
+    expect(names(buildPracticeDeck(dances, summaries, 70))).toEqual(["Medium", "Hard"]);
+  });
+
+  it("shows nothing when no dance reaches the minimum level", () => {
+    const deck = buildPracticeDeck(dances, summaries, 200);
+    expect(deck.due).toEqual([]);
+    expect(deck.later).toEqual([]);
+  });
+});
+
+describe("buildMinLevelOptions", () => {
+  const levels = [
+    { id: 2, name: "Improver", value: 70 },
+    { id: 1, name: "Beginner", value: 30 },
+    { id: 3, name: "Zero", value: 0 },
+    { id: 4, name: "Also Improver", value: 70 },
+  ];
+
+  it("lists all levels first, then the levels by value", () => {
+    expect(buildMinLevelOptions(levels, 0)).toEqual([
+      { value: 0, label: "All levels" },
+      { value: 30, label: "Beginner and above" },
+      { value: 70, label: "Also Improver and above" },
+    ]);
+  });
+
+  it("keeps a saved value that no level has any more selectable", () => {
+    expect(buildMinLevelOptions(levels, 50).map((option) => option.value)).toEqual([0, 30, 50, 70]);
   });
 });
 

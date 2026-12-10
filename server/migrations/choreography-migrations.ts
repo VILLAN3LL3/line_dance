@@ -1092,6 +1092,20 @@ const migrations: Migration[] = [
       );
     },
   },
+  {
+    id: '023_add_practice_settings',
+    up: async () => {
+      // A single row; the level is kept as a value so it survives renamed or re-created levels.
+      await runQuery(
+        `CREATE TABLE IF NOT EXISTS personal_data.practice_settings (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          min_level_value INTEGER NOT NULL DEFAULT 0
+        )`,
+        [],
+        dbName,
+      );
+    },
+  },
 ];
 
 export async function runChoreographyMigrations(): Promise<void> {

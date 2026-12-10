@@ -17,6 +17,7 @@ import {
   validateEntryId,
   validateLogList,
   validateLogPractice,
+  validatePracticeSettings,
 } from '../../features/practice/validation.ts';
 
 const today = '2026-11-24';
@@ -132,6 +133,15 @@ describe('summarizePractice', () => {
   it('is not due before the interval has passed', () => {
     const [summary] = summarizePractice([entry(1, 1, '2026-11-24')], today);
     expect(summary).toMatchObject({ next_due_on: '2026-11-25', is_due: false, days_overdue: -1 });
+  });
+
+  it('reports the level value of the dance', () => {
+    const rows = [entry(1, 1, '2026-11-24', 'sure', 70), { ...entry(2, 2, today), entry_id: null }];
+    const byId = Object.fromEntries(
+      summarizePractice(rows, today).map((summary) => [summary.choreography_id, summary]),
+    );
+    expect(byId[1].level_value).toBe(70);
+    expect(byId[2].level_value).toBe(30);
   });
 
   it('uses the level of the dance for the next due date', () => {
@@ -380,4 +390,22 @@ describe('practice validation', () => {
     expect(validateEntryId('0')).toEqual({ error: 'invalid_id' });
     expect(validateEntryId('1x')).toEqual({ error: 'invalid_id' });
   });
+});
+
+describe('practice settings validation', () => {
+  it('accepts a non-negative integer level value', () => {
+    expect(validatePracticeSettings({ min_level_value: 0 })).toEqual({
+      value: { min_level_value: 0 },
+    });
+    expect(validatePracticeSettings({ min_level_value: 40, extra: 1 })).toEqual({
+      value: { min_level_value: 40 },
+    });
+  });
+
+  it.each([{}, { min_level_value: -1 }, { min_level_value: 1.5 }, { min_level_value: '40' }, null])(
+    'rejects %j',
+    (input) => {
+      expect(validatePracticeSettings(input)).toEqual({ error: 'invalid_min_level_value' });
+    },
+  );
 });

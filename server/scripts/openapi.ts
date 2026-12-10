@@ -519,6 +519,41 @@ export const openApiSpec = {
         },
       },
     },
+    '/api/practice/settings': {
+      get: {
+        tags: ['Practice'],
+        summary: 'Settings of the practice flash card box',
+        responses: {
+          200: {
+            description: 'Current settings; 0 until the minimum level was configured',
+            content: {
+              'application/json': { schema: { $ref: '#/components/schemas/PracticeSettings' } },
+            },
+          },
+        },
+      },
+      put: {
+        tags: ['Practice'],
+        summary: 'Set the minimum level of the flash card box',
+        description:
+          'Learned dances whose effective level value is below `min_level_value` stay out of the flash card box. They keep their practice log and still appear in the other lists and statistics.',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': { schema: { $ref: '#/components/schemas/PracticeSettings' } },
+          },
+        },
+        responses: {
+          200: {
+            description: 'Saved settings',
+            content: {
+              'application/json': { schema: { $ref: '#/components/schemas/PracticeSettings' } },
+            },
+          },
+          400: { $ref: '#/components/responses/BadRequest' },
+        },
+      },
+    },
     '/api/practice/suggestions': {
       get: {
         tags: ['Practice'],
@@ -2153,10 +2188,23 @@ export const openApiSpec = {
         },
         required: ['id', 'choreography_id', 'choreography_name', 'practiced_on', 'confidence'],
       },
+      PracticeSettings: {
+        type: 'object',
+        properties: {
+          min_level_value: {
+            type: 'integer',
+            minimum: 0,
+            maximum: 1000,
+            description: 'Lowest level value shown in the flash card box; 0 shows every level.',
+          },
+        },
+        required: ['min_level_value'],
+      },
       PracticeSummary: {
         type: 'object',
         properties: {
           choreography_id: { type: 'integer' },
+          level_value: { type: 'integer', description: 'Value of the effective level.' },
           last_practiced_on: { type: 'string', format: 'date', nullable: true },
           last_note: { type: 'string', nullable: true },
           practice_count: { type: 'integer' },
@@ -2168,7 +2216,7 @@ export const openApiSpec = {
             description: 'Negative while the dance is not due yet.',
           },
         },
-        required: ['choreography_id', 'practice_count', 'is_due'],
+        required: ['choreography_id', 'level_value', 'practice_count', 'is_due'],
       },
       Choreography: {
         type: 'object',

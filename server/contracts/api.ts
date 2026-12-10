@@ -268,6 +268,8 @@ export type PracticeConfidence = 'sure' | 'unsure';
 /** Practice state of a learned dance (`GET /api/practice/suggestions`). */
 export interface PracticeSummary {
   choreography_id: number;
+  /** Value of the effective level; compare it with `PracticeSettings.min_level_value`. */
+  level_value: number;
   last_practiced_on: string | null;
   last_note: string | null;
   practice_count: number;
@@ -298,6 +300,11 @@ export interface PracticeLogRequest {
   /** Only valid with exactly one dance. */
   song_id?: number | null;
   note?: string | null;
+}
+
+export interface PracticeSettings {
+  /** Dances below this level value stay out of the flash card box; 0 shows every level. */
+  min_level_value: number;
 }
 
 export interface PracticeBaselineRequest {

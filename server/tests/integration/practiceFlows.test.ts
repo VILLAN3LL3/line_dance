@@ -2,16 +2,19 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { setupTestDb, clearAllTables } from '../setup/testDb.ts';
 import { allQuery, runQuery } from '../../scripts/db.ts';
 import {
+  getPracticeSettings,
   getPracticeSuggestions,
   listPracticeLog,
   logPractice,
   removePracticeEntry,
   setPracticeBaseline,
+  updatePracticeSettings,
 } from '../../features/practice/flow.ts';
 import {
   validateBaseline,
   validateLogList,
   validateLogPractice,
+  validatePracticeSettings,
 } from '../../features/practice/validation.ts';
 import { formatLocalDate } from '../../features/practice/operations.ts';
 
@@ -195,5 +198,28 @@ describe('practice baseline flow', () => {
     await setPracticeBaseline(validateBaseline({ choreography_ids: [a], step: 5 }));
     const result = await listPracticeLog(validateLogList({}));
     expect(result).toMatchObject({ value: { data: [{ choreography_id: a, step: 5 }] } });
+  });
+});
+
+describe('practice settings flow', () => {
+  it('shows every level until a minimum level was saved', async () => {
+    expect(await getPracticeSettings()).toEqual({ min_level_value: 0 });
+  });
+
+  it('saves the minimum level and overwrites it on the next save', async () => {
+    await updatePracticeSettings(validatePracticeSettings({ min_level_value: 40 }));
+    expect(await getPracticeSettings()).toEqual({ min_level_value: 40 });
+
+    const result = await updatePracticeSettings(validatePracticeSettings({ min_level_value: 80 }));
+    expect(result).toEqual({ value: { min_level_value: 80 } });
+    expect(await getPracticeSettings()).toEqual({ min_level_value: 80 });
+    const rows = await allQuery('SELECT id FROM personal_data.practice_settings');
+    expect(rows).toHaveLength(1);
+  });
+
+  it('does not save invalid input', async () => {
+    const result = await updatePracticeSettings(validatePracticeSettings({ min_level_value: -5 }));
+    expect(result).toEqual({ error: 'invalid_min_level_value' });
+    expect(await getPracticeSettings()).toEqual({ min_level_value: 0 });
   });
 });

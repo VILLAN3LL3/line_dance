@@ -14,6 +14,7 @@ export interface PracticeDeck {
 /** A learned dance the server did not report yet has no practice entries and is due right away. */
 const unpracticed = (choreography: Choreography): PracticeSummary => ({
   choreography_id: choreography.id,
+  level_value: 0,
   last_practiced_on: null,
   last_note: null,
   practice_count: 0,
@@ -28,14 +29,22 @@ export const EXCLUDED_PRACTICE_RATING = 1;
 /**
  * Pairs the learned dances with their practice state. The server order (most urgent first) is
  * kept; dances without a server summary come first because they were never practiced. Dances
- * rated with one star are left out.
+ * rated with one star and dances below the minimum level value are left out.
  */
 export function buildPracticeDeck(
   allLearned: readonly Choreography[],
-  suggestions: readonly PracticeSummary[],
+  allSuggestions: readonly PracticeSummary[],
+  minLevelValue = 0,
 ): PracticeDeck {
+  const suggestions = allSuggestions.filter((summary) => summary.level_value >= minLevelValue);
+  const belowMinimum = new Set(
+    allSuggestions
+      .filter((summary) => summary.level_value < minLevelValue)
+      .map((summary) => summary.choreography_id),
+  );
   const learned = allLearned.filter(
-    (choreography) => choreography.rating !== EXCLUDED_PRACTICE_RATING,
+    (choreography) =>
+      choreography.rating !== EXCLUDED_PRACTICE_RATING && !belowMinimum.has(choreography.id),
   );
   const summaries = new Map(suggestions.map((summary) => [summary.choreography_id, summary]));
   const dances = new Map(learned.map((choreography) => [choreography.id, choreography]));

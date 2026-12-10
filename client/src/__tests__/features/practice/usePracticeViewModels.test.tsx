@@ -3,11 +3,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
 
 import { searchChoreographies } from "../../../features/choreographies/api";
+import { getLevels } from "../../../features/metadata/api";
 import {
   deletePracticeEntry,
   fetchPracticeLog,
   fetchPracticeIntervals,
+  fetchPracticeSettings,
   fetchPracticeSuggestions,
+  savePracticeSettings,
   setPracticeBaseline,
   logPractice,
 } from "../../../features/practice/api";
@@ -18,8 +21,11 @@ import { createQueryWrapper } from "../../helpers/renderWithQueryClient";
 import { makeDance, makeSummary } from "./testData";
 
 vi.mock("../../../features/choreographies/api", () => ({ searchChoreographies: vi.fn() }));
+vi.mock("../../../features/metadata/api", () => ({ getLevels: vi.fn() }));
 vi.mock("../../../features/practice/api", () => ({
   fetchPracticeSuggestions: vi.fn(),
+  fetchPracticeSettings: vi.fn(),
+  savePracticeSettings: vi.fn(),
   fetchPracticeIntervals: vi.fn(),
   setPracticeBaseline: vi.fn(),
   fetchPracticeLog: vi.fn(),
@@ -38,6 +44,12 @@ beforeEach(() => {
   vi.mocked(fetchPracticeSuggestions).mockResolvedValue([
     makeSummary(2),
     makeSummary(1, { is_due: false, next_due_on: "2999-01-01", practice_count: 1 }),
+  ]);
+  vi.mocked(fetchPracticeSettings).mockResolvedValue({ min_level_value: 0 });
+  vi.mocked(savePracticeSettings).mockImplementation(async (settings) => settings);
+  vi.mocked(getLevels).mockResolvedValue([
+    { id: 1, name: "Beginner", value: 30 },
+    { id: 2, name: "Improver", value: 70 },
   ]);
   vi.mocked(fetchPracticeLog).mockResolvedValue({ data: [], total: 0 });
   vi.mocked(fetchPracticeIntervals).mockResolvedValue([
@@ -58,6 +70,52 @@ describe("usePracticeDeckViewModel", () => {
     expect(result.current.state.deck.later.map((card) => card.choreography.name)).toEqual([
       "Alpha",
     ]);
+  });
+
+  it("hides the dances below the saved minimum level", async () => {
+    vi.mocked(fetchPracticeSettings).mockResolvedValue({ min_level_value: 70 });
+    vi.mocked(fetchPracticeSuggestions).mockResolvedValue([
+      makeSummary(1, { level_value: 30 }),
+      makeSummary(2, { level_value: 70 }),
+    ]);
+    const { wrapper } = createQueryWrapper();
+    const { result } = renderHook(() => usePracticeDeckViewModel(), { wrapper });
+    await waitFor(() => expect(result.current.state.isLoading).toBe(false));
+
+    expect(result.current.state.deck.due.map((card) => card.choreography.name)).toEqual(["Beta"]);
+    expect(result.current.state.minLevelValue).toBe(70);
+    expect(result.current.state.minLevelOptions.map((option) => option.label)).toEqual([
+      "All levels",
+      "Beginner and above",
+      "Improver and above",
+    ]);
+  });
+
+  it("saves a new minimum level and reloads the box", async () => {
+    const { wrapper } = createQueryWrapper();
+    const { result } = renderHook(() => usePracticeDeckViewModel(), { wrapper });
+    await waitFor(() => expect(result.current.state.isLoading).toBe(false));
+
+    vi.mocked(fetchPracticeSettings).mockResolvedValue({ min_level_value: 70 });
+    await act(() => result.current.actions.setMinLevelValue(70));
+
+    expect(savePracticeSettings).toHaveBeenCalledWith({ min_level_value: 70 });
+    await waitFor(() => expect(result.current.state.minLevelValue).toBe(70));
+    expect(fetchPracticeSuggestions).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports a failure to save the minimum level and keeps the old one", async () => {
+    vi.mocked(savePracticeSettings).mockRejectedValue(new Error("nope"));
+    const { wrapper } = createQueryWrapper();
+    const { result } = renderHook(() => usePracticeDeckViewModel(), { wrapper });
+    await waitFor(() => expect(result.current.state.isLoading).toBe(false));
+
+    await act(() => result.current.actions.setMinLevelValue(70));
+
+    await waitFor(() =>
+      expect(result.current.state.settingsError).toBe("Failed to save the minimum level"),
+    );
+    expect(result.current.state.minLevelValue).toBe(0);
   });
 
   it("logs a practice for the card and refreshes the suggestions", async () => {

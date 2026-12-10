@@ -11,7 +11,8 @@ export type PracticeInputError =
   | 'invalid_step'
   | 'invalid_limit'
   | 'invalid_offset'
-  | 'invalid_query';
+  | 'invalid_query'
+  | 'invalid_min_level_value';
 
 export const MAX_BATCH_SIZE = 100;
 export const DEFAULT_LOG_LIMIT = 100;
@@ -133,6 +134,19 @@ export function validateEntryId(rawId: string): { error: 'invalid_id' } | { valu
   return /^\d+$/.test(rawId) && Number(rawId) > 0
     ? { value: Number(rawId) }
     : { error: 'invalid_id' };
+}
+
+const settingsSchema = z.object({ min_level_value: z.number().int().min(0).max(1000) });
+
+export type PracticeSettingsInput = { min_level_value: number };
+export type PracticeSettingsValidationResult =
+  { error: PracticeInputError } | { value: PracticeSettingsInput };
+
+export function validatePracticeSettings(input: unknown): PracticeSettingsValidationResult {
+  const result = settingsSchema.safeParse(input);
+  return result.success
+    ? { value: { min_level_value: result.data.min_level_value } }
+    : { error: 'invalid_min_level_value' };
 }
 
 export type BaselineInput = { choreography_ids: number[]; step: number };

@@ -6,13 +6,15 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
-import type { PracticeBaselineRequest, PracticeLogRequest } from "../../../types";
+import type { PracticeBaselineRequest, PracticeLogRequest, PracticeSettings } from "../../../types";
 import {
   deletePracticeEntry,
   fetchPracticeIntervals,
   fetchPracticeLog,
+  fetchPracticeSettings,
   fetchPracticeSuggestions,
   logPractice,
+  savePracticeSettings,
   setPracticeBaseline,
 } from "../api";
 import { LOG_PAGE_SIZE } from "../model/practice-log";
@@ -20,6 +22,10 @@ import { practiceKeys } from "../queryKeys";
 
 export function usePracticeSuggestionsQuery() {
   return useQuery({ queryKey: practiceKeys.suggestions, queryFn: fetchPracticeSuggestions });
+}
+
+export function usePracticeSettingsQuery() {
+  return useQuery({ queryKey: practiceKeys.settings, queryFn: fetchPracticeSettings });
 }
 
 /** The interval ladder never changes while the app runs, so it is fetched once. */
@@ -67,6 +73,15 @@ export function useSetBaselineMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (request: PracticeBaselineRequest) => setPracticeBaseline(request),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: practiceKeys.all }),
+  });
+}
+
+/** The minimum level changes which dances are in the box, so the suggestions are refreshed too. */
+export function useSavePracticeSettingsMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (settings: PracticeSettings) => savePracticeSettings(settings),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: practiceKeys.all }),
   });
 }

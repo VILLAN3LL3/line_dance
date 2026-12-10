@@ -4,6 +4,7 @@ import type {
   PracticeIntervalTier,
   PracticeLogPage,
   PracticeLogRequest,
+  PracticeSettings,
   PracticeSummary,
 } from "../../types";
 
@@ -44,5 +45,15 @@ export async function setPracticeBaseline(
   request: PracticeBaselineRequest,
 ): Promise<{ updated: number; step: number }> {
   const response = await httpClient.post("/practice/baseline", request);
+  return response.data;
+}
+
+export async function fetchPracticeSettings(): Promise<PracticeSettings> {
+  const response = await httpClient.get("/practice/settings");
+  return response.data;
+}
+
+export async function savePracticeSettings(settings: PracticeSettings): Promise<PracticeSettings> {
+  const response = await httpClient.put("/practice/settings", settings);
   return response.data;
 }

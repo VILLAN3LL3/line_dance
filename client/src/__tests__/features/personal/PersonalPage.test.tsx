@@ -13,8 +13,10 @@ import {
   deletePracticeEntry,
   fetchPracticeLog,
   fetchPracticeIntervals,
+  fetchPracticeSettings,
   fetchPracticeSuggestions,
   logPractice,
+  savePracticeSettings,
   setPracticeBaseline,
 } from "../../../features/practice/api";
 import { fetchRepertoireStatistics } from "../../../features/statistics/api";
@@ -36,6 +38,8 @@ vi.mock("../../../features/statistics/api", () => ({ fetchRepertoireStatistics: 
 vi.mock("../../../features/practice/api", () => ({
   fetchPracticeSuggestions: vi.fn(),
   fetchPracticeIntervals: vi.fn(),
+  fetchPracticeSettings: vi.fn(),
+  savePracticeSettings: vi.fn(),
   setPracticeBaseline: vi.fn(),
   fetchPracticeLog: vi.fn(),
   logPractice: vi.fn(),
@@ -43,6 +47,10 @@ vi.mock("../../../features/practice/api", () => ({
 }));
 vi.mock("../../../features/metadata/api", () => ({
   getCountryCodes: vi.fn().mockResolvedValue({}),
+  getLevels: vi.fn().mockResolvedValue([
+    { id: 1, name: "Beginner", value: 30 },
+    { id: 2, name: "Improver", value: 70 },
+  ]),
 }));
 
 function makeChoreography(
@@ -95,6 +103,8 @@ describe("PersonalPage", () => {
     vi.clearAllMocks();
     vi.mocked(deleteChoreography).mockResolvedValue({ message: "Deleted" });
     vi.mocked(fetchPracticeSuggestions).mockResolvedValue([]);
+    vi.mocked(fetchPracticeSettings).mockResolvedValue({ min_level_value: 0 });
+    vi.mocked(savePracticeSettings).mockImplementation(async (settings) => settings);
     vi.mocked(fetchPracticeLog).mockResolvedValue({ data: [], total: 0 });
     vi.mocked(fetchRepertoireStatistics).mockResolvedValue(statistics);
     vi.mocked(fetchPracticeIntervals).mockResolvedValue([
@@ -283,6 +293,7 @@ describe("PersonalPage", () => {
 
   const summaryOf = (id: number) => ({
     choreography_id: id,
+    level_value: 30,
     last_practiced_on: null,
     last_note: null,
     practice_count: 0,
@@ -294,6 +305,7 @@ describe("PersonalPage", () => {
   describe("practice", () => {
     const summary = (id: number, overrides = {}) => ({
       choreography_id: id,
+      level_value: 30,
       last_practiced_on: null,
       last_note: null,
       practice_count: 0,

@@ -240,6 +240,14 @@ export async function setupChoreographyTestDb(): Promise<Database> {
   )`,
   );
 
+  await run(
+    testDb,
+    `CREATE TABLE IF NOT EXISTS personal_data.practice_settings (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    min_level_value INTEGER NOT NULL DEFAULT 0
+  )`,
+  );
+
   await seedDefaultLevels(testDb);
 
   // Populate test countries data (subset of commonly used countries)
@@ -303,6 +311,7 @@ export async function clearChoreographyTables(): Promise<void> {
   await run(testDb, 'DELETE FROM personal_data.choreography_learning_status');
   await run(testDb, 'DELETE FROM personal_data.choreography_favorite_songs');
   await run(testDb, 'DELETE FROM personal_data.choreography_practice_log');
+  await run(testDb, 'DELETE FROM personal_data.practice_settings');
   await run(testDb, 'DELETE FROM choreography_songs');
   await run(testDb, 'DELETE FROM genres');
   await run(testDb, 'DELETE FROM choreography_information');

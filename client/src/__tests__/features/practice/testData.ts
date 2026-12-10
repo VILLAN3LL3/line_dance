@@ -27,6 +27,7 @@ export function makeDance(
 export function makeSummary(id: number, overrides: Partial<PracticeSummary> = {}): PracticeSummary {
   return {
     choreography_id: id,
+    level_value: 30,
     last_practiced_on: null,
     last_note: null,
     practice_count: 0,
