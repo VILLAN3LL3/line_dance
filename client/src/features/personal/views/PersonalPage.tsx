@@ -5,7 +5,12 @@ import { Navigate } from "react-router-dom";
 
 import { confirmAction, EmptyState, ErrorMessage, LoadingState } from "../../../shared/ui";
 import { ChoreographyCard } from "../../choreographies";
-import { PracticeDeck, PracticeLogList, QuickLogPanel } from "../../practice";
+import {
+  PracticeDeck,
+  PracticeLogList,
+  PracticeMinLevelSelect,
+  QuickLogPanel,
+} from "../../practice";
 import { RepertoireDashboard } from "../../statistics";
 import {
   DEFAULT_PERSONAL_SECTION,
@@ -84,14 +89,17 @@ const PersonalPage: React.FC = () => {
         </h3>
 
         {isSearchableSection(activeId) && (
-          <input
-            type="search"
-            className="personal-search"
-            placeholder="Search dances by name"
-            aria-label="Search dances by name"
-            value={state.query}
-            onChange={(event) => actions.setQuery(event.target.value)}
-          />
+          <div className="personal-toolbar">
+            <input
+              type="search"
+              className="personal-search"
+              placeholder="Search dances by name"
+              aria-label="Search dances by name"
+              value={state.query}
+              onChange={(event) => actions.setQuery(event.target.value)}
+            />
+            {activeId === "practice" && <PracticeMinLevelSelect viewModel={state.practice.deck} />}
+          </div>
         )}
 
         <section aria-labelledby="personal-section-title">{content}</section>

@@ -342,6 +342,31 @@ describe("PersonalPage", () => {
       ).toBeInTheDocument();
     });
 
+    it("saves the minimum level chosen next to the search field", async () => {
+      mockLists([], [makeChoreography(2, "Known Dance", "learned")]);
+      vi.mocked(fetchPracticeSuggestions).mockResolvedValue([summary(2)]);
+      renderSection("practice");
+
+      const select = await screen.findByLabelText("Minimum level");
+      await screen.findByRole("option", { name: "Improver and above" });
+      expect(select.closest(".personal-toolbar")).toContainElement(
+        screen.getByLabelText("Search dances by name"),
+      );
+      fireEvent.change(select, { target: { value: "70" } });
+
+      await waitFor(() =>
+        expect(savePracticeSettings).toHaveBeenCalledWith({ min_level_value: 70 }),
+      );
+    });
+
+    it("offers the minimum level only in the practice section", async () => {
+      mockLists([makeChoreography(1, "Wished", "wishlist")], []);
+      renderSection("wishlist");
+
+      await screen.findByText("Wished");
+      expect(screen.queryByLabelText("Minimum level")).toBeNull();
+    });
+
     it("opens editors and deletes from practice cards without flipping them", async () => {
       let dances = [
         makeChoreography(2, "Known Dance", "learned"),

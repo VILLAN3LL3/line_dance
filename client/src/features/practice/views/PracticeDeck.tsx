@@ -5,7 +5,6 @@ import type { ChoreographyCardViewModel } from "../../choreographies";
 import { groupCardsByDueDate } from "../model/practice-deck";
 import type { PracticeDeckViewModel } from "../viewmodels/usePracticeDeckViewModel";
 import { PracticeFlipCard } from "./PracticeFlipCard";
-import { PracticeMinLevelSelect } from "./PracticeMinLevelSelect";
 
 interface PracticeDeckProps {
   viewModel: PracticeDeckViewModel;
@@ -23,25 +22,13 @@ export const PracticeDeck: React.FC<PracticeDeckProps> = ({
   const { state, actions } = viewModel;
   const { due, later } = state.deck;
 
-  const settings = <PracticeMinLevelSelect viewModel={viewModel} />;
-
   if (state.isLoading) return <LoadingState message="Loading your practice cards..." />;
   if (state.error) return <ErrorMessage message={state.error} />;
   if (due.length + later.length === 0 && state.isFiltered) {
-    return (
-      <>
-        {settings}
-        <EmptyState>No learned dance matches your search.</EmptyState>
-      </>
-    );
+    return <EmptyState>No learned dance matches your search.</EmptyState>;
   }
   if (due.length + later.length === 0 && state.minLevelValue > 0) {
-    return (
-      <>
-        {settings}
-        <EmptyState>No learned dance reaches the minimum level.</EmptyState>
-      </>
-    );
+    return <EmptyState>No learned dance reaches the minimum level.</EmptyState>;
   }
   if (due.length + later.length === 0) {
     return (
@@ -79,7 +66,6 @@ export const PracticeDeck: React.FC<PracticeDeckProps> = ({
 
   return (
     <div className="practice-deck">
-      {settings}
       {state.saveError && <ErrorMessage message={state.saveError} />}
       {(due.length > 0 || !state.isFiltered) && (
         <h3 className="practice-section-title">Time to practice ({due.length})</h3>
