@@ -1106,6 +1106,63 @@ const migrations: Migration[] = [
       );
     },
   },
+  {
+    id: '024_add_forgotten_practice_confidence',
+    up: async () => {
+      await runQuery(
+        'ALTER TABLE personal_data.choreography_practice_log RENAME TO choreography_practice_log_old',
+        [],
+        dbName,
+      );
+      await runQuery(
+        `CREATE TABLE personal_data.choreography_practice_log (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          choreography_id INTEGER NOT NULL,
+          practiced_on TEXT NOT NULL,
+          confidence TEXT NOT NULL DEFAULT 'sure' CHECK (confidence IN ('sure', 'unsure', 'forgotten')),
+          song_id INTEGER,
+          note TEXT,
+          step INTEGER
+        )`,
+        [],
+        dbName,
+      );
+      await runQuery(
+        `INSERT INTO personal_data.choreography_practice_log
+           (id, choreography_id, practiced_on, confidence, song_id, note, step)
+         SELECT id, choreography_id, practiced_on,
+                CASE WHEN confidence = 'unsure' THEN 'forgotten' ELSE confidence END,
+                song_id, note, step
+         FROM personal_data.choreography_practice_log_old`,
+        [],
+        dbName,
+      );
+      await runQuery(
+        `UPDATE personal_data.sqlite_sequence
+         SET seq = MAX(seq, COALESCE((SELECT seq FROM personal_data.sqlite_sequence
+                                      WHERE name = 'choreography_practice_log_old'), 0))
+         WHERE name = 'choreography_practice_log'`,
+        [],
+        dbName,
+      );
+      await runQuery(
+        `INSERT INTO personal_data.sqlite_sequence (name, seq)
+         SELECT 'choreography_practice_log', seq FROM personal_data.sqlite_sequence
+         WHERE name = 'choreography_practice_log_old'
+           AND NOT EXISTS (SELECT 1 FROM personal_data.sqlite_sequence
+                           WHERE name = 'choreography_practice_log')`,
+        [],
+        dbName,
+      );
+      await runQuery('DROP TABLE personal_data.choreography_practice_log_old', [], dbName);
+      await runQuery(
+        `CREATE INDEX personal_data.choreography_practice_log_dance
+         ON choreography_practice_log (choreography_id, practiced_on)`,
+        [],
+        dbName,
+      );
+    },
+  },
 ];
 
 export async function runChoreographyMigrations(): Promise<void> {

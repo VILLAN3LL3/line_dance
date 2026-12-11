@@ -201,7 +201,7 @@ the Personal page is hidden in this section.
 
 Practicing is logged in `personal_data.choreography_practice_log` (migration
 `019_add_choreography_practice_log`): `id`, `choreography_id`, `practiced_on` (`YYYY-MM-DD`, any day
-up to today, so practice can be entered afterwards), `confidence` (`sure` or `unsure`), optional
+up to today, so practice can be entered afterwards), `confidence` (`sure`, `unsure` or `forgotten`), optional
 `song_id` and `note`. There is no cross-database foreign key; the choreography write cleanup removes
 orphans. Practicing in a course session does not count automatically.
 
@@ -225,10 +225,16 @@ orphans. Practicing in a course session does not count automatically.
   affected. The Practice tab offers the setting as a "Minimum level" select above the cards.
 
 Spaced repetition (`server/features/practice/operations.ts`, pure): the interval until the next review
-grows with the number of consecutive `sure` practices; an `unsure` practice starts again at the first
+grows with the number of consecutive `sure` practices; a `forgotten` practice starts again at the first
 step. The higher the effective level (personal level when set, see above), the more often a dance has
 to be repeated, so the early steps are shorter. All levels end at the same step of 182 days, which
 repeats for good: a learned dance stays in the box and comes back at least every half year.
+The card's **Unsure** action schedules extra reviews on each of the next two calendar days, without
+changing the current step. Practices during those days do not advance it, but **Forgotten**
+still resets it. Afterward the normal interval starts from the last
+actual practice. A missed extra day does not cancel the second one. The trigger is recorded in the
+log, so deleting or backdating entries recalculates the schedule. Migration
+`024_add_forgotten_practice_confidence` converts old `unsure` entries to `forgotten`.
 
 | Level (value) | Days after 1, 2, 3 … consecutive `sure` practices |
 |---|---|
@@ -269,6 +275,6 @@ On the client, `client/src/features/practice/` adds the sections "Practice" and 
 personal area. The Practice section is the flash card box: each due dance is a `FlipCard`
 (`shared/ui/FlipCard.tsx`, generic front/back component: hovering a side edge tilts the card, a click on a spot without its own click handler turns it, a visually hidden button is the keyboard equivalent) with the unchanged `ChoreographyCard` on the
 front and `PracticeCardBack` on the back (music, restarts and tags, last practice, count, next due
-date, date, note, "Sure" and "Unsure"). "Log practice" is the quick capture for several dances; its second mode sets dances on an interval step.
+date, note, "Sure", "Unsure" and "Forgotten"). "Log practice" is the quick capture for several dances; its second mode sets dances on an interval step.
 The cards are grouped by due date (`groupCardsByDueDate`: never practiced first, then the oldest date first, the
 order of the server inside a group); dances that are not due yet are folded away behind a button and grouped the same way.

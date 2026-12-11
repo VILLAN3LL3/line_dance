@@ -260,13 +260,13 @@ describe("quickLogReducer", () => {
     state = quickLogReducer(state, { type: "toggle-open" });
     state = quickLogReducer(state, { type: "toggle-dance", id: 3 });
     state = quickLogReducer(state, { type: "set-date", practicedOn: "2026-11-20" });
-    state = quickLogReducer(state, { type: "set-confidence", confidence: "unsure" });
+    state = quickLogReducer(state, { type: "set-confidence", confidence: "forgotten" });
     state = quickLogReducer(state, { type: "set-note", note: "n" });
     expect(state).toMatchObject({
       open: true,
       selected: [3],
       practicedOn: "2026-11-20",
-      confidence: "unsure",
+      confidence: "forgotten",
       note: "n",
     });
     expect(quickLogReducer(state, { type: "saved", today: "2026-11-25" })).toEqual({

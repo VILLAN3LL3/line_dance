@@ -233,7 +233,7 @@ export async function setupChoreographyTestDb(): Promise<Database> {
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     choreography_id INTEGER NOT NULL,
     practiced_on TEXT NOT NULL,
-    confidence TEXT NOT NULL DEFAULT 'sure' CHECK (confidence IN ('sure', 'unsure')),
+    confidence TEXT NOT NULL DEFAULT 'sure' CHECK (confidence IN ('sure', 'unsure', 'forgotten')),
     song_id INTEGER,
     note TEXT,
     step INTEGER

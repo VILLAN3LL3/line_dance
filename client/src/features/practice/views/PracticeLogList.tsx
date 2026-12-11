@@ -10,10 +10,11 @@ interface PracticeLogListProps {
   viewModel: PracticeLogViewModel;
 }
 
-const emojiFor = (entry: PracticeLogEntry): string =>
-  entry.step !== null
-    ? "⏱️"
-    : (CONFIDENCE_OPTIONS.find((option) => option.value === entry.confidence)?.emoji ?? "");
+const emojiFor = (entry: PracticeLogEntry): string => {
+  if (entry.step !== null) return "⏱️";
+  if (entry.confidence === "unsure") return "🔁";
+  return CONFIDENCE_OPTIONS.find((option) => option.value === entry.confidence)?.emoji ?? "";
+};
 
 export const PracticeLogList: React.FC<PracticeLogListProps> = ({ viewModel }) => {
   const { state, actions } = viewModel;
@@ -44,6 +45,7 @@ export const PracticeLogList: React.FC<PracticeLogListProps> = ({ viewModel }) =
                 <span className="practice-log-entry-text">
                   <strong>{entry.choreography_name}</strong>
                   {entry.step !== null && <span> · set to step {entry.step}</span>}
+                  {entry.confidence === "unsure" && <span> · repeat on the next two days</span>}
                   {entry.song_title && <span> · {entry.song_title}</span>}
                   {entry.note && <span className="practice-log-note"> — {entry.note}</span>}
                 </span>

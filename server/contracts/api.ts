@@ -263,7 +263,7 @@ export interface AuthorStats {
   by_level: Record<string, number>;
 }
 
-export type PracticeConfidence = 'sure' | 'unsure';
+export type PracticeConfidence = 'sure' | 'unsure' | 'forgotten';
 
 /** Practice state of a learned dance (`GET /api/practice/suggestions`). */
 export interface PracticeSummary {

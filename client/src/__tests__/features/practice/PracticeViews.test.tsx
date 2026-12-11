@@ -164,16 +164,23 @@ describe("PracticeCardBack", () => {
     fireEvent.change(screen.getByLabelText("Practiced on"), { target: { value: "2026-11-20" } });
     fireEvent.change(screen.getByLabelText("Note"), { target: { value: "restart tricky" } });
     fireEvent.change(screen.getByLabelText("Song"), { target: { value: "11" } });
-    fireEvent.click(screen.getByRole("button", { name: /Unsure/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Forgotten/ }));
 
     expect(onPractice).toHaveBeenCalledWith({
       practicedOn: "2026-11-20",
-      confidence: "unsure",
+      confidence: "forgotten",
       note: "restart tricky",
       songId: 11,
     });
     fireEvent.click(screen.getByRole("button", { name: /Sure/ }));
     expect(onPractice).toHaveBeenLastCalledWith(expect.objectContaining({ confidence: "sure" }));
+    fireEvent.click(screen.getByRole("button", { name: /Unsure/ }));
+    expect(onPractice).toHaveBeenLastCalledWith({
+      practicedOn: "2026-11-20",
+      confidence: "unsure",
+      note: "restart tricky",
+      songId: 11,
+    });
   });
 
   it("only offers a song choice for several songs and disables the buttons while saving", () => {
@@ -189,5 +196,6 @@ describe("PracticeCardBack", () => {
     expect(screen.getByText("No song")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Sure/ })).toBeDisabled();
     expect(screen.getByRole("button", { name: /Unsure/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Forgotten/ })).toBeDisabled();
   });
 });

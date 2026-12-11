@@ -1,4 +1,4 @@
-export const practiceConfidences = ['sure', 'unsure'] as const;
+export const practiceConfidences = ['sure', 'unsure', 'forgotten'] as const;
 export type PracticeConfidence = (typeof practiceConfidences)[number];
 
 /**
@@ -131,15 +131,35 @@ export function baselineIntervalDays(
   return interval + (choreographyId % (window + 1));
 }
 
-/** An entry that sets the step restarts the count there; "unsure" starts again. */
+/** An entry that sets the step restarts the count there; "forgotten" starts again. */
 function streakOf(entries: readonly Pick<PracticeEntry, 'confidence' | 'step'>[]): number {
   return entries.reduce((streak, entry) => {
     if (entry.step !== null) return entry.step;
-    return entry.confidence === 'sure' ? streak + 1 : 0;
+    if (entry.confidence === 'forgotten') return 0;
+    return entry.confidence === 'sure' ? streak + 1 : streak;
   }, 0);
 }
 
-/** "Unsure" starts the sequence again, every "sure" practice moves one step up the intervals. */
+function practiceStreak(entries: readonly PracticeEntry[]): number {
+  let streak = 0;
+  let repeatUntil: number | null = null;
+  for (const entry of entries) {
+    const day = toDayNumber(entry.practiced_on);
+    if (entry.step !== null) {
+      streak = entry.step;
+      repeatUntil = null;
+    } else {
+      if (entry.confidence === 'forgotten') streak = 0;
+      else if (entry.confidence === 'sure' && (repeatUntil === null || day > repeatUntil)) {
+        streak += 1;
+      }
+      if (entry.confidence === 'unsure') repeatUntil = day + 2;
+    }
+  }
+  return streak;
+}
+
+/** "Forgotten" starts the sequence again, every "sure" practice moves one step up the intervals. */
 export function reviewIntervalDays(
   confidences: readonly PracticeConfidence[],
   levelValue: number,
@@ -181,11 +201,28 @@ function summarizeDance(
   const practices = ordered.filter((entry) => entry.step === null);
   const lastPractice = practices.at(-1);
   const referenceDay = toDayNumber(last.practiced_on);
+  const repeatStart = ordered.reduce(
+    (index, entry, current) => (entry.confidence === 'unsure' ? current : index),
+    -1,
+  );
+  const baselineAfterRepeat =
+    repeatStart >= 0 && ordered.slice(repeatStart + 1).some((entry) => entry.step !== null);
+  const repeatDay =
+    repeatStart >= 0 && !baselineAfterRepeat
+      ? toDayNumber(ordered[repeatStart].practiced_on)
+      : null;
   const interval =
     last.step === null
-      ? intervalAtStreak(streakOf(ordered), levelValue)
+      ? intervalAtStreak(practiceStreak(ordered), levelValue)
       : baselineIntervalDays(last.step, levelValue, choreographyId);
-  const dueDay = referenceDay + interval;
+  const normalDueDay = referenceDay + interval;
+  const extraDueDay =
+    repeatDay === null
+      ? Infinity
+      : ([repeatDay + 1, repeatDay + 2].find(
+          (day) => day >= toDayNumber(today) && day > referenceDay,
+        ) ?? Infinity);
+  const dueDay = Math.min(normalDueDay, extraDueDay);
   const overdue = toDayNumber(today) - dueDay;
   return {
     urgency: (toDayNumber(today) - referenceDay) / Math.max(dueDay - referenceDay, 1),

@@ -15,11 +15,13 @@ export const CONFIDENCE_OPTIONS: readonly {
   emoji: string;
 }[] = [
   { value: "sure", label: "Sure", emoji: "✅" },
-  { value: "unsure", label: "Unsure", emoji: "❓" },
+  { value: "forgotten", label: "Forgotten", emoji: "❓" },
 ];
 
 export const describeConfidence = (confidence: PracticeConfidence): string =>
-  CONFIDENCE_OPTIONS.find((option) => option.value === confidence)?.label ?? confidence;
+  confidence === "unsure"
+    ? "Unsure"
+    : (CONFIDENCE_OPTIONS.find((option) => option.value === confidence)?.label ?? confidence);
 
 /** Local calendar day as YYYY-MM-DD, the format of the API and of `<input type="date">`. */
 export function formatLocalDate(date: Date): string {

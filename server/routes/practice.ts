@@ -23,7 +23,7 @@ type ErrorResponse = { error: string };
 const practiceErrors: Record<string, [number, string]> = {
   invalid_choreography_ids: [400, 'choreography_ids must be 1 to 100 positive integers'],
   invalid_date: [400, 'practiced_on must be a valid date (YYYY-MM-DD)'],
-  invalid_confidence: [400, 'confidence must be "sure" or "unsure"'],
+  invalid_confidence: [400, 'confidence must be "sure", "unsure" or "forgotten"'],
   invalid_song: [400, 'song_id must belong to the practiced choreography'],
   invalid_note: [400, 'note must be at most 500 characters'],
   invalid_step: [400, 'step must be an integer between 1 and 14'],

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
 import request from 'supertest';
 import { setupChoreographyTestDb, clearChoreographyTables } from '../setup/testChoreographyDb.ts';
 import app from '../setup/testChoreographyApp.ts';
@@ -31,6 +31,64 @@ async function learn(id: number): Promise<void> {
 }
 
 describe('POST /api/practice-log', () => {
+  it('persists two extra review days and restores the schedule when the entry is deleted', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date(2026, 10, 24, 12));
+      const id = await createChoreo();
+      await learn(id);
+      for (const day of ['2026-11-01', '2026-11-02', '2026-11-03', '2026-11-04']) {
+        expect(
+          (
+            await request(app)
+              .post('/api/practice-log')
+              .send({
+                choreography_ids: [id],
+                practiced_on: day,
+              })
+          ).status,
+        ).toBe(201);
+      }
+      const repeat = await request(app)
+        .post('/api/practice-log')
+        .send({
+          choreography_ids: [id],
+          confidence: 'unsure',
+        });
+      expect(repeat.status).toBe(201);
+      const log = await request(app).get('/api/practice-log');
+      expect(log.body.data[0].confidence).toBe('unsure');
+      const repeatId = log.body.data[0].id;
+      expect((await request(app).get('/api/practice/suggestions')).body[0].next_due_on).toBe(
+        '2026-11-25',
+      );
+
+      vi.setSystemTime(new Date(2026, 10, 25, 12));
+      expect((await request(app).get('/api/practice/suggestions')).body[0].is_due).toBe(true);
+      await request(app)
+        .post('/api/practice-log')
+        .send({ choreography_ids: [id] });
+      expect((await request(app).get('/api/practice/suggestions')).body[0].next_due_on).toBe(
+        '2026-11-26',
+      );
+
+      vi.setSystemTime(new Date(2026, 10, 26, 12));
+      expect((await request(app).get('/api/practice/suggestions')).body[0].is_due).toBe(true);
+      await request(app)
+        .post('/api/practice-log')
+        .send({ choreography_ids: [id] });
+      expect((await request(app).get('/api/practice/suggestions')).body[0].next_due_on).toBe(
+        '2026-12-03',
+      );
+      expect((await request(app).delete(`/api/practice-log/${repeatId}`)).status).toBe(200);
+      expect((await request(app).get('/api/practice/suggestions')).body[0].next_due_on).toBe(
+        '2026-12-10',
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('logs several dances at once and returns 201', async () => {
     const a = await createChoreo('A');
     const b = await createChoreo('B');
@@ -212,7 +270,7 @@ describe('GET /api/practice/suggestions', () => {
     expect(res.body[2].is_due).toBe(false);
   });
 
-  it('an unsure practice makes the dance due again the next day', async () => {
+  it('a forgotten practice makes the dance due again the next day', async () => {
     const id = await createChoreo();
     await learn(id);
     await request(app)
@@ -220,7 +278,7 @@ describe('GET /api/practice/suggestions', () => {
       .send({ choreography_ids: [id], practiced_on: '2020-01-01', confidence: 'sure' });
     await request(app)
       .post('/api/practice-log')
-      .send({ choreography_ids: [id], practiced_on: '2020-01-10', confidence: 'unsure' });
+      .send({ choreography_ids: [id], practiced_on: '2020-01-10', confidence: 'forgotten' });
     const [summary] = (await request(app).get('/api/practice/suggestions')).body;
     expect(summary).toMatchObject({ practice_count: 2, next_due_on: '2020-01-11' });
   });

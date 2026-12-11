@@ -559,7 +559,7 @@ export const openApiSpec = {
         tags: ['Practice'],
         summary: 'Learned dances with their practice state, the most urgent first',
         description:
-          'Intervals grow slowly with the number of consecutive "sure" practices and depend on the effective level (personal level when set): the early steps are shorter for higher levels (Beginner, up to level value 40: 1, 2, 4, 7, 10, 14, 21, 30, 45, 60, 90, 120, 150 days; Improver, up to 80: 1, 2, 3, 5, 8, 12, 18, 26, 38, 55, 80, 115, 150; Intermediate, up to 120: 1, 2, 3, 4, 6, 9, 13, 19, 28, 42, 62, 95, 140; Advanced, above 120: 1, 1, 2, 3, 5, 7, 10, 15, 22, 33, 50, 80, 125). Every level then stays at 182 days (half a year) for good. An "unsure" practice starts again. A learned dance without entries is due immediately.',
+          'Intervals grow slowly with the number of consecutive "sure" practices and depend on the effective level (personal level when set): the early steps are shorter for higher levels (Beginner, up to level value 40: 1, 2, 4, 7, 10, 14, 21, 30, 45, 60, 90, 120, 150 days; Improver, up to 80: 1, 2, 3, 5, 8, 12, 18, 26, 38, 55, 80, 115, 150; Intermediate, up to 120: 1, 2, 3, 4, 6, 9, 13, 19, 28, 42, 62, 95, 140; Advanced, above 120: 1, 1, 2, 3, 5, 7, 10, 15, 22, 33, 50, 80, 125). Every level then stays at 182 days (half a year) for good. A "forgotten" practice starts again. A learned dance without entries is due immediately.',
         responses: {
           200: {
             description: 'Practice suggestions',
@@ -2168,7 +2168,12 @@ export const openApiSpec = {
           'timeline',
         ],
       },
-      PracticeConfidence: { type: 'string', enum: ['sure', 'unsure'], default: 'sure' },
+      PracticeConfidence: {
+        type: 'string',
+        enum: ['sure', 'unsure', 'forgotten'],
+        default: 'sure',
+        description: '"forgotten" resets the interval; "unsure" schedules two extra reviews.',
+      },
       PracticeLogEntry: {
         type: 'object',
         properties: {

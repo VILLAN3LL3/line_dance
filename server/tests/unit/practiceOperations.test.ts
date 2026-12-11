@@ -26,7 +26,7 @@ function entry(
   choreographyId: number,
   id: number,
   practicedOn: string,
-  confidence: 'sure' | 'unsure' = 'sure',
+  confidence: 'sure' | 'unsure' | 'forgotten' = 'sure',
   levelValue = 30,
 ): PracticeRow {
   return {
@@ -60,10 +60,10 @@ describe('review intervals', () => {
     ).toEqual([1, 2, 4, 7, 10, 14, 21, 30, 182]);
   });
 
-  it('starts again after an unsure practice', () => {
-    expect(reviewIntervalDays(['sure', 'sure', 'sure', 'unsure'], 30)).toBe(1);
-    expect(reviewIntervalDays(['sure', 'sure', 'unsure', 'sure'], 30)).toBe(1);
-    expect(reviewIntervalDays(['unsure', 'sure', 'sure'], 30)).toBe(2);
+  it('starts again after a forgotten practice', () => {
+    expect(reviewIntervalDays(['sure', 'sure', 'sure', 'forgotten'], 30)).toBe(1);
+    expect(reviewIntervalDays(['sure', 'sure', 'forgotten', 'sure'], 30)).toBe(1);
+    expect(reviewIntervalDays(['forgotten', 'sure', 'sure'], 30)).toBe(2);
   });
 
   it('repeats higher levels more often', () => {
@@ -103,6 +103,45 @@ describe('review intervals', () => {
 });
 
 describe('summarizePractice', () => {
+  it('schedules both extra days without advancing or resetting the existing interval', () => {
+    const rows = [
+      entry(1, 1, '2026-11-01'),
+      entry(1, 2, '2026-11-02'),
+      entry(1, 3, '2026-11-03'),
+      entry(1, 4, '2026-11-04'),
+      entry(1, 5, '2026-11-24', 'unsure'),
+    ];
+    expect(summarizePractice(rows, '2026-11-24')[0].next_due_on).toBe('2026-11-25');
+    expect(summarizePractice(rows, '2026-11-25')[0].is_due).toBe(true);
+    rows.push(entry(1, 6, '2026-11-25'));
+    expect(summarizePractice(rows, '2026-11-25')[0].next_due_on).toBe('2026-11-26');
+    expect(summarizePractice(rows, '2026-11-26')[0].is_due).toBe(true);
+    rows.push(entry(1, 7, '2026-11-26'));
+    expect(summarizePractice(rows, '2026-11-26')[0].next_due_on).toBe('2026-12-03');
+    rows.push(entry(1, 8, '2026-12-03'));
+    expect(summarizePractice(rows, '2026-12-03')[0].next_due_on).toBe('2026-12-13');
+  });
+
+  it('keeps the second extra day when the first is missed or forgotten', () => {
+    const start = entry(1, 5, '2026-11-24', 'unsure');
+    const history = [entry(1, 1, '2026-11-01'), entry(1, 2, '2026-11-02'), start];
+    expect(summarizePractice(history, '2026-11-26')[0].is_due).toBe(true);
+    const forgotten = [...history, entry(1, 6, '2026-11-25', 'forgotten')];
+    expect(summarizePractice(forgotten, '2026-11-25')[0].next_due_on).toBe('2026-11-26');
+    forgotten.push(entry(1, 7, '2026-11-26'));
+    expect(summarizePractice(forgotten, '2026-11-26')[0].next_due_on).toBe('2026-11-27');
+  });
+
+  it('preserves a baseline through extra reviews and respects later baseline changes', () => {
+    const marker = entry(1, 2, '2026-11-24', 'unsure');
+    const first = entry(1, 3, '2026-11-25');
+    const second = entry(1, 4, '2026-11-26');
+    const rows = [second, baseline(1, 1, '2026-11-01', 5), marker, first];
+    expect(summarizePractice(rows, '2026-11-26')[0].next_due_on).toBe('2026-12-06');
+    rows.push(baseline(1, 5, '2026-11-26', 8));
+    expect(summarizePractice(rows, '2026-11-26')[0].next_due_on).toBe('2026-12-27');
+  });
+
   it('treats a learned dance without entries as due and most urgent', () => {
     const [first, second] = summarizePractice([entry(1, 1, '2026-01-01'), never(2)], today);
     expect(first).toMatchObject({
@@ -175,7 +214,7 @@ describe('summarizePractice', () => {
 
   it('orders late entered practices by date, not by entry order', () => {
     const [summary] = summarizePractice(
-      [entry(1, 5, '2026-11-20', 'unsure'), entry(1, 6, '2026-11-01', 'sure')],
+      [entry(1, 5, '2026-11-20', 'forgotten'), entry(1, 6, '2026-11-01', 'sure')],
       today,
     );
     expect(summary).toMatchObject({ last_practiced_on: '2026-11-20', next_due_on: '2026-11-21' });
@@ -238,8 +277,8 @@ describe('interval step baseline', () => {
     expect(summary.next_due_on).toBe('2027-01-08');
   });
 
-  it('starts again after an unsure practice following the baseline', () => {
-    const rows = [baseline(1, 1, '2026-11-01', 8), entry(1, 2, '2026-11-24', 'unsure')];
+  it('starts again after a forgotten practice following the baseline', () => {
+    const rows = [baseline(1, 1, '2026-11-01', 8), entry(1, 2, '2026-11-24', 'forgotten')];
     expect(summarizePractice(rows, today)[0].next_due_on).toBe('2026-11-25');
   });
 

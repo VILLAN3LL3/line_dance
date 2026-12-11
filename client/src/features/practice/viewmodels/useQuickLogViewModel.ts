@@ -78,7 +78,7 @@ export const useQuickLogViewModel = () => {
       setQuery: (query: string) => dispatch({ type: "set-query", query }),
       toggleDance: (id: number) => dispatch({ type: "toggle-dance", id }),
       setDate: (practicedOn: string) => dispatch({ type: "set-date", practicedOn }),
-      setConfidence: (confidence: "sure" | "unsure") =>
+      setConfidence: (confidence: "sure" | "forgotten") =>
         dispatch({ type: "set-confidence", confidence }),
       setNote: (note: string) => dispatch({ type: "set-note", note }),
       submit,

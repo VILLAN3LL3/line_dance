@@ -166,10 +166,19 @@ export const PracticeCardBack: React.FC<PracticeCardBackProps> = ({
         variant="secondary"
         className="btn-small"
         disabled={isSaving || !practicedOn}
-        title="I was unsure: review again tomorrow"
+        title="Review again on the next two days without resetting the interval"
         onClick={() => practice("unsure")}
       >
-        ❓ Unsure
+        🔁 Unsure
+      </ActionButton>
+      <ActionButton
+        variant="secondary"
+        className="btn-small"
+        disabled={isSaving || !practicedOn}
+        title="I forgot the dance: start the intervals again"
+        onClick={() => practice("forgotten")}
+      >
+        ❓ Forgotten
       </ActionButton>
     </>
   );

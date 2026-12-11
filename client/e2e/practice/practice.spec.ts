@@ -8,6 +8,29 @@ import {
 } from "../helpers/api";
 
 test.describe("Practice flash cards", () => {
+  test("logs Unsure as a two-day review without resetting the interval", async ({
+    page,
+    request,
+  }) => {
+    const name = `Unsure Practice ${Date.now()}`;
+    await createLearnedChoreographyWithoutPractice(request, name);
+    await page.goto("/personal/practice");
+
+    const card = page.locator(".flip-card", { hasText: name });
+    await card.locator(".flip-card-front").getByText("Count/Wall:").click();
+    const saved = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/practice-log") && response.request().method() === "POST",
+    );
+    await card.getByRole("button", { name: "🔁 Unsure", exact: true }).click();
+    expect((await saved).request().postDataJSON()).toMatchObject({ confidence: "unsure" });
+    await expect(card).toHaveCount(0);
+    await personalMenuLink(page, "Practice log").click();
+    await expect(page.locator(".practice-log-entry", { hasText: name })).toContainText(
+      "repeat on the next two days",
+    );
+  });
+
   test("edits and deletes a dance from its practice card", async ({ page, request }) => {
     const name = `Practice Actions ${Date.now()}`;
     await createLearnedChoreographyWithoutPractice(request, name);

@@ -112,7 +112,7 @@ export const QuickLogPanel: React.FC<QuickLogPanelProps> = ({ viewModel }) => {
                         id="practice-quick-log-confidence"
                         value={form.confidence}
                         onChange={(event) =>
-                          actions.setConfidence(event.target.value as "sure" | "unsure")
+                          actions.setConfidence(event.target.value as "sure" | "forgotten")
                         }
                       >
                         {CONFIDENCE_OPTIONS.map((option) => (

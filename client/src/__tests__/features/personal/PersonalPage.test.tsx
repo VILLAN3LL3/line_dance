@@ -476,13 +476,13 @@ describe("PersonalPage", () => {
 
       fireEvent.click(await screen.findByRole("button", { name: "Show back of Known Dance" }));
       fireEvent.change(screen.getByLabelText("Practiced on"), { target: { value: "2026-11-20" } });
-      fireEvent.click(screen.getByRole("button", { name: /Unsure/ }));
+      fireEvent.click(screen.getByRole("button", { name: /Forgotten/ }));
 
       await waitFor(() => {
         expect(logPractice).toHaveBeenCalledWith({
           choreography_ids: [2],
           practiced_on: "2026-11-20",
-          confidence: "unsure",
+          confidence: "forgotten",
         });
       });
     });
@@ -571,7 +571,7 @@ describe("PersonalPage", () => {
             choreography_id: 2,
             choreography_name: "Known Dance",
             practiced_on: "2026-11-20",
-            confidence: "unsure",
+            confidence: "forgotten",
             note: "turn",
             song_id: null,
             song_title: null,
