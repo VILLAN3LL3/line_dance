@@ -96,7 +96,12 @@ test.describe("Choreography Detail", () => {
     const [{ id }] = (await search.json()).data;
     await page.goto(`/choreographies/${id}`);
     await expect(page.locator(".music-section .song-name").first()).toHaveText("Alternative Song");
+    const alternatives = page.getByRole("button", { name: "Alternative songs (1)" });
+    await expect(alternatives).toHaveAttribute("aria-expanded", "false");
+    await alternatives.click();
     await expect(page.locator(".alternative-songs")).toContainText("Main Artist - Main Song");
+    await alternatives.click();
+    await expect(page.getByText("Main Artist - Main Song")).toBeHidden();
   });
 
   test("supports delete action", async ({ page, request }) => {

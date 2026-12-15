@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 
 import type { ChoreographySong } from "../../../../types";
 import { splitSongs } from "../../model/choreography-songs";
@@ -13,6 +13,7 @@ const MusicSummary: React.FC<{ song: ChoreographySong }> = ({ song }) => {
 
 /** The favorite (otherwise first) song prominently, alternatives only when there are any. */
 export const ChoreographySongs: React.FC<{ songs: ChoreographySong[] }> = ({ songs }) => {
+  const [isExpanded, setIsExpanded] = useState(false);
   const { primary, alternatives } = splitSongs(songs);
   if (!primary) return null;
 
@@ -22,17 +23,30 @@ export const ChoreographySongs: React.FC<{ songs: ChoreographySong[] }> = ({ son
       <MusicSummary song={primary} />
       {alternatives.length > 0 && (
         <div className="alternative-songs">
-          <strong>Alternative songs:</strong>
-          <ul>
-            {alternatives.map((song) => (
-              <li key={song.id}>
-                <span className="song-name">{formatSongLabel(song)}</span>
-                {song.note?.trim() && <span className="song-note">{song.note.trim()}</span>}
-                <MusicSummary song={song} />
-                <SongSearchButtons song={song} compact />
-              </li>
-            ))}
-          </ul>
+          <button
+            type="button"
+            className="authors-toggle alternative-songs-toggle"
+            aria-expanded={isExpanded}
+            onClick={(event) => {
+              event.stopPropagation();
+              setIsExpanded((current) => !current);
+            }}
+          >
+            Alternative songs ({alternatives.length}){" "}
+            <span aria-hidden="true">{isExpanded ? "▴" : "▾"}</span>
+          </button>
+          {isExpanded && (
+            <ul>
+              {alternatives.map((song) => (
+                <li key={song.id}>
+                  <span className="song-name">{formatSongLabel(song)}</span>
+                  {song.note?.trim() && <span className="song-note">{song.note.trim()}</span>}
+                  <MusicSummary song={song} />
+                  <SongSearchButtons song={song} compact />
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
     </div>

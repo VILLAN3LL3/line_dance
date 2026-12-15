@@ -16,24 +16,23 @@ export const SongSearchButtons: React.FC<SongSearchButtonsProps> = ({ song, comp
   const { youtubeUrl, spotifyUrl } = resolveSongLinks(song);
   const note = song.note?.trim();
   const links = [
-    { url: youtubeUrl, name: "YouTube", className: "btn-youtube" },
-    { url: spotifyUrl, name: "Spotify", className: "btn-spotify" },
+    { url: youtubeUrl, name: "YouTube" },
+    { url: spotifyUrl, name: "Spotify" },
   ].flatMap(({ url, ...link }) => (url ? [{ ...link, url }] : []));
 
   if (compact) {
     return (
       <div className="song-search-buttons-compact">
-        {links.map(({ url, name, className }) => (
-          <button
+        {links.map(({ url, name }) => (
+          <ActionButton
             key={name}
-            type="button"
+            variant="primary"
             onClick={() => openInNewTab(url)}
-            className={className}
             aria-label={`Open "${label}" on ${name}`}
             title={`Open on ${name}: ${label}`}
           >
             🔎 {name}
-          </button>
+          </ActionButton>
         ))}
       </div>
     );

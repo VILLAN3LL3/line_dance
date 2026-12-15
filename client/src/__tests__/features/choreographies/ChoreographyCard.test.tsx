@@ -224,7 +224,7 @@ describe("ChoreographyCard", () => {
     );
 
     expect(screen.getByText("Faded by Alan Walker")).toBeInTheDocument();
-    expect(screen.queryByText("Alternative songs:")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Alternative songs/ })).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: 'Open "Alan Walker - Faded" on YouTube' }),
     ).toBeInTheDocument();
@@ -233,7 +233,8 @@ describe("ChoreographyCard", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows the favorite song first and lists alternatives with their notes", () => {
+  it("shows the favorite and lets alternatives be expanded and collapsed", () => {
+    const open = vi.spyOn(window, "open").mockImplementation(() => null);
     render(
       <ChoreographyCard
         choreography={makeChoreography({
@@ -247,10 +248,36 @@ describe("ChoreographyCard", () => {
     );
 
     expect(screen.getByText("Original by Queen")).toBeInTheDocument();
-    const alternatives = screen.getByText("Alternative songs:").closest(".alternative-songs");
+    const toggle = screen.getByRole("button", { name: "Alternative songs (1)" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText("DJ - Remix")).not.toBeInTheDocument();
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const alternatives = toggle.closest(".alternative-songs");
     expect(alternatives).toHaveTextContent("DJ - Remix");
     expect(alternatives).toHaveTextContent("faster");
     expect(alternatives).not.toHaveTextContent("Original");
+    expect(screen.getByRole("button", { name: 'Open "DJ - Remix" on YouTube' })).toHaveClass(
+      "btn-primary",
+    );
+    expect(screen.getByRole("button", { name: 'Open "DJ - Remix" on Spotify' })).toHaveClass(
+      "btn-primary",
+    );
+    fireEvent.click(screen.getByRole("button", { name: 'Open "DJ - Remix" on YouTube' }));
+    expect(open).toHaveBeenCalledWith(
+      "https://www.youtube.com/results?search_query=DJ+Remix",
+      "_blank",
+      "noopener,noreferrer",
+    );
+    fireEvent.click(screen.getByRole("button", { name: 'Open "DJ - Remix" on Spotify' }));
+    expect(open).toHaveBeenLastCalledWith(
+      "https://open.spotify.com/search/DJ+Remix",
+      "_blank",
+      "noopener,noreferrer",
+    );
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText("DJ - Remix")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Queen - Original" on YouTube/ })).toBeInTheDocument();
   });
 
@@ -283,7 +310,9 @@ describe("ChoreographyCard", () => {
     );
 
     expect(screen.getByText("120 BPM · Rock · 3:45")).toBeInTheDocument();
-    const alternatives = screen.getByText("Alternative songs:").closest(".alternative-songs");
+    const toggle = screen.getByRole("button", { name: "Alternative songs (1)" });
+    fireEvent.click(toggle);
+    const alternatives = toggle.closest(".alternative-songs");
     expect(alternatives).toHaveTextContent("140 BPM · Dance");
   });
 

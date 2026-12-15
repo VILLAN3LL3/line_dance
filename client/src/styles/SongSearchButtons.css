@@ -52,75 +52,9 @@
   align-items: center;
 }
 
-.song-search-buttons-compact .button-group {
-  gap: 4px;
-}
-
-.btn-youtube,
-.btn-spotify {
-  padding: 8px 12px;
-  border: none;
-  border-radius: var(--radius-md);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  transition:
-    background-color 0.2s ease,
-    transform 0.2s ease;
-  text-decoration: none;
-  white-space: nowrap;
-  color: rgb(255, 255, 255);
-}
-
-.song-search-buttons-compact .btn-youtube,
-.song-search-buttons-compact .btn-spotify {
+.song-search-buttons-compact .btn-primary {
   padding: 6px 10px;
   font-size: 13px;
-  gap: 4px;
-}
-
-.btn-youtube {
-  background-color: #ff0000;
-}
-
-.btn-youtube:hover {
-  background-color: #cc0000;
-  transform: scale(1.05);
-}
-
-.btn-youtube:active {
-  transform: scale(0.95);
-}
-
-.btn-spotify {
-  background-color: #1db954;
-}
-
-.btn-spotify:hover {
-  background-color: #1aa34a;
-  transform: scale(1.05);
-}
-
-.btn-spotify:active {
-  transform: scale(0.95);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .btn-youtube,
-  .btn-spotify {
-    transition: none;
-  }
-
-  .btn-youtube:hover,
-  .btn-youtube:active,
-  .btn-spotify:hover,
-  .btn-spotify:active {
-    transform: none;
-  }
 }
 
 .music-section {
@@ -136,6 +70,15 @@
 
 .alternative-songs {
   margin-top: 10px;
+}
+
+.alternative-songs .alternative-songs-toggle {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.alternative-songs-toggle:hover {
+  text-decoration: underline;
 }
 
 .alternative-songs ul {
