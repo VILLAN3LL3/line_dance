@@ -84,6 +84,17 @@ test.describe("Choreography Detail", () => {
     await page.getByPlaceholder(/Search choreographies by name/i).fill(name);
     await page.getByPlaceholder(/Search choreographies by name/i).press("Enter");
     const card = page.locator(".choreography-card", { hasText: name });
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      const viewWidth = await card
+        .getByRole("link", { name: `View ${name}` })
+        .evaluate((element) => element.getBoundingClientRect().width);
+      const copyWidth = await card
+        .getByRole("button", { name: "Copy choreography details" })
+        .evaluate((element) => element.getBoundingClientRect().width);
+      expect(viewWidth).toBeLessThanOrEqual(copyWidth + 16);
+    }
+    await page.setViewportSize({ width: 1280, height: 900 });
     const [detail] = await Promise.all([
       page.waitForEvent("popup"),
       card.getByRole("link", { name: `View ${name}` }).click(),

@@ -45,7 +45,11 @@ export const ChoreographyCard: React.FC<ChoreographyCardProps> = ({
   const header = (
     <>
       <ChoreographyCardTitle
-        title={`${choreography.name}${choreography.creation_year != null ? ` (${choreography.creation_year})` : ""}`}
+        title={
+          choreography.creation_year != null
+            ? `${choreography.name} (${choreography.creation_year})`
+            : choreography.name
+        }
         learningStatus={learningStatus.status}
         learningStatusText={learningStatusText || undefined}
         onLearningStatusChange={(status) =>

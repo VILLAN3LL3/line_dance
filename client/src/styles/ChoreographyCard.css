@@ -377,12 +377,7 @@
   text-align: center;
 }
 
-.card-actions a.step-sheet-action,
-.card-actions a.tutorial-action,
-.card-actions button.copy-action,
-.card-actions a.youtube-action,
-.card-actions a.spotify-action,
-.card-actions button.delete-action {
+.card-actions .card-actions-icon-button {
   flex: 0 0 auto;
   width: fit-content;
 }

@@ -1,5 +1,5 @@
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 
@@ -77,6 +77,10 @@ const BASE_CHOREOGRAPHY = {
 };
 
 describe("ChoreographyDetail", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(fetchChoreography).mockResolvedValue(BASE_CHOREOGRAPHY);
@@ -115,6 +119,22 @@ describe("ChoreographyDetail", () => {
 
     expect(await screen.findByTitle("Demo video for Neon Waltz")).toBeInTheDocument();
     expect(screen.getByTitle("Tutorial video for Neon Waltz")).toBeInTheDocument();
+  });
+
+  it("hides the back button when the detail page opens in a new tab", async () => {
+    vi.spyOn(globalThis.history, "length", "get").mockReturnValue(1);
+    renderDetail();
+
+    await screen.findByTitle("Demo video for Neon Waltz");
+    expect(screen.queryByRole("button", { name: /back/i })).not.toBeInTheDocument();
+  });
+
+  it("navigates back when the tab has a previous history entry", async () => {
+    vi.spyOn(globalThis.history, "length", "get").mockReturnValue(2);
+    renderDetail();
+
+    fireEvent.click(await screen.findByRole("button", { name: /back/i }));
+    expect(mockNavigate).toHaveBeenCalledWith(-1);
   });
 
   it("redirects legacy edit links to the edit route", async () => {

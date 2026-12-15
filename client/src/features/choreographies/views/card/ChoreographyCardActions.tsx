@@ -36,7 +36,7 @@ export const ChoreographyCardActions: React.FC<ChoreographyCardActionsProps> = (
           target="_blank"
           rel="noopener noreferrer"
           onClick={(event) => event.stopPropagation()}
-          className="btn-secondary btn-small tutorial-action"
+          className="btn-secondary btn-small card-actions-icon-button tutorial-action"
           aria-label="Open tutorial in a new tab"
           title="Open tutorial in a new tab"
         >
@@ -50,7 +50,7 @@ export const ChoreographyCardActions: React.FC<ChoreographyCardActionsProps> = (
           target="_blank"
           rel="noopener noreferrer"
           onClick={(event) => event.stopPropagation()}
-          className="btn-secondary btn-small step-sheet-action"
+          className="btn-secondary btn-small card-actions-icon-button step-sheet-action"
           aria-label="Open step sheet in a new tab"
           title="Open step sheet in a new tab"
         >
@@ -64,7 +64,7 @@ export const ChoreographyCardActions: React.FC<ChoreographyCardActionsProps> = (
           target="_blank"
           rel="noopener noreferrer"
           onClick={(event) => event.stopPropagation()}
-          className="btn-secondary btn-small youtube-action"
+          className="btn-secondary btn-small card-actions-icon-button youtube-action"
           aria-label={`Open "${songLabel}" on YouTube`}
           title={`Open on YouTube: ${songLabel}`}
         >
@@ -77,7 +77,7 @@ export const ChoreographyCardActions: React.FC<ChoreographyCardActionsProps> = (
           target="_blank"
           rel="noopener noreferrer"
           onClick={(event) => event.stopPropagation()}
-          className="btn-secondary btn-small spotify-action"
+          className="btn-secondary btn-small card-actions-icon-button spotify-action"
           aria-label={`Open "${songLabel}" on Spotify`}
           title={`Open on Spotify: ${songLabel}`}
         >
@@ -91,7 +91,7 @@ export const ChoreographyCardActions: React.FC<ChoreographyCardActionsProps> = (
           event.stopPropagation();
           void onCopy();
         }}
-        className="btn-secondary btn-small copy-action"
+        className="btn-secondary btn-small card-actions-icon-button copy-action"
         aria-label="Copy choreography details"
         title="Copy choreography details"
       >
@@ -104,7 +104,7 @@ export const ChoreographyCardActions: React.FC<ChoreographyCardActionsProps> = (
           target="_blank"
           rel="noopener noreferrer"
           onClick={(event) => event.stopPropagation()}
-          className="btn-secondary btn-small view-action"
+          className="btn-secondary btn-small card-actions-icon-button view-action"
           aria-label={`View ${choreography.name}`}
           title="View choreography"
         >
@@ -135,7 +135,7 @@ export const ChoreographyCardActions: React.FC<ChoreographyCardActionsProps> = (
             onDelete(choreography.id);
           }}
           variant="secondary"
-          className="btn-small delete-action"
+          className="btn-small card-actions-icon-button delete-action"
           aria-label="Delete choreography"
           title="Delete choreography"
         >

@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useMatch, useNavigate, useParams } from "react-router-dom";
 
+import { browserHistory } from "../../../shared/browser/history";
 import { getChoreographyUpdateErrorMessage } from "../../../shared/http/apiErrors";
 import type { ChoreographyFormData } from "../../../types";
 import { fetchChoreography, updateChoreography } from "../api";
@@ -95,7 +96,7 @@ export const useChoreographyDetailViewModel = () => {
       isBusy: saveFlow.state.isSaving || deleteMutation.isPending,
       error: saveFlow.state.error ?? deleteError ?? loadError,
       duplicates: saveFlow.state.duplicates,
-      showBackButton: mode === "view",
+      showBackButton: mode === "view" && browserHistory.canGoBack(),
       cardViewModel,
       form,
     },
