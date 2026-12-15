@@ -104,6 +104,7 @@ describe("ChoreographyDetail", () => {
         <GlobalApiErrorNotice />
         <Routes>
           <Route path="/choreographies/:id" element={<ChoreographyDetail />} />
+          <Route path="/choreographies/:id/edit" element={<ChoreographyDetail />} />
         </Routes>
       </MemoryRouter>,
     );
@@ -116,8 +117,30 @@ describe("ChoreographyDetail", () => {
     expect(screen.getByTitle("Tutorial video for Neon Waltz")).toBeInTheDocument();
   });
 
+  it("redirects legacy edit links to the edit route", async () => {
+    renderDetail("/choreographies/1?edit=1");
+    await waitFor(() =>
+      expect(mockNavigate).toHaveBeenCalledWith("/choreographies/1/edit", {
+        replace: true,
+        state: null,
+      }),
+    );
+  });
+
+  it("uses separate routes for editing and cancelling", async () => {
+    renderDetail();
+    fireEvent.click(await screen.findByRole("link", { name: "Edit" }));
+    expect(mockNavigate).toHaveBeenCalledWith("/choreographies/1/edit");
+  });
+
+  it("returns to the view route after cancelling an edit", async () => {
+    renderDetail("/choreographies/1/edit");
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel" }));
+    expect(mockNavigate).toHaveBeenCalledWith("/choreographies/1", { replace: true });
+  });
+
   it("shows the edit form in the white form view with the choreography title and level", async () => {
-    const { container } = renderDetail("/choreographies/1?edit=1");
+    const { container } = renderDetail("/choreographies/1/edit");
 
     expect(await screen.findByRole("heading", { name: "Neon Waltz" })).toBeInTheDocument();
     await screen.findAllByRole("option", { name: "Intermediate" });
@@ -132,7 +155,7 @@ describe("ChoreographyDetail", () => {
       isAxiosError: true,
       response: { status: 400, data: { issues: [{ field: "level", key: "invalid_level" }] } },
     });
-    renderDetail("/choreographies/1?edit=1");
+    renderDetail("/choreographies/1/edit");
     await screen.findAllByRole("option", { name: "Intermediate" });
     fireEvent.click(screen.getByRole("button", { name: "Save Choreography" }));
     expect(await screen.findByText("Select a valid level.")).toBeInTheDocument();
@@ -147,7 +170,7 @@ describe("ChoreographyDetail", () => {
     const duplicate = { id: 5, name: "Neon Waltz", level: "Intermediate", authors: ["Alice"] };
     vi.mocked(checkChoreographyDuplicates).mockResolvedValue([duplicate]);
 
-    renderDetail("/choreographies/1?edit=1");
+    renderDetail("/choreographies/1/edit");
 
     const saveButton = await screen.findByRole("button", { name: "Save Choreography" });
     // Wait for form reference data to fully load (same pattern as ChoreographyCreatePage tests)
@@ -164,7 +187,7 @@ describe("ChoreographyDetail", () => {
   });
 
   it("passes the current choreography id as excludeId to the duplicate check", async () => {
-    renderDetail("/choreographies/1?edit=1");
+    renderDetail("/choreographies/1/edit");
     const saveButton = await screen.findByRole("button", { name: "Save Choreography" });
     await screen.findAllByRole("option", { name: "Intermediate" });
 
@@ -184,7 +207,7 @@ describe("ChoreographyDetail", () => {
     const duplicate = { id: 5, name: "Neon Waltz", level: "Intermediate", authors: ["Alice"] };
     vi.mocked(checkChoreographyDuplicates).mockResolvedValue([duplicate]);
 
-    renderDetail("/choreographies/1?edit=1");
+    renderDetail("/choreographies/1/edit");
     const saveButton1 = await screen.findByRole("button", { name: "Save Choreography" });
     await screen.findAllByRole("option", { name: "Intermediate" });
     fireEvent.submit(saveButton1.closest("form")!);
@@ -212,7 +235,7 @@ describe("ChoreographyDetail", () => {
       { id: 3, name: "Advanced", value: 150 },
     ]);
 
-    renderDetail("/choreographies/1?edit=1");
+    renderDetail("/choreographies/1/edit");
     const saveButton = await screen.findByRole("button", { name: "Save Choreography" });
     await screen.findAllByRole("option", { name: "Advanced" });
     expect(screen.getByLabelText("Official Level *")).toHaveValue("Intermediate");
@@ -233,7 +256,7 @@ describe("ChoreographyDetail", () => {
     });
     vi.mocked(getLevels).mockResolvedValue(TWO_LEVELS);
 
-    renderDetail("/choreographies/1?edit=1");
+    renderDetail("/choreographies/1/edit");
     const saveButton = await screen.findByRole("button", { name: "Save Choreography" });
     await screen.findAllByRole("option", { name: "Advanced" });
     expect(screen.getByLabelText("Personal Level")).toHaveValue("Advanced");
@@ -252,7 +275,7 @@ describe("ChoreographyDetail", () => {
   it("sends a newly chosen personal level with the update request", async () => {
     vi.mocked(getLevels).mockResolvedValue(TWO_LEVELS);
 
-    renderDetail("/choreographies/1?edit=1");
+    renderDetail("/choreographies/1/edit");
     const saveButton = await screen.findByRole("button", { name: "Save Choreography" });
     await screen.findAllByRole("option", { name: "Advanced" });
     fireEvent.change(screen.getByLabelText("Personal Level"), { target: { value: "Advanced" } });
@@ -274,7 +297,7 @@ describe("ChoreographyDetail", () => {
     });
     vi.mocked(getLevels).mockResolvedValue(TWO_LEVELS);
 
-    renderDetail("/choreographies/1?edit=1");
+    renderDetail("/choreographies/1/edit");
     const saveButton = await screen.findByRole("button", { name: "Save Choreography" });
     await screen.findAllByRole("option", { name: "Advanced" });
     fireEvent.change(screen.getByLabelText("Personal Level"), { target: { value: "" } });
@@ -294,7 +317,7 @@ describe("ChoreographyDetail", () => {
       learning_status: "learned",
     });
 
-    renderDetail("/choreographies/1?edit=1");
+    renderDetail("/choreographies/1/edit");
     const saveButton = await screen.findByRole("button", { name: "Save Choreography" });
     const select = screen.getByLabelText("Learning Status");
     expect(select).toHaveValue("learned");
@@ -317,7 +340,7 @@ describe("ChoreographyDetail", () => {
         data: { issues: [{ field: "personal_level", key: "invalid_level" }] },
       },
     });
-    renderDetail("/choreographies/1?edit=1");
+    renderDetail("/choreographies/1/edit");
     await screen.findAllByRole("option", { name: "Intermediate" });
 
     fireEvent.click(screen.getByRole("button", { name: "Save Choreography" }));
@@ -342,7 +365,7 @@ describe("ChoreographyDetail", () => {
       throw error;
     });
 
-    renderDetail("/choreographies/1?edit=1");
+    renderDetail("/choreographies/1/edit");
     const saveButton = await screen.findByRole("button", { name: "Save Choreography" });
     await screen.findAllByRole("option", { name: "Intermediate" });
     fireEvent.submit(saveButton.closest("form")!);
@@ -356,7 +379,7 @@ describe("ChoreographyDetail", () => {
     const duplicate = { id: 5, name: "Neon Waltz", level: "Intermediate", authors: ["Alice"] };
     vi.mocked(checkChoreographyDuplicates).mockResolvedValue([duplicate]);
 
-    renderDetail("/choreographies/1?edit=1");
+    renderDetail("/choreographies/1/edit");
     const saveButton2 = await screen.findByRole("button", { name: "Save Choreography" });
     await screen.findAllByRole("option", { name: "Intermediate" });
     fireEvent.submit(saveButton2.closest("form")!);

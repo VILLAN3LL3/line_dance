@@ -3,6 +3,10 @@ import React from "react";
 import { ActionButton } from "../../../../shared/ui";
 import type { Choreography } from "../../../../types";
 import { getDefaultSong } from "../../model/choreography-songs";
+import {
+  buildChoreographyEditPath,
+  buildChoreographyViewPath,
+} from "../../model/choreography-paths";
 import { formatSongLabel, resolveSongLinks } from "../../model/song-search";
 
 interface ChoreographyCardActionsProps {
@@ -10,6 +14,7 @@ interface ChoreographyCardActionsProps {
   onEdit?: (id: number) => void;
   onDelete?: (id: number) => void;
   onCopy: () => Promise<void>;
+  showView: boolean;
 }
 
 export const ChoreographyCardActions: React.FC<ChoreographyCardActionsProps> = ({
@@ -17,6 +22,7 @@ export const ChoreographyCardActions: React.FC<ChoreographyCardActionsProps> = (
   onEdit,
   onDelete,
   onCopy,
+  showView,
 }) => {
   const defaultSong = getDefaultSong(choreography.choreography_songs);
   const songLabel = defaultSong ? formatSongLabel(defaultSong) : "";
@@ -92,9 +98,23 @@ export const ChoreographyCardActions: React.FC<ChoreographyCardActionsProps> = (
         ⤵️
       </button>
 
+      {showView && (
+        <a
+          href={buildChoreographyViewPath(choreography.id)}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(event) => event.stopPropagation()}
+          className="btn-secondary btn-small view-action"
+          aria-label={`View ${choreography.name}`}
+          title="View choreography"
+        >
+          👁️
+        </a>
+      )}
+
       {onEdit && (
         <a
-          href={`/choreographies/${choreography.id}?edit=1`}
+          href={buildChoreographyEditPath(choreography.id)}
           onClick={(event) => {
             event.stopPropagation();
             if (!event.ctrlKey && !event.metaKey && !event.shiftKey) {

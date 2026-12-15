@@ -84,6 +84,7 @@ export const ChoreographyCard: React.FC<ChoreographyCardProps> = ({
   const actions = (
     <ChoreographyCardActions
       choreography={choreography}
+      showView={!isDetailMode}
       onEdit={onEdit}
       onDelete={onDelete}
       onCopy={() => cardViewModel.actions.copyToClipboard(choreography)}

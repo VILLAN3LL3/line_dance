@@ -1,2 +1,3 @@
-/** Route that opens a choreography directly in its edit form. */
-export const buildChoreographyEditPath = (id: number): string => `/choreographies/${id}?edit=1`;
+export const buildChoreographyViewPath = (id: number): string => `/choreographies/${id}`;
+export const buildChoreographyEditPath = (id: number): string =>
+  `${buildChoreographyViewPath(id)}/edit`;

@@ -37,6 +37,13 @@ test.describe("Practice flash cards", () => {
     await page.goto("/personal/practice");
 
     const card = page.locator(".flip-card", { hasText: name });
+    const [detail] = await Promise.all([
+      page.waitForEvent("popup"),
+      card.getByRole("link", { name: `View ${name}` }).click(),
+    ]);
+    await expect(detail.locator(".card-detail-video-layout")).toBeVisible();
+    await expect(card).toHaveAttribute("data-flipped", "false");
+    await detail.close();
     const [editor] = await Promise.all([
       page.waitForEvent("popup"),
       card.getByRole("link", { name: "Edit" }).click(),

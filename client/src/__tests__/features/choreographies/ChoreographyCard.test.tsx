@@ -421,11 +421,26 @@ describe("ChoreographyCard", () => {
       <ChoreographyCard choreography={makeChoreography()} onEdit={onEdit} onDelete={onDelete} />,
     );
 
+    expect(screen.getByRole("link", { name: "Edit" })).toHaveAttribute(
+      "href",
+      "/choreographies/42/edit",
+    );
     fireEvent.click(screen.getByRole("link", { name: "Edit" }));
     fireEvent.click(screen.getByRole("button", { name: "Delete choreography" }));
 
     expect(onEdit).toHaveBeenCalledWith(42);
     expect(onDelete).toHaveBeenCalledWith(42);
+  });
+
+  it("offers a new-tab view link only on compact cards", () => {
+    const { rerender } = render(<ChoreographyCard choreography={makeChoreography()} />);
+    const link = screen.getByRole("link", { name: "View Neon Waltz" });
+    expect(link).toHaveAttribute("href", "/choreographies/42");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+
+    rerender(<ChoreographyCard choreography={makeChoreography()} videoEmbedMode="all" />);
+    expect(screen.queryByRole("link", { name: "View Neon Waltz" })).not.toBeInTheDocument();
   });
 
   it("updates a choreography rating through the page view model", async () => {

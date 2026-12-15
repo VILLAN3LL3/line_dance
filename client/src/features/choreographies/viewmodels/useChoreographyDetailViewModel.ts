@@ -1,21 +1,19 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useMatch, useNavigate, useParams } from "react-router-dom";
 
-import { browserHistory } from "../../../shared/browser/history";
 import { getChoreographyUpdateErrorMessage } from "../../../shared/http/apiErrors";
 import type { ChoreographyFormData } from "../../../types";
 import { fetchChoreography, updateChoreography } from "../api";
 import { choreographyToFormData } from "../model/choreography-level";
+import { buildChoreographyEditPath, buildChoreographyViewPath } from "../model/choreography-paths";
 import { choreographyKeys } from "../queryKeys";
 import { useChoreographyCardViewModel } from "./useChoreographyCardViewModel";
 import { useChoreographyFormViewModel } from "./useChoreographyFormViewModel";
 import { useDeleteChoreographyMutation } from "./useChoreographyQueries";
 import { useSaveWithDuplicateCheck } from "./useSaveWithDuplicateCheck";
 
-type DetailMode = "view" | "edit";
-
-/** ViewModel for a single choreography: read-only card, inline edit form and deletion. */
+/** ViewModel for a single choreography: read-only card, edit form and deletion. */
 export const useChoreographyDetailViewModel = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -23,14 +21,13 @@ export const useChoreographyDetailViewModel = () => {
   const { id } = useParams<{ id: string }>();
   const choreographyId = Number(id);
   const hasValidId = Number.isFinite(choreographyId);
+  const isEditRoute = useMatch("/choreographies/:id/edit") !== null;
   const isEditQueryMode = new URLSearchParams(location.search).get("edit") === "1";
   const editModeFromNavigation = Boolean(
     (location.state as { editMode?: boolean } | null)?.editMode,
   );
 
-  const [mode, setMode] = useState<DetailMode>(
-    editModeFromNavigation || isEditQueryMode ? "edit" : "view",
-  );
+  const mode = isEditRoute || editModeFromNavigation || isEditQueryMode ? "edit" : "view";
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const choreographyQuery = useQuery({
@@ -45,7 +42,7 @@ export const useChoreographyDetailViewModel = () => {
     save: async (data: ChoreographyFormData) => {
       await updateChoreography(choreographyId, data);
       await queryClient.invalidateQueries({ queryKey: choreographyKeys.all });
-      setMode("view");
+      await navigate(buildChoreographyViewPath(choreographyId), { replace: true });
     },
     failureMessage: getChoreographyUpdateErrorMessage,
     excludeId: choreographyId,
@@ -60,10 +57,11 @@ export const useChoreographyDetailViewModel = () => {
     onSubmit: saveFlow.actions.submit,
   });
 
-  // Router state would re-open the editor on a browser reload, so consume it once.
   useEffect(() => {
-    if (editModeFromNavigation) browserHistory.clearState();
-  }, [editModeFromNavigation]);
+    if (!isEditRoute && hasValidId && (isEditQueryMode || editModeFromNavigation)) {
+      void navigate(buildChoreographyEditPath(choreographyId), { replace: true, state: null });
+    }
+  }, [choreographyId, editModeFromNavigation, hasValidId, isEditQueryMode, isEditRoute, navigate]);
 
   useEffect(() => {
     if (choreographyQuery.error) console.error(choreographyQuery.error);
@@ -83,7 +81,7 @@ export const useChoreographyDetailViewModel = () => {
   const cancelEdit = () => {
     form.actions.reset(formInitialData);
     saveFlow.actions.cancelDuplicate();
-    setMode("view");
+    void navigate(buildChoreographyViewPath(choreographyId), { replace: true });
   };
 
   const loadError = choreographyQuery.isError ? "Failed to load choreography" : null;
@@ -97,12 +95,12 @@ export const useChoreographyDetailViewModel = () => {
       isBusy: saveFlow.state.isSaving || deleteMutation.isPending,
       error: saveFlow.state.error ?? deleteError ?? loadError,
       duplicates: saveFlow.state.duplicates,
-      showBackButton: !isEditQueryMode,
+      showBackButton: mode === "view",
       cardViewModel,
       form,
     },
     actions: {
-      startEdit: () => setMode("edit"),
+      startEdit: () => void navigate(buildChoreographyEditPath(choreographyId)),
       cancelEdit,
       back: () => void navigate(-1),
       removeChoreography,

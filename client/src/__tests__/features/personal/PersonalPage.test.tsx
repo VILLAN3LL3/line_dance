@@ -133,11 +133,7 @@ describe("PersonalPage", () => {
 
     fireEvent.click(await screen.findByRole("link", { name: "Edit" }));
 
-    expect(openSpy).toHaveBeenCalledWith(
-      "/choreographies/1?edit=1",
-      "_blank",
-      "noopener,noreferrer",
-    );
+    expect(openSpy).toHaveBeenCalledWith("/choreographies/1/edit", "_blank", "noopener,noreferrer");
     openSpy.mockRestore();
   });
 
@@ -390,7 +386,7 @@ describe("PersonalPage", () => {
       const due = await screen.findByRole("region", { name: "Due now" });
       fireEvent.click(within(due).getByRole("link", { name: "Edit" }));
       expect(openSpy).toHaveBeenCalledWith(
-        "/choreographies/2?edit=1",
+        "/choreographies/2/edit",
         "_blank",
         "noopener,noreferrer",
       );
@@ -403,7 +399,7 @@ describe("PersonalPage", () => {
       const later = screen.getByRole("region", { name: "Due 2999-01-01" });
       fireEvent.click(within(later).getByRole("link", { name: "Edit" }));
       expect(openSpy).toHaveBeenLastCalledWith(
-        "/choreographies/3?edit=1",
+        "/choreographies/3/edit",
         "_blank",
         "noopener,noreferrer",
       );

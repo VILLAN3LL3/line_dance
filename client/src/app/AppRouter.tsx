@@ -166,6 +166,7 @@ export const AppRouter: React.FC = () => {
           <Route path="/" element={<ChoreographySearchPage />} />
           <Route path="/choreographies/new" element={<ChoreographyCreatePage />} />
           <Route path="/choreographies/:id" element={<ChoreographyDetailPage />} />
+          <Route path="/choreographies/:id/edit" element={<ChoreographyDetailPage />} />
           <Route path="/choreographers" element={<ChoreographersPage />} />
           <Route path="/personal" element={<Navigate to="/personal/dashboard" replace />} />
           <Route path="/personal/:section" element={<PersonalPage />} />

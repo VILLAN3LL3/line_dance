@@ -40,10 +40,15 @@ test.describe("Choreography Detail", () => {
     await expect(page.getByText(originalName)).toBeVisible();
 
     await page.getByRole("link", { name: /^Edit$/i }).click();
+    await expect(page).toHaveURL(`/choreographies/${choreographyId}/edit`);
     await page.getByLabel(/Choreography Name/i).fill(updatedName);
     await page.getByRole("button", { name: /Save Choreography/i }).click();
 
     await expect(page.getByText(updatedName)).toBeVisible();
+    await expect(page).toHaveURL(`/choreographies/${choreographyId}`);
+    await page.reload();
+    await expect(page.getByText(updatedName)).toBeVisible();
+    await expect(page.getByLabel(/Choreography Name/i)).toHaveCount(0);
   });
 
   test("sets a personal level that the level filter respects", async ({ page, request }) => {
@@ -51,6 +56,7 @@ test.describe("Choreography Detail", () => {
     const choreographyId = await createChoreographyViaApi(request, name);
 
     await page.goto(`/choreographies/${choreographyId}?edit=1`);
+    await expect(page).toHaveURL(`/choreographies/${choreographyId}/edit`);
     const editor = page.getByLabel("Personal Level");
     await expect(editor.locator("option").first()).toHaveText("Same as official (BEGINNER)");
     await expect(editor.getByRole("option", { name: "ADVANCED", exact: true })).toHaveCount(1);
@@ -69,6 +75,24 @@ test.describe("Choreography Detail", () => {
     await page.getByRole("checkbox", { name: /Use official level/i }).check();
     await page.getByRole("button", { name: /Apply Filters/i }).click();
     await expect(page.locator(".choreography-card", { hasText: name })).toBeVisible();
+  });
+
+  test("opens the full view from a search result in a new tab", async ({ page, request }) => {
+    const name = `E2E View ${Date.now()}`;
+    const choreographyId = await createChoreographyViaApi(request, name);
+    await page.goto("/");
+    await page.getByPlaceholder(/Search choreographies by name/i).fill(name);
+    await page.getByPlaceholder(/Search choreographies by name/i).press("Enter");
+    const card = page.locator(".choreography-card", { hasText: name });
+    const [detail] = await Promise.all([
+      page.waitForEvent("popup"),
+      card.getByRole("link", { name: `View ${name}` }).click(),
+    ]);
+    await expect(detail).toHaveURL(`/choreographies/${choreographyId}`);
+    await expect(detail.locator(".card-detail-video-layout")).toBeVisible();
+    await expect(detail.getByRole("link", { name: `View ${name}` })).toHaveCount(0);
+    await expect(card).toBeVisible();
+    await detail.close();
   });
 
   test("saves songs from the songs tab and shows the favorite with its alternatives", async ({

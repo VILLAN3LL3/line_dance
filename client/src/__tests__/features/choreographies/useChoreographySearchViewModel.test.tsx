@@ -162,11 +162,7 @@ describe("useChoreographySearchViewModel", () => {
     expect(mockNavigate).toHaveBeenCalledWith("/choreographies/new");
     const openSpy = vi.spyOn(globalThis, "open").mockReturnValue(null);
     result.current.actions.editChoreography(5);
-    expect(openSpy).toHaveBeenCalledWith(
-      "/choreographies/5?edit=1",
-      "_blank",
-      "noopener,noreferrer",
-    );
+    expect(openSpy).toHaveBeenCalledWith("/choreographies/5/edit", "_blank", "noopener,noreferrer");
     openSpy.mockRestore();
   });
 });
