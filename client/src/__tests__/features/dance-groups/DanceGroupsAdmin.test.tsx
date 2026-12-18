@@ -79,7 +79,7 @@ describe("DanceGroupsAdmin", () => {
     expect(archiveDanceGroup).not.toHaveBeenCalled();
   });
 
-  it("disables archiving with an explanation while courses are running or planned", async () => {
+  it("hides the archive button while courses are running or planned", async () => {
     vi.mocked(getDanceGroups).mockResolvedValue([{ ...activeGroup, can_archive: false }]);
     render(
       <MemoryRouter>
@@ -88,9 +88,8 @@ describe("DanceGroupsAdmin", () => {
     );
     await screen.findByText("Alpha Group");
 
-    const button = screen.getByRole("button", { name: "Archive Alpha Group" });
-    expect(button).toBeDisabled();
-    expect(button).toHaveAttribute("title", expect.stringMatching(/running or planned/));
+    expect(screen.queryByRole("button", { name: "Archive Alpha Group" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Edit" })).toBeInTheDocument();
   });
 
   it("shows the server message when archiving fails", async () => {

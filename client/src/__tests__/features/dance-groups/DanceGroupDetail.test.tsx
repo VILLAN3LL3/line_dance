@@ -159,13 +159,13 @@ describe("DanceGroupDetail", () => {
     await waitFor(() => expect(archiveDanceGroup).toHaveBeenCalledWith(1));
   });
 
-  it("disables archiving while the group cannot be archived", async () => {
+  it("hides the archive button while the group cannot be archived", async () => {
     vi.mocked(getDanceGroup).mockResolvedValue({ ...activeGroup, can_archive: false });
     renderWithRoute();
 
-    const button = await screen.findByRole("button", { name: "Archive" });
-    expect(button).toBeDisabled();
-    expect(button).toHaveAttribute("title", expect.stringMatching(/running or planned/));
+    await screen.findByRole("heading", { name: "Group One" });
+    expect(screen.queryByRole("button", { name: "Archive" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Reactivate" })).not.toBeInTheDocument();
   });
 
   describe("when the group is archived", () => {

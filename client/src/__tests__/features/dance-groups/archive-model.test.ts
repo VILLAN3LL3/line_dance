@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  ARCHIVE_BLOCKED_HINT,
-  getArchiveBlockedHint,
-  isGroupArchived,
-} from "../../../features/dance-groups/model/archive";
+import { isGroupArchived } from "../../../features/dance-groups/model/archive";
 import {
   ARCHIVED_DANCE_GROUPS_PATH,
   coursePath,
@@ -14,11 +10,6 @@ import {
 } from "../../../features/dance-groups/model/paths";
 
 describe("archive model", () => {
-  it("explains why a group cannot be archived only when it cannot", () => {
-    expect(getArchiveBlockedHint({ can_archive: true })).toBeNull();
-    expect(getArchiveBlockedHint({ can_archive: false })).toBe(ARCHIVE_BLOCKED_HINT);
-  });
-
   it("treats a group as archived once it has an archive timestamp", () => {
     expect(isGroupArchived({ archived_at: "2024-06-01" })).toBe(true);
     expect(isGroupArchived({ archived_at: null })).toBe(false);

@@ -3,7 +3,7 @@ import "../../../styles/DanceGroupDetail.css";
 import React from "react";
 
 import { ActionButton, BackButton, confirmAction, ErrorMessage } from "../../../shared/ui";
-import { ARCHIVE_BLOCKED_HINT, ARCHIVE_CONFIRMATION } from "../model/archive";
+import { ARCHIVE_CONFIRMATION } from "../model/archive";
 import { useDanceGroupDetailViewModel } from "../viewmodels/useDanceGroupDetailViewModel";
 import { DanceGroupCoursesSection } from "./DanceGroupCoursesSection";
 import { DanceGroupLearnedSection } from "./DanceGroupLearnedSection";
@@ -40,14 +40,11 @@ const DanceGroupDetail: React.FC = () => {
             Reactivate
           </ActionButton>
         ) : (
-          <ActionButton
-            className="btn-header"
-            onClick={handleArchive}
-            disabled={state.isLoading || !state.canArchive}
-            title={state.canArchive ? "Archive this dance group" : ARCHIVE_BLOCKED_HINT}
-          >
-            Archive
-          </ActionButton>
+          state.canArchive && (
+            <ActionButton className="btn-header" onClick={handleArchive} disabled={state.isLoading}>
+              Archive
+            </ActionButton>
+          )
         )}
       </div>
 

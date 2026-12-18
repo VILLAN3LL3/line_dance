@@ -37,16 +37,18 @@ test.describe("Dance Group Archive", () => {
     await expect(page.locator(".group-card", { hasText: groupName })).toBeVisible();
   });
 
-  test("disables archiving for a group with a planned course", async ({ page, request }) => {
+  test("offers no archive button for a group with a planned course", async ({ page, request }) => {
     const groupName = `E2E Planned Group ${Date.now()}`;
-    await createNonArchivableDanceGroupViaApi(request, groupName);
+    const groupId = await createNonArchivableDanceGroupViaApi(request, groupName);
 
     await page.goto("/admin/dance-groups");
-    const archiveButton = page
-      .locator(".group-card", { hasText: groupName })
-      .getByRole("button", { name: `Archive ${groupName}` });
-    await expect(archiveButton).toBeDisabled();
-    await expect(archiveButton).toHaveAttribute("title", /.+/);
+    const card = page.locator(".group-card", { hasText: groupName });
+    await expect(card).toBeVisible();
+    await expect(card.getByRole("button", { name: `Archive ${groupName}` })).toHaveCount(0);
+
+    await page.goto(`/admin/dance-groups/${groupId}`);
+    await expect(page.getByRole("heading", { name: groupName, exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Archive", exact: true })).toHaveCount(0);
   });
 
   test("shows an archived group as read-only on its detail page", async ({ page, request }) => {
