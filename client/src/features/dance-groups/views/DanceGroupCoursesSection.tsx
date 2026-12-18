@@ -41,7 +41,9 @@ export const DanceGroupCoursesSection: React.FC<DanceGroupCoursesSectionProps> =
 }) => {
   const navigate = useNavigate();
   const [showPlannedCourses, setShowPlannedCourses] = useState(false);
-  const [showPassedCourses, setShowPassedCourses] = useState(false);
+  // Archived groups have no running courses, so passed ones are shown until the user chooses otherwise.
+  const [passedChoice, setPassedChoice] = useState<boolean | null>(null);
+  const showPassedCourses = passedChoice ?? readOnly;
 
   const berlinTodayIso = getBerlinTodayIso();
 
@@ -154,11 +156,7 @@ export const DanceGroupCoursesSection: React.FC<DanceGroupCoursesSectionProps> =
       >
         Planned
       </CheckboxFilter>
-      <CheckboxFilter
-        checked={showPassedCourses}
-        onChange={setShowPassedCourses}
-        disabled={isLoading}
-      >
+      <CheckboxFilter checked={showPassedCourses} onChange={setPassedChoice} disabled={isLoading}>
         Passed
       </CheckboxFilter>
       {!readOnly && (

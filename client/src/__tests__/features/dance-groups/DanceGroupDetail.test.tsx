@@ -177,6 +177,39 @@ describe("DanceGroupDetail", () => {
       });
     });
 
+    it("shows passed courses by default and lets the filter be switched off", async () => {
+      vi.mocked(getDanceCourses).mockResolvedValue([
+        {
+          id: 5,
+          dance_group_id: 1,
+          dance_group_name: "Group One",
+          semester: "WS 2019",
+          created_at: "2024-01-01",
+        },
+      ]);
+      vi.mocked(getSessions).mockResolvedValue([
+        {
+          id: 50,
+          dance_course_id: 5,
+          session_date: "2019-10-01",
+          dance_group_name: "Group One",
+          semester: "WS 2019",
+          comment: null,
+          created_at: "2024-01-01",
+        },
+      ]);
+      renderWithRoute();
+
+      expect(await screen.findByText("(WS 2019)")).toBeInTheDocument();
+      const passedFilter = screen.getByRole("checkbox", { name: "Passed" });
+      expect(passedFilter).toBeChecked();
+
+      fireEvent.click(passedFilter);
+
+      expect(passedFilter).not.toBeChecked();
+      expect(screen.queryByText("(WS 2019)")).not.toBeInTheDocument();
+    });
+
     it("is read-only and offers reactivation instead of archiving", async () => {
       renderWithRoute();
 
