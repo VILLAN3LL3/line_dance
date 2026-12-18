@@ -26,14 +26,14 @@ const DanceGroupDetail: React.FC = () => {
   return (
     <div className="dance-group-detail">
       <div className="detail-header">
-        <BackButton onClick={actions.backToGroups}>
+        <BackButton className="btn-back btn-header" onClick={actions.backToGroups}>
           {state.isArchived ? "Back to Archive" : "Back to Groups"}
         </BackButton>
         <h2>{state.groupName ?? "Dance Group"}</h2>
         {state.isArchived && <span className="group-id-badge">Archived</span>}
         {state.isArchived ? (
           <ActionButton
-            variant="primary"
+            className="btn-header"
             onClick={() => void actions.reactivateGroup()}
             disabled={state.isLoading}
           >
@@ -41,7 +41,7 @@ const DanceGroupDetail: React.FC = () => {
           </ActionButton>
         ) : (
           <ActionButton
-            variant="secondary"
+            className="btn-header"
             onClick={handleArchive}
             disabled={state.isLoading || !state.canArchive}
             title={state.canArchive ? "Archive this dance group" : ARCHIVE_BLOCKED_HINT}

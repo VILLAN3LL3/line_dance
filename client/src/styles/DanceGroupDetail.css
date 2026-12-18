@@ -25,7 +25,8 @@
   font-weight: 700;
 }
 
-.detail-header .btn-back {
+.detail-header .btn-back,
+.detail-header .btn-header {
   padding: 10px 20px;
   border-radius: 10px;
   color: #3a2a49;
@@ -33,7 +34,8 @@
   border: 1px solid rgba(255, 255, 255, 0.94);
 }
 
-.detail-header .btn-back:hover:not(:disabled) {
+.detail-header .btn-back:hover:not(:disabled),
+.detail-header .btn-header:hover:not(:disabled) {
   background-color: #ffffff;
   color: #2f213d;
 }
