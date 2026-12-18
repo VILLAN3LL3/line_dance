@@ -28,7 +28,7 @@ test.describe("Course Management", () => {
         expect(response.ok()).toBeTruthy();
         sessionIds.push((await response.json()).id);
       }
-      await page.goto(`/admin/groups/${groupId}/courses/${courseId}`);
+      await page.goto(`/admin/dance-groups/${groupId}/courses/${courseId}`);
       const closeMenu = page.getByRole("button", { name: "Close menu" });
       if (await closeMenu.isVisible()) await closeMenu.click();
       const items = page.locator(".session-item");
@@ -99,7 +99,7 @@ test.describe("Course Management", () => {
           slots.push(await response.json());
         }
         await addSessionChoreographyViaApi(request, slots[1].id, danceId);
-        await page.goto(`/admin/groups/${groupId}/courses/${courseId}`);
+        await page.goto(`/admin/dance-groups/${groupId}/courses/${courseId}`);
         const items = page.locator(".session-item");
         await expect(items).toHaveCount(3);
         const closeMenu = page.getByRole("button", { name: "Close menu" });
@@ -222,7 +222,7 @@ test.describe("Course Management", () => {
       .toISOString()
       .slice(0, 10);
 
-    await page.goto(`/admin/groups/${groupId}/courses/${courseId}`);
+    await page.goto(`/admin/dance-groups/${groupId}/courses/${courseId}`);
     await expect(page.getByRole("heading", { name: /E2E Course/ })).toBeVisible();
 
     await page.locator(".session-form input[type='date']").fill(futureSessionDate);
@@ -288,7 +288,7 @@ test.describe("Course Management", () => {
     const courseId = await createDanceCourseViaApi(request, groupId, "WS2024", "2024-01-20");
     const newSemester = "SS2026";
 
-    await page.goto(`/admin/groups/${groupId}/courses/${courseId}/edit`);
+    await page.goto(`/admin/dance-groups/${groupId}/courses/${courseId}/edit`);
     await expect(page.getByRole("heading", { name: /Edit Course/i })).toBeVisible();
 
     await page.getByLabel(/Semester/i).fill(newSemester);
@@ -298,7 +298,7 @@ test.describe("Course Management", () => {
     await page.getByLabel(/Trainer/i).selectOption(String(trainerId));
 
     await page.getByRole("button", { name: /Save Changes/i }).click();
-    await expect(page).toHaveURL(new RegExp(`/admin/groups/${groupId}$`));
+    await expect(page).toHaveURL(new RegExp(`/admin/dance-groups/${groupId}$`));
     await expect(page.getByText(newSemester)).toBeVisible();
     await expect(page.getByText(new RegExp(`Trainer: ${trainerName}`))).toBeVisible();
     await expect(page.getByRole("link", { name: /YouTube/i })).toBeVisible();
@@ -313,7 +313,7 @@ test.describe("Course Management", () => {
       data: { dance_group_id: groupId, course_id: 987654321, semester: "WS2026" },
     });
     expect(created.status()).toBe(201);
-    await page.goto(`/admin/groups/${groupId}/courses/new`);
+    await page.goto(`/admin/dance-groups/${groupId}/courses/new`);
     const input = page.getByLabel("Course ID");
     await expect(input).toBeEnabled();
     await input.fill("987654321");
@@ -324,7 +324,7 @@ test.describe("Course Management", () => {
     await input.fill("987654322");
     await expect(input).not.toHaveAttribute("aria-invalid", "true");
     await page.getByRole("button", { name: "Create Course" }).click();
-    await expect(page).toHaveURL(new RegExp(`/admin/groups/${groupId}$`));
+    await expect(page).toHaveURL(new RegExp(`/admin/dance-groups/${groupId}$`));
   });
 
   test("direct create/edit routes initialize form state and allow cancel", async ({
@@ -334,17 +334,17 @@ test.describe("Course Management", () => {
     const groupId = await createDanceGroupViaApi(request, `E2E Direct Route Group ${Date.now()}`);
     const courseId = await createDanceCourseViaApi(request, groupId, "WS2026", "2026-01-20");
 
-    await page.goto(`/admin/groups/${groupId}/courses/new`);
+    await page.goto(`/admin/dance-groups/${groupId}/courses/new`);
     await expect(page.getByRole("heading", { name: /Create Course/i })).toBeVisible();
     await expect(page.getByText(/Group:/i)).toBeVisible();
     await page.getByRole("button", { name: /^Cancel$/i }).click();
-    await expect(page).toHaveURL(new RegExp(`/admin/groups/${groupId}$`));
+    await expect(page).toHaveURL(new RegExp(`/admin/dance-groups/${groupId}$`));
 
-    await page.goto(`/admin/groups/${groupId}/courses/${courseId}/edit`);
+    await page.goto(`/admin/dance-groups/${groupId}/courses/${courseId}/edit`);
     await expect(page.getByRole("heading", { name: /Edit Course/i })).toBeVisible();
     await expect(page.getByLabel(/Course Name/i)).toHaveValue("E2E Course WS2026");
     await expect(page.getByLabel(/Semester/i)).toHaveValue("WS2026");
     await page.getByRole("button", { name: /^Cancel$/i }).click();
-    await expect(page).toHaveURL(new RegExp(`/admin/groups/${groupId}$`));
+    await expect(page).toHaveURL(new RegExp(`/admin/dance-groups/${groupId}$`));
   });
 });

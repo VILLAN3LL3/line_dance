@@ -5,11 +5,14 @@ import {
   getDanceGroupById,
   updateDanceGroup,
   deleteDanceGroup,
+  archiveDanceGroup,
+  reactivateDanceGroup,
   getGroupMaxLevel,
   updateGroupMaxLevel,
   getGroupBaseStepFigures,
   updateGroupBaseStepFigures,
   prepareGroupName,
+  prepareGroupFilter,
   prepareGroupIdentifier,
   prepareGroupChanges,
   prepareMaxIdentifier,
@@ -66,7 +69,7 @@ import {
 
 export function createDanceGroupsRouter(): Router {
   const router = Router();
-  router.get('/api/dance-groups', getDanceGroups);
+  router.get('/api/dance-groups', prepareGroupFilter, getDanceGroups);
   router.post('/api/dance-groups', prepareGroupName, createDanceGroup);
   router.get('/api/dance-groups/:groupId/max-level', prepareMaxIdentifier, getGroupMaxLevel);
   router.put('/api/dance-groups/:groupId/max-level', prepareMaxChanges, updateGroupMaxLevel);
@@ -86,6 +89,8 @@ export function createDanceGroupsRouter(): Router {
     updateGroupBaseStepFigures,
   );
   router.get('/api/dance-groups/:id', prepareGroupIdentifier, getDanceGroupById);
+  router.post('/api/dance-groups/:id/archive', prepareGroupIdentifier, archiveDanceGroup);
+  router.post('/api/dance-groups/:id/reactivate', prepareGroupIdentifier, reactivateDanceGroup);
   router.put('/api/dance-groups/:id', prepareGroupChanges, updateDanceGroup);
   router.delete('/api/dance-groups/:id', prepareGroupIdentifier, deleteDanceGroup);
   router.get('/api/trainers', getTrainers);

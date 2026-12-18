@@ -6,6 +6,7 @@ import {
   prepareBaseFigureId,
   prepareBaseFiguresUpdate,
   prepareGroupId,
+  prepareGroupListFilter,
   prepareGroupUpdate,
   prepareMaxLevelId,
   prepareMaxLevelUpdate,
@@ -15,6 +16,7 @@ import type {
   BaseFiguresUpdate,
   BaseIdResult,
   GroupId,
+  GroupListFilter,
   GroupNameResult,
   GroupUpdate,
   MaxIdResult,
@@ -28,6 +30,10 @@ type GroupError =
   | 'name_required'
   | 'duplicate_name'
   | 'group_not_found'
+  | 'group_archived'
+  | 'already_archived'
+  | 'not_archived'
+  | 'has_active_courses'
   | 'valid_group_id_required'
   | 'invalid_group_id'
   | 'invalid_max_level'
@@ -45,12 +51,18 @@ const groupResponse = z.looseObject({
   name: z.string(),
   max_group_level_value: z.number().nullable(),
   created_at: z.string(),
+  archived_at: z.string().nullable(),
+  can_archive: z.boolean(),
 });
 
 const groupErrors: Record<GroupError, [number, string]> = {
   name_required: [400, 'Name is required'],
   duplicate_name: [400, 'A dance group with that name already exists'],
   group_not_found: [404, 'Dance group not found'],
+  group_archived: [409, 'Dance group is archived and cannot be changed'],
+  already_archived: [409, 'Dance group is already archived'],
+  not_archived: [409, 'Dance group is not archived'],
+  has_active_courses: [409, 'Dance group still has running or planned courses'],
   valid_group_id_required: [400, 'Valid group ID is required'],
   invalid_group_id: [400, 'Invalid group ID'],
   invalid_max_level: [400, 'max_group_level_value must be a non-negative integer or null'],
@@ -68,6 +80,7 @@ function sendGroupError<T>(
 }
 
 export const prepareGroupName = prepareInput((req) => req.body, validateGroupName);
+export const prepareGroupFilter = prepareInput((req) => req.query, prepareGroupListFilter);
 export const prepareGroupIdentifier = prepareInput((req) => req.params, prepareGroupId);
 export const prepareGroupChanges = prepareInput(
   (req) => ({ ...req.params, body: req.body }),
@@ -86,10 +99,12 @@ export const prepareBaseChanges = prepareInput(
 
 export async function getDanceGroups(
   _req: Request,
-  res: Response<Group[] | ErrorResponse>,
+  res: InputResponse<GroupListFilter, Group[]>,
 ): Promise<void> {
   try {
-    res.json((await groups.getGroups()).map((group) => groupResponse.parse(group)));
+    if ('exception' in res.locals.input) throw res.locals.input.exception;
+    const found = await groups.getGroups(res.locals.input);
+    res.json(found.map((group) => groupResponse.parse(group)));
   } catch (error) {
     captureError(error);
     res.status(500).json({ error: 'Failed to fetch dance groups' });
@@ -198,6 +213,36 @@ export async function updateGroupBaseStepFigures(
   } catch (error) {
     captureError(error);
     res.status(500).json({ error: 'Failed to update base step figures' });
+  }
+}
+
+export async function archiveDanceGroup(
+  _req: Request,
+  res: Response<GroupResponse, { input: PreparedInput<GroupId> }>,
+): Promise<Response<GroupResponse> | void> {
+  try {
+    if (typeof res.locals.input !== 'string') throw res.locals.input.exception;
+    const result = await groups.archiveGroup(res.locals.input);
+    if ('error' in result) return sendGroupError(res, result.error);
+    res.json(groupResponse.parse(result.value));
+  } catch (error) {
+    captureError(error);
+    res.status(500).json({ error: 'Failed to archive dance group' });
+  }
+}
+
+export async function reactivateDanceGroup(
+  _req: Request,
+  res: Response<GroupResponse, { input: PreparedInput<GroupId> }>,
+): Promise<Response<GroupResponse> | void> {
+  try {
+    if (typeof res.locals.input !== 'string') throw res.locals.input.exception;
+    const result = await groups.reactivateGroup(res.locals.input);
+    if ('error' in result) return sendGroupError(res, result.error);
+    res.json(groupResponse.parse(result.value));
+  } catch (error) {
+    captureError(error);
+    res.status(500).json({ error: 'Failed to reactivate dance group' });
   }
 }
 

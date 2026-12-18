@@ -8,18 +8,23 @@ export type Group = {
   name: string;
   max_group_level_value: number | null;
   created_at: string | null;
+  archived_at: string | null;
 };
 type DatabaseId = GroupId | number;
 
 const dbName = 'danceGroups' as const;
-const groupColumns = 'id, name, max_group_level_value, created_at';
+const groupColumns = 'id, name, max_group_level_value, created_at, archived_at';
 
 export async function withGroupTransaction<T>(action: () => T | Promise<T>): Promise<T> {
   return withTransaction(dbName, action);
 }
 
-export async function listGroups(): Promise<Group[]> {
-  return allQuery<Group>(`SELECT ${groupColumns} FROM dance_groups ORDER BY name ASC`, [], dbName);
+export async function listGroups(archived: boolean): Promise<Group[]> {
+  return allQuery<Group>(
+    `SELECT ${groupColumns} FROM dance_groups WHERE archived_at IS ${archived ? 'NOT ' : ''}NULL ORDER BY name ASC`,
+    [],
+    dbName,
+  );
 }
 
 export async function findGroup(id: DatabaseId): Promise<Group | undefined> {

@@ -48,6 +48,16 @@ operation and returns an error. The `personal_data` database is attached to the 
 dance-groups and choreography connections do not share an atomic transaction. Cross-database reads
 are therefore not a single consistent snapshot.
 
+### Archived dance groups
+
+`dance_groups.archived_at` (migration 018) marks a group as archived; `GET /api/dance-groups` lists
+active groups, `?archived=true` the archived ones, and each group carries `can_archive`.
+`POST /api/dance-groups/:id/archive` succeeds only when every course of the group has passed
+(`canArchiveGroup` in `features/groups/operations.ts`, using the Berlin date and the same rule as
+the client's course status); `POST /api/dance-groups/:id/reactivate` reverses it. Flows that change
+a group, its courses, sessions or session choreographies return `group_archived` (HTTP 409) for an
+archived group; deleting a group is still allowed.
+
 ### Effective choreography level
 
 Besides the official level, a choreography can have a personal level, stored in

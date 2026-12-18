@@ -2,9 +2,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import { getApiErrorMessage } from "../../../shared/http/apiErrors";
 import { createDanceGroup, deleteDanceGroup, updateDanceGroup } from "../api";
 import { GROUP_NAME_REQUIRED_MESSAGE, hasGroupName } from "../model/dance-group-name";
+import { danceGroupPath, NEW_DANCE_GROUP_PATH, DANCE_GROUPS_PATH } from "../model/paths";
 import { danceGroupKeys } from "../queryKeys";
+import { useDanceGroupArchiveMutations } from "./useDanceGroupArchiveMutations";
 import { useDanceGroupsQuery } from "./useDanceGroupQueries";
 
 export type DanceGroupsAdminMode = "list" | "create";
@@ -37,6 +40,8 @@ export const useDanceGroupsAdminViewModel = (mode: DanceGroupsAdminMode) => {
     onSuccess: refresh,
   });
 
+  const { archive: archiveMutation } = useDanceGroupArchiveMutations();
+
   useEffect(() => {
     if (groupsQuery.error) console.error(groupsQuery.error);
   }, [groupsQuery.error]);
@@ -45,7 +50,8 @@ export const useDanceGroupsAdminViewModel = (mode: DanceGroupsAdminMode) => {
     groupsQuery.isFetching ||
     createMutation.isPending ||
     updateMutation.isPending ||
-    deleteMutation.isPending;
+    deleteMutation.isPending ||
+    archiveMutation.isPending;
   const error = actionError ?? (groupsQuery.isError ? "Failed to load dance groups" : null);
 
   const run = async (action: () => Promise<void>, failure: string, useServerMessage = true) => {
@@ -66,7 +72,7 @@ export const useDanceGroupsAdminViewModel = (mode: DanceGroupsAdminMode) => {
     await run(async () => {
       const group = await createMutation.mutateAsync(newGroupName);
       setNewGroupName("");
-      await navigate(`/admin/groups/${group.id}`);
+      await navigate(danceGroupPath(group.id));
     }, "Failed to create dance group");
   };
 
@@ -93,6 +99,16 @@ export const useDanceGroupsAdminViewModel = (mode: DanceGroupsAdminMode) => {
       false,
     );
 
+  const archive = async (id: number) => {
+    setActionError(null);
+    try {
+      await archiveMutation.mutateAsync(id);
+    } catch (err) {
+      setActionError(getApiErrorMessage(err) ?? "Failed to archive dance group");
+      console.error(err);
+    }
+  };
+
   return {
     state: {
       groups: groupsQuery.data ?? [],
@@ -113,12 +129,13 @@ export const useDanceGroupsAdminViewModel = (mode: DanceGroupsAdminMode) => {
       cancelEdit,
       saveEdit,
       remove,
-      openGroup: (id: number) => void navigate(`/admin/groups/${id}`),
+      archive,
+      openGroup: (id: number) => void navigate(danceGroupPath(id)),
       startCreating: () => {
         setNewGroupName("");
-        void navigate("/admin/groups/new");
+        void navigate(NEW_DANCE_GROUP_PATH);
       },
-      backToList: () => void navigate("/admin"),
+      backToList: () => void navigate(DANCE_GROUPS_PATH),
     },
   };
 };

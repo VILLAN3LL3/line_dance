@@ -177,6 +177,8 @@ export interface DanceGroup {
   name: string;
   max_group_level_value?: number | null;
   created_at: string;
+  archived_at: string | null;
+  can_archive: boolean;
 }
 
 export interface Trainer {

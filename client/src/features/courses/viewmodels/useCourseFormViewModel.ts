@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { getApiErrorMessage, getFieldIssues } from "../../../shared/http/apiErrors";
-import { useDanceGroupQuery } from "../../dance-groups";
+import { danceGroupPath, isGroupArchived, useDanceGroupQuery } from "../../dance-groups";
 import { useTrainersQuery } from "../../trainers";
 import { useUrlCheck } from "../../url-check";
 import { createDanceCourse, updateDanceCourse } from "../api";
@@ -77,7 +77,7 @@ export const useCourseFormViewModel = () => {
     coursesQuery.isFetching ||
     saveMutation.isPending;
 
-  const goBackToGroup = () => void navigate(`/admin/groups/${route.groupId}`);
+  const goBackToGroup = () => void navigate(danceGroupPath(route.groupId));
 
   const submit = async () => {
     setFieldErrors({});
@@ -122,6 +122,7 @@ export const useCourseFormViewModel = () => {
       title: route.isEditMode ? "Edit Course" : "Create Course",
       isEditMode: route.isEditMode,
       group: groupQuery.data ?? null,
+      isGroupArchived: isGroupArchived(groupQuery.data),
       existingCourse,
       urlChecks: {
         youtube: youtubeUrlCheck,

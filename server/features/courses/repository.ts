@@ -74,8 +74,12 @@ export async function findNamedCourse(
 
 export async function findGroup(
   id: CourseInput['dance_group_id'],
-): Promise<{ id: number } | undefined> {
-  return getQuery<{ id: number }>('SELECT id FROM dance_groups WHERE id = ?', [id], dbName);
+): Promise<{ id: number; archived_at: string | null } | undefined> {
+  return getQuery<{ id: number; archived_at: string | null }>(
+    'SELECT id, archived_at FROM dance_groups WHERE id = ?',
+    [id],
+    dbName,
+  );
 }
 
 export async function findTrainer(

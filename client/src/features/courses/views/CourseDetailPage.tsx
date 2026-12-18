@@ -45,6 +45,7 @@ const CourseDetailPage: React.FC = () => {
           selectedSessionId={state.selectedSessionId}
           berlinTodayIso={state.berlinTodayIso}
           isLoading={state.isLoading}
+          readOnly={state.isReadOnly}
           showPassedSessions={state.showPassedSessions}
           newSessionDate={forms.newDate}
           onToggleShowPassedSessions={actions.toggleShowPassedSessions}

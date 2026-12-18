@@ -13,11 +13,13 @@ import {
   withCourseTransaction,
 } from './repository.ts';
 import type { Course } from './repository.ts';
+import { isCourseGroupArchived } from '../groups/archive-repository.ts';
 
 type CourseError =
   | 'group_required'
   | 'course_identity_required'
   | 'group_not_found'
+  | 'group_archived'
   | 'trainer_not_found'
   | 'course_not_found'
   | 'duplicate_name'
@@ -32,7 +34,9 @@ export async function createCourse({ input, validation }: NewCourse): Promise<Co
   if ('error' in validation) return validation;
 
   return withCourseTransaction(async () => {
-    if (!(await findGroup(input.dance_group_id))) return { error: 'group_not_found' };
+    const group = await findGroup(input.dance_group_id);
+    if (!group) return { error: 'group_not_found' };
+    if (group.archived_at) return { error: 'group_archived' };
     if (hasTrainerId(input.trainer_id) && !(await findTrainer(input.trainer_id))) {
       return { error: 'trainer_not_found' };
     }
@@ -58,6 +62,7 @@ export async function updateCourse(id: string | number, input: CourseInput): Pro
   return withCourseTransaction(async () => {
     const existing = await findCourseIdentity(id);
     if (!existing) return { error: 'course_not_found' };
+    if (await isCourseGroupArchived(id)) return { error: 'group_archived' };
     if (hasTrainerId(trainer_id) && !(await findTrainer(trainer_id))) {
       return { error: 'trainer_not_found' };
     }
@@ -82,6 +87,9 @@ export async function updateCourse(id: string | number, input: CourseInput): Pro
 
 export async function deleteCourse(
   id: string | number,
-): Promise<{ value: true } | { error: 'course_not_found' }> {
-  return (await deleteCourseRecord(id)) ? { value: true } : { error: 'course_not_found' };
+): Promise<{ value: true } | { error: 'course_not_found' | 'group_archived' }> {
+  return withCourseTransaction(async () => {
+    if (await isCourseGroupArchived(id)) return { error: 'group_archived' };
+    return (await deleteCourseRecord(id)) ? { value: true } : { error: 'course_not_found' };
+  });
 }

@@ -27,6 +27,7 @@ type CourseDetailSessionsSectionProps = {
   selectedSessionId: number | null;
   berlinTodayIso: string;
   isLoading: boolean;
+  readOnly?: boolean;
   showPassedSessions: boolean;
   newSessionDate: string;
   newSessionComment: string;
@@ -82,12 +83,18 @@ function getSuggestLabel(
   return "Suggest";
 }
 
+function getSelectLabel(isSelected: boolean, readOnly: boolean): string {
+  if (isSelected) return "Close";
+  return readOnly ? "View" : "Manage";
+}
+
 const CourseDetailSessionsSection: React.FC<CourseDetailSessionsSectionProps> = ({
   sessions,
   visibleSessions,
   selectedSessionId,
   berlinTodayIso,
   isLoading,
+  readOnly = false,
   showPassedSessions,
   newSessionDate,
   newSessionComment,
@@ -150,6 +157,7 @@ const CourseDetailSessionsSection: React.FC<CourseDetailSessionsSectionProps> = 
               session={session}
               disabled={
                 isLoading ||
+                readOnly ||
                 visibleSessions.length < 2 ||
                 editingSessionId !== null ||
                 swappingSessionId !== null ||
@@ -220,22 +228,26 @@ const CourseDetailSessionsSection: React.FC<CourseDetailSessionsSectionProps> = 
                       className={selectedSessionId === session.id ? "active" : undefined}
                       disabled={isLoading}
                     >
-                      {selectedSessionId === session.id ? "Close" : "Manage"}
+                      {getSelectLabel(selectedSessionId === session.id, readOnly)}
                     </ActionButton>
-                    <ActionButton
-                      onClick={() => onStartEditSession(session)}
-                      variant="secondary"
-                      disabled={isLoading}
-                    >
-                      Edit
-                    </ActionButton>
-                    <ActionButton
-                      onClick={() => onStartSwap(session.id)}
-                      variant="secondary"
-                      disabled={isLoading}
-                    >
-                      Swap
-                    </ActionButton>
+                    {!readOnly && (
+                      <>
+                        <ActionButton
+                          onClick={() => onStartEditSession(session)}
+                          variant="secondary"
+                          disabled={isLoading}
+                        >
+                          Edit
+                        </ActionButton>
+                        <ActionButton
+                          onClick={() => onStartSwap(session.id)}
+                          variant="secondary"
+                          disabled={isLoading}
+                        >
+                          Swap
+                        </ActionButton>
+                      </>
+                    )}
                     <ActionButton
                       onClick={() => onToggleSuggestions(session.id)}
                       variant="secondary"
@@ -243,13 +255,15 @@ const CourseDetailSessionsSection: React.FC<CourseDetailSessionsSectionProps> = 
                     >
                       {getSuggestLabel(suggestingForSessionId, sessionSuggestions, session.id)}
                     </ActionButton>
-                    <ActionButton
-                      onClick={() => onDeleteSession(session.id)}
-                      variant="delete"
-                      disabled={isLoading}
-                    >
-                      Delete
-                    </ActionButton>
+                    {!readOnly && (
+                      <ActionButton
+                        onClick={() => onDeleteSession(session.id)}
+                        variant="delete"
+                        disabled={isLoading}
+                      >
+                        Delete
+                      </ActionButton>
+                    )}
                   </ActionGroup>
                   {swappingSessionId === session.id && (
                     <div className="session-swap-row">
@@ -290,6 +304,7 @@ const CourseDetailSessionsSection: React.FC<CourseDetailSessionsSectionProps> = 
                     <CourseDetailChoreographiesSection
                       selectedSession={session}
                       isLoading={isLoading}
+                      readOnly={readOnly}
                       selectedChoreographyId={selectedChoreographyId}
                       selectedChoreographyQuery={selectedChoreographyQuery}
                       selectableChoreographies={selectableChoreographies}
@@ -379,26 +394,28 @@ const CourseDetailSessionsSection: React.FC<CourseDetailSessionsSectionProps> = 
         </CheckboxFilter>
       }
     >
-      <form onSubmit={onCreateSession} className="session-form">
-        <input
-          type="date"
-          value={newSessionDate}
-          onChange={(event) => onNewSessionDateChange(event.target.value)}
-          disabled={isLoading}
-          required
-        />
-        <input
-          type="text"
-          value={newSessionComment}
-          onChange={(event) => onNewSessionCommentChange(event.target.value)}
-          placeholder="Comment (optional)"
-          disabled={isLoading}
-          className="session-comment-input"
-        />
-        <ActionButton type="submit" variant="primary" disabled={isLoading}>
-          + Add Session
-        </ActionButton>
-      </form>
+      {!readOnly && (
+        <form onSubmit={onCreateSession} className="session-form">
+          <input
+            type="date"
+            value={newSessionDate}
+            onChange={(event) => onNewSessionDateChange(event.target.value)}
+            disabled={isLoading}
+            required
+          />
+          <input
+            type="text"
+            value={newSessionComment}
+            onChange={(event) => onNewSessionCommentChange(event.target.value)}
+            placeholder="Comment (optional)"
+            disabled={isLoading}
+            className="session-comment-input"
+          />
+          <ActionButton type="submit" variant="primary" disabled={isLoading}>
+            + Add Session
+          </ActionButton>
+        </form>
+      )}
 
       {isLoading && <LoadingState />}
 

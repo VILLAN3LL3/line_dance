@@ -14,6 +14,7 @@ import type { Choreography, Session, SessionChoreography } from "../../../types"
 type CourseDetailChoreographiesSectionProps = {
   selectedSession: Session;
   isLoading: boolean;
+  readOnly?: boolean;
   selectedChoreographyId: string;
   selectedChoreographyQuery: string;
   selectableChoreographies: Choreography[];
@@ -32,6 +33,7 @@ type CourseDetailChoreographiesSectionProps = {
 const CourseDetailChoreographiesSection: React.FC<CourseDetailChoreographiesSectionProps> = ({
   selectedSession,
   isLoading,
+  readOnly = false,
   selectedChoreographyId,
   selectedChoreographyQuery,
   selectableChoreographies,
@@ -77,37 +79,39 @@ const CourseDetailChoreographiesSection: React.FC<CourseDetailChoreographiesSect
     <Section
       title={`Choreographies for ${new Date(selectedSession.session_date).toLocaleDateString()}`}
     >
-      <form onSubmit={onAddChoreography} className="choreo-form">
-        <div className="choreo-autocomplete">
-          <input
-            type="text"
-            value={selectedChoreographyQuery}
-            onChange={onChoreographyInputChange}
-            list="session-choreography-options"
-            placeholder="Search choreography by name..."
-            className="choreo-autocomplete-input"
-            disabled={isLoading}
-          />
-          <datalist id="session-choreography-options">
-            {selectableChoreographies.map((choreography) => (
-              <option key={choreography.id} value={getChoreographyOptionLabel(choreography)} />
-            ))}
-          </datalist>
-        </div>
-        <ActionButton
-          type="submit"
-          variant="primary"
-          disabled={isLoading || !selectedChoreographyId}
-        >
-          + Add to Session
-        </ActionButton>
-      </form>
+      {!readOnly && (
+        <form onSubmit={onAddChoreography} className="choreo-form">
+          <div className="choreo-autocomplete">
+            <input
+              type="text"
+              value={selectedChoreographyQuery}
+              onChange={onChoreographyInputChange}
+              list="session-choreography-options"
+              placeholder="Search choreography by name..."
+              className="choreo-autocomplete-input"
+              disabled={isLoading}
+            />
+            <datalist id="session-choreography-options">
+              {selectableChoreographies.map((choreography) => (
+                <option key={choreography.id} value={getChoreographyOptionLabel(choreography)} />
+              ))}
+            </datalist>
+          </div>
+          <ActionButton
+            type="submit"
+            variant="primary"
+            disabled={isLoading || !selectedChoreographyId}
+          >
+            + Add to Session
+          </ActionButton>
+        </form>
+      )}
 
-      {!isLoading && selectableChoreographies.length === 0 && (
+      {!readOnly && !isLoading && selectableChoreographies.length === 0 && (
         <p className="choreo-autocomplete-hint">All choreographies are already in this session.</p>
       )}
 
-      {!isLoading && selectableChoreographies.length > 0 && (
+      {!readOnly && !isLoading && selectableChoreographies.length > 0 && (
         <p className="choreo-autocomplete-hint">
           Start typing to autocomplete a choreography name.
         </p>
@@ -159,17 +163,19 @@ const CourseDetailChoreographiesSection: React.FC<CourseDetailChoreographiesSect
                     choreographyName={choreography.name}
                     songs={choreography.choreography_songs}
                     songId={sessionChoreography.song_id}
-                    disabled={isLoading}
+                    disabled={isLoading || readOnly}
                     onChange={(songId) => onChooseSong(sessionChoreography.id, songId)}
                   />
                 )}
-                <ActionButton
-                  onClick={() => onRemoveChoreography(sessionChoreography.choreography_id)}
-                  variant="delete"
-                  disabled={isLoading}
-                >
-                  Remove
-                </ActionButton>
+                {!readOnly && (
+                  <ActionButton
+                    onClick={() => onRemoveChoreography(sessionChoreography.choreography_id)}
+                    variant="delete"
+                    disabled={isLoading}
+                  >
+                    Remove
+                  </ActionButton>
+                )}
               </div>
             );
           })}

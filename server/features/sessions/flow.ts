@@ -4,6 +4,11 @@ import * as sessions from './repository.ts';
 import type { AssignmentRow, Session } from './repository.ts';
 import type { JsonValue } from '../../utils/json-input.ts';
 import { distributeRepetitions } from './repetition-repository.ts';
+import {
+  isAssignmentGroupArchived,
+  isCourseGroupArchived,
+  isSessionGroupArchived,
+} from '../groups/archive-repository.ts';
 import { findSong } from '../choreographies/song-repository.ts';
 import type {
   AssignmentResult,
@@ -29,7 +34,8 @@ export type SessionError =
   | 'invalid_song'
   | 'invalid_reorder_ids'
   | 'invalid_swap_ids'
-  | 'different_course';
+  | 'different_course'
+  | 'group_archived';
 type Result<T> = { error: SessionError } | { value: T };
 export type Assignment = Omit<AssignmentRow, 'is_new' | 'auto_repeat'> & {
   is_new: boolean;
@@ -47,6 +53,7 @@ export async function createSession(
   return sessions.withSessionTransaction(async () => {
     const course = await sessions.findCourse(validation.value.dance_course_id);
     if (!course) return { error: 'course_not_found' };
+    if (await isCourseGroupArchived(course.id)) return { error: 'group_archived' };
     const dates = await sessions.listGroupSessionDates(course.id, null);
     if (hasOverlappingCourse(course.id, validation.value.session_date, dates)) {
       return { error: 'course_overlap' };
@@ -64,6 +71,7 @@ export async function updateSession(
   return sessions.withSessionTransaction(async () => {
     const existing = await sessions.findSession(id);
     if (!existing) return { error: 'session_not_found' };
+    if (await isCourseGroupArchived(existing.dance_course_id)) return { error: 'group_archived' };
     if (existing.session_date !== validation.value.session_date) {
       const dates = await sessions.listGroupSessionDates(existing.dance_course_id, id);
       if (hasOverlappingCourse(existing.dance_course_id, validation.value.session_date, dates)) {
@@ -76,7 +84,10 @@ export async function updateSession(
 }
 
 export async function deleteSession(id: string | number): Promise<Result<true>> {
-  return (await sessions.deleteSession(id)) ? { value: true } : { error: 'session_not_found' };
+  return sessions.withSessionTransaction(async () => {
+    if (await isSessionGroupArchived(id)) return { error: 'group_archived' };
+    return (await sessions.deleteSession(id)) ? { value: true } : { error: 'session_not_found' };
+  });
 }
 
 export async function getAssignments(validation: SessionIdResult): Promise<Result<Assignment[]>> {
@@ -91,6 +102,7 @@ export async function addAssignment(validation: AssignmentResult): Promise<Resul
   return sessions.withSessionTransaction(async () => {
     const session = await sessions.findSession(session_id);
     if (!session) return { error: 'session_not_found' };
+    if (await isCourseGroupArchived(session.dance_course_id)) return { error: 'group_archived' };
     const result = await sessions.insertAssignment(session_id, choreography_id);
     if ('error' in result) return result;
     await distributeRepetitions(session.dance_course_id, result.id);
@@ -107,6 +119,7 @@ export async function setAssignmentSong(
   if ('error' in validation) return validation;
   const assignment = await sessions.findAssignment(Number(id));
   if (!assignment) return { error: 'assignment_not_found' };
+  if (await isAssignmentGroupArchived(assignment.id)) return { error: 'group_archived' };
   const { song_id } = validation.value;
   // Songs live in the catalog database, so the song is checked against the assigned dance.
   if (song_id !== null && !(await findSong(assignment.choreography_id, song_id))) {
@@ -119,9 +132,12 @@ export async function setAssignmentSong(
 }
 
 export async function removeAssignment(id: string | number): Promise<Result<true>> {
-  return (await sessions.deleteAssignment(id))
-    ? { value: true }
-    : { error: 'assignment_not_found' };
+  return sessions.withSessionTransaction(async () => {
+    if (await isAssignmentGroupArchived(id)) return { error: 'group_archived' };
+    return (await sessions.deleteAssignment(id))
+      ? { value: true }
+      : { error: 'assignment_not_found' };
+  });
 }
 
 export async function reorderContents(validation: ReorderResult): Promise<Result<true>> {

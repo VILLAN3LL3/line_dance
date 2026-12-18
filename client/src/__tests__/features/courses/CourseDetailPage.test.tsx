@@ -20,6 +20,7 @@ import {
   swapSessions,
 } from "../../../features/courses/api";
 import CourseDetail from "../../../features/courses/views/CourseDetailPage";
+import { getDanceGroup } from "../../../features/dance-groups/api";
 
 import type { Choreography } from "../../../types";
 
@@ -52,9 +53,18 @@ vi.mock("../../../features/courses/api", () => ({
   updateSession: vi.fn(),
 }));
 
+vi.mock("../../../features/dance-groups/api", () => ({ getDanceGroup: vi.fn() }));
+
 describe("CourseDetail", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(getDanceGroup).mockResolvedValue({
+      id: 2,
+      name: "Group Two",
+      created_at: "2024-01-01",
+      archived_at: null,
+      can_archive: true,
+    });
 
     const berlinTodayIso = new Intl.DateTimeFormat("en-CA", {
       timeZone: "Europe/Berlin",
@@ -185,6 +195,28 @@ describe("CourseDetail", () => {
     renderWithRoute();
     fireEvent.click(await screen.findByRole("button", { name: "Manage" }));
     expect(await screen.findByLabelText(accessibleLabel)).toHaveTextContent(label);
+  });
+
+  it("hides all session editing controls when the group is archived", async () => {
+    vi.mocked(getDanceGroup).mockResolvedValue({
+      id: 2,
+      name: "Group Two",
+      created_at: "2024-01-01",
+      archived_at: "2024-06-01",
+      can_archive: false,
+    });
+    renderWithRoute();
+
+    await screen.findByRole("button", { name: "View" });
+    await waitFor(() => {
+      expect(screen.queryByRole("button", { name: "+ Add Session" })).not.toBeInTheDocument();
+    });
+    for (const name of ["Edit", "Swap", "Delete", "Manage"]) {
+      expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+    }
+    for (const handle of screen.queryAllByRole("button", { name: /Move contents of session/i })) {
+      expect(handle).toBeDisabled();
+    }
   });
 
   it("disables dragging when only one session is visible", async () => {

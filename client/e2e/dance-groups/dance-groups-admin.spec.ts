@@ -6,14 +6,14 @@ test.describe("Dance Groups Admin", () => {
   test("create dance group from list page", async ({ page }) => {
     const groupName = `E2E Group ${Date.now()}`;
 
-    await page.goto("/admin");
+    await page.goto("/admin/dance-groups");
     await page.getByRole("button", { name: /New Dance Group/i }).click();
 
-    await expect(page).toHaveURL(/\/admin\/groups\/new$/);
+    await expect(page).toHaveURL(/\/admin\/dance-groups\/new$/);
     await page.getByLabel(/Group Name/i).fill(groupName);
     await page.getByRole("button", { name: /Create Group/i }).click();
 
-    await expect(page).toHaveURL(/\/admin\/groups\/\d+$/);
+    await expect(page).toHaveURL(/\/admin\/dance-groups\/\d+$/);
     await expect(page.getByRole("heading", { name: groupName, exact: true })).toBeVisible();
   });
 
@@ -22,7 +22,7 @@ test.describe("Dance Groups Admin", () => {
     const updatedName = `${groupName} Updated`;
     await createDanceGroupViaApi(request, groupName);
 
-    await page.goto("/admin");
+    await page.goto("/admin/dance-groups");
     const groupCard = page
       .locator(".group-card")
       .filter({ hasText: groupName })

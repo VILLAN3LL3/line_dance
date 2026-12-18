@@ -119,6 +119,33 @@ export async function updateGroupMaxLevelViaApi(
   expectOk(response);
 }
 
+export async function archiveDanceGroupViaApi(request: APIRequestContext, danceGroupId: number) {
+  expectOk(await request.post(`${API_BASE}/dance-groups/${danceGroupId}/archive`));
+}
+
+export async function reactivateDanceGroupViaApi(request: APIRequestContext, danceGroupId: number) {
+  expectOk(await request.post(`${API_BASE}/dance-groups/${danceGroupId}/reactivate`));
+}
+
+/** A group is archivable when all its courses only have past sessions. */
+export async function createArchivableDanceGroupViaApi(request: APIRequestContext, name: string) {
+  const groupId = await createDanceGroupViaApi(request, name);
+  const courseId = await createDanceCourseViaApi(request, groupId, "WS2000", "2000-01-01");
+  await createSessionViaApi(request, courseId, "2000-01-08");
+  return groupId;
+}
+
+/** A group with a planned course (future session) cannot be archived. */
+export async function createNonArchivableDanceGroupViaApi(
+  request: APIRequestContext,
+  name: string,
+) {
+  const groupId = await createDanceGroupViaApi(request, name);
+  const courseId = await createDanceCourseViaApi(request, groupId, "WS2099", "2099-01-01");
+  await createSessionViaApi(request, courseId, "2099-01-08");
+  return groupId;
+}
+
 /** A learned dance without any practice entry: due right away, like a dance learned long ago. */
 export async function createLearnedChoreographyWithoutPractice(
   request: APIRequestContext,
@@ -134,8 +161,9 @@ export async function createLearnedChoreographyWithoutPractice(
   const log = await request.get(`${API_BASE}/practice-log`, { params: { q: name } });
   expectOk(log);
   const { data } = (await log.json()) as { data: { id: number }[] };
-  for (const entry of data) {
-    expectOk(await request.delete(`${API_BASE}/practice-log/${entry.id}`));
-  }
+  const deletions = await Promise.all(
+    data.map((entry) => request.delete(`${API_BASE}/practice-log/${entry.id}`)),
+  );
+  deletions.forEach((response) => expectOk(response));
   return id;
 }

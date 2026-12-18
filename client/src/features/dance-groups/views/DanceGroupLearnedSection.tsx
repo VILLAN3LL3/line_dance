@@ -25,6 +25,7 @@ interface DanceGroupLearnedSectionProps {
   maxGroupLevelValue: number | null;
   groupName: string;
   isLoading: boolean;
+  readOnly?: boolean;
   baseStepFigures: StepFigureOption[];
   allStepFigures: StepFigureOption[];
   onBaseStepFiguresChange: (stepFigureIds: number[]) => Promise<void>;
@@ -37,6 +38,7 @@ export const DanceGroupLearnedSection: React.FC<DanceGroupLearnedSectionProps> =
   maxGroupLevelValue,
   groupName,
   isLoading,
+  readOnly = false,
   baseStepFigures,
   allStepFigures,
   onBaseStepFiguresChange,
@@ -110,17 +112,19 @@ export const DanceGroupLearnedSection: React.FC<DanceGroupLearnedSectionProps> =
                 {baseStepFigures.map((f) => (
                   <span key={f.id} className="tag base-tag">
                     {f.name}
-                    <button
-                      className="base-tag-remove"
-                      onClick={() => handleRemoveBase(f.id)}
-                      disabled={isLoading}
-                      aria-label={`Remove ${f.name}`}
-                    >
-                      ×
-                    </button>
+                    {!readOnly && (
+                      <button
+                        className="base-tag-remove"
+                        onClick={() => handleRemoveBase(f.id)}
+                        disabled={isLoading}
+                        aria-label={`Remove ${f.name}`}
+                      >
+                        ×
+                      </button>
+                    )}
                   </span>
                 ))}
-                {addableStepFigures.length > 0 && (
+                {!readOnly && addableStepFigures.length > 0 && (
                   <select
                     className="base-step-figures-add"
                     onChange={handleAddBase}

@@ -424,6 +424,13 @@ migrations.push(
       await ensureColumnExists('trainers', 'gender', 'TEXT');
     },
   },
+  {
+    id: '018_add_group_archived_at',
+    up: async () => {
+      // NULL means "active"; archived groups (and their courses and sessions) are read-only.
+      await ensureColumnExists('dance_groups', 'archived_at', 'DATETIME');
+    },
+  },
 );
 
 async function applyMigration(migration: Migration): Promise<void> {

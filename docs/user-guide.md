@@ -44,7 +44,8 @@ This guide describes the app's catalog, group administration, and course-plannin
 
 ## Dance Group Administration
 
-- Create, rename, and delete dance groups.
+- Create, rename, and delete dance groups. Dance groups live at `/admin/dance-groups`.
+- **Archive**: a group can be archived from its card or its detail page once it has no running or planned courses (all its courses have only past sessions; a course without sessions counts as planned). The "Archive" button is disabled with an explanation otherwise. Archived groups disappear from the list and appear under "Archive" (`/admin/dance-groups/archive`), where they can be reactivated. An archived group, its courses and sessions can still be viewed, but not changed (group name, max level, base step figures, courses, sessions and their choreographies); deleting the group stays possible.
 - Manage dance courses per group with semester, start date, trainer, and playlist links (YouTube, Copperknob, Spotify).
 - A group can have multiple courses per semester. Course IDs are optional and globally unique when provided; courses without IDs must have distinct names within the same group and semester.
 - Duplicate course IDs or names are identified next to the corresponding form field.

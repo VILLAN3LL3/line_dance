@@ -44,6 +44,7 @@ const courseErrors: Record<CourseError, [number, string]> = {
   group_required: [400, 'Dance group ID is required'],
   course_identity_required: [400, 'Course ID or name is required'],
   group_not_found: [404, 'Dance group not found'],
+  group_archived: [409, 'Dance group is archived and cannot be changed'],
   trainer_not_found: [404, 'Trainer not found'],
   course_not_found: [404, 'Dance course not found'],
   duplicate_course: [400, 'This course ID is already in use'],

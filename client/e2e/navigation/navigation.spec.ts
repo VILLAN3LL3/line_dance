@@ -9,7 +9,7 @@ test.describe("Navigation", () => {
     await expect(page.getByRole("heading", { name: "Choreography Search" })).toBeVisible();
 
     await page.getByRole("link", { name: /Dance Groups/i }).click();
-    await expect(page).toHaveURL(/\/admin$/);
+    await expect(page).toHaveURL(/\/admin\/dance-groups$/);
     await expect(page.getByRole("heading", { name: /Dance Group Administration/i })).toBeVisible();
 
     await page.getByRole("link", { name: /Trainers/i }).click();

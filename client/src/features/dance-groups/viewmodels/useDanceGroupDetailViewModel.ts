@@ -13,9 +13,13 @@ import {
 } from "../../courses";
 import { useLevelsQuery } from "../../metadata";
 import { useStepFiguresWithIdsQuery } from "../../step-figures";
+import { getApiErrorMessage } from "../../../shared/http/apiErrors";
 import { updateGroupBaseStepFigures, updateGroupMaxLevel } from "../api";
+import { isGroupArchived } from "../model/archive";
 import { groupSessionsByCourseId } from "../model/learned-step-figures";
+import { ARCHIVED_DANCE_GROUPS_PATH, DANCE_GROUPS_PATH } from "../model/paths";
 import { danceGroupKeys } from "../queryKeys";
+import { useDanceGroupArchiveMutations } from "./useDanceGroupArchiveMutations";
 import { useDanceGroupQuery } from "./useDanceGroupQueries";
 import {
   useBaseStepFiguresQuery,
@@ -66,6 +70,7 @@ export const useDanceGroupDetailViewModel = () => {
       queryClient.setQueryData(danceGroupKeys.baseStepFigures(parsedGroupId), updated),
   });
 
+  const { archive, reactivate } = useDanceGroupArchiveMutations();
   const [actionError, setActionError] = useState<string | null>(null);
 
   const queries = [
@@ -90,6 +95,8 @@ export const useDanceGroupDetailViewModel = () => {
     deleteCourse.isPending ||
     exportPdf.isPending ||
     exportParticipantPdf.isPending ||
+    archive.isPending ||
+    reactivate.isPending ||
     maxLevelMutation.isPending;
 
   const run = async (action: () => Promise<unknown>, failure: string, useServerMessage = true) => {
@@ -102,10 +109,25 @@ export const useDanceGroupDetailViewModel = () => {
     }
   };
 
+  const group = groupQuery.data ?? null;
+  const isArchived = isGroupArchived(group);
+
+  const runGroupCommand = async (action: () => Promise<unknown>, failure: string) => {
+    setActionError(null);
+    try {
+      await action();
+    } catch (err) {
+      setActionError(getApiErrorMessage(err) ?? failure);
+      console.error(err);
+    }
+  };
+
   return {
     state: {
       groupId: parsedGroupId,
-      groupName: groupQuery.data?.name ?? null,
+      groupName: group?.name ?? null,
+      isArchived,
+      canArchive: group?.can_archive ?? false,
       error: routeError ?? actionError ?? (loadFailure ? "Failed to load group data" : null),
       isLoading,
       courses: coursesQuery.data ?? [],
@@ -119,7 +141,15 @@ export const useDanceGroupDetailViewModel = () => {
       allStepFigures: allFiguresQuery.data ?? [],
     },
     actions: {
-      backToGroups: () => void navigate("/admin"),
+      backToGroups: () =>
+        void navigate(isArchived ? ARCHIVED_DANCE_GROUPS_PATH : DANCE_GROUPS_PATH),
+      archiveGroup: () =>
+        runGroupCommand(() => archive.mutateAsync(parsedGroupId), "Failed to archive dance group"),
+      reactivateGroup: () =>
+        runGroupCommand(
+          () => reactivate.mutateAsync(parsedGroupId),
+          "Failed to reactivate dance group",
+        ),
       deleteCourse: (courseId: number) =>
         run(() => deleteCourse.mutateAsync(courseId), "Failed to delete course", false),
       exportCoursePdf: (course: DanceCourse) =>

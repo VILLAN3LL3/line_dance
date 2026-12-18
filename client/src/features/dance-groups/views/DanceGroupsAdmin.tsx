@@ -16,6 +16,7 @@ import {
   useDanceGroupsAdminViewModel,
   type DanceGroupsAdminMode,
 } from "../viewmodels/useDanceGroupsAdminViewModel";
+import { ARCHIVE_CONFIRMATION, getArchiveBlockedHint } from "../model/archive";
 
 interface DanceGroupsAdminProps {
   mode?: DanceGroupsAdminMode;
@@ -38,6 +39,11 @@ export const DanceGroupsAdmin: React.FC<DanceGroupsAdminProps> = ({ mode = "list
       return;
     }
     void actions.remove(id);
+  };
+
+  const handleArchive = (id: number) => {
+    if (!confirmAction(ARCHIVE_CONFIRMATION)) return;
+    void actions.archive(id);
   };
 
   return (
@@ -115,6 +121,15 @@ export const DanceGroupsAdmin: React.FC<DanceGroupsAdminProps> = ({ mode = "list
                           disabled={isLoading}
                         >
                           Edit
+                        </ActionButton>
+                        <ActionButton
+                          onClick={() => handleArchive(group.id)}
+                          variant="secondary"
+                          disabled={isLoading || !group.can_archive}
+                          title={getArchiveBlockedHint(group) ?? "Archive this dance group"}
+                          aria-label={`Archive ${group.name}`}
+                        >
+                          Archive
                         </ActionButton>
                         <ActionButton
                           onClick={() => handleDelete(group.id)}

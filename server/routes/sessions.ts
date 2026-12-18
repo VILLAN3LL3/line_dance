@@ -66,6 +66,7 @@ const sessionErrors: Record<sessions.SessionError, [number, string]> = {
   invalid_reorder_ids: [400, 'Provide at least two unique session IDs'],
   invalid_swap_ids: [400, 'Invalid session IDs'],
   different_course: [400, 'Sessions must belong to the same course'],
+  group_archived: [409, 'Dance group is archived and cannot be changed'],
 };
 
 function sendSessionError<T>(

@@ -15,7 +15,7 @@ test.describe("Dance Group Detail", () => {
     const groupId = await createDanceGroupViaApi(request, groupName);
     const semester = `WS${new Date().getFullYear()}`;
 
-    await page.goto(`/admin/groups/${groupId}`);
+    await page.goto(`/admin/dance-groups/${groupId}`);
     await expect(page.getByRole("heading", { name: groupName, exact: true })).toBeVisible();
 
     await page.getByRole("combobox", { name: /Max group level/i }).selectOption({
@@ -23,13 +23,13 @@ test.describe("Dance Group Detail", () => {
     });
 
     await page.getByRole("button", { name: /New Course/i }).click();
-    await expect(page).toHaveURL(new RegExp(`/admin/groups/${groupId}/courses/new$`));
+    await expect(page).toHaveURL(new RegExp(`/admin/dance-groups/${groupId}/courses/new$`));
 
     await page.getByLabel(/Course Name/i).fill(`E2E Course ${semester}`);
     await page.getByLabel(/Semester/i).fill(semester);
     await page.getByRole("button", { name: /Create Course/i }).click();
 
-    await expect(page).toHaveURL(new RegExp(`/admin/groups/${groupId}$`));
+    await expect(page).toHaveURL(new RegExp(`/admin/dance-groups/${groupId}$`));
     await page.getByRole("checkbox", { name: "Planned", exact: true }).check();
     await expect(page.locator(".course-semester", { hasText: semester })).toBeVisible();
   });
@@ -44,7 +44,7 @@ test.describe("Dance Group Detail", () => {
       await createChoreographyViaApi(request, `E2E PDF Dance ${Date.now()}`),
     );
 
-    await page.goto(`/admin/groups/${groupId}`);
+    await page.goto(`/admin/dance-groups/${groupId}`);
     await page.getByRole("checkbox", { name: "Planned", exact: true }).check();
     const toggle = page.getByRole("button", { name: /PDF Export/ });
 
@@ -71,7 +71,7 @@ test.describe("Dance Group Detail", () => {
     expect(choreographyId).toBeGreaterThan(0);
     await addSessionChoreographyViaApi(request, sessionId, choreographyId);
 
-    await page.goto(`/admin/groups/${groupId}`);
+    await page.goto(`/admin/dance-groups/${groupId}`);
     await expect(page.getByRole("button", { name: /Search Choreographies/i })).toBeVisible();
     await page.getByRole("button", { name: /Search Choreographies/i }).click();
 
@@ -106,7 +106,7 @@ test.describe("Dance Group Detail", () => {
     await createSessionViaApi(request, passedCourseId, "2000-01-01");
     expect(plannedCourseId).toBeGreaterThan(0);
 
-    await page.goto(`/admin/groups/${groupId}`);
+    await page.goto(`/admin/dance-groups/${groupId}`);
 
     await expect(page.locator(".course-semester", { hasText: runningSemester })).toBeVisible();
     await expect(page.locator(".course-semester", { hasText: plannedSemester })).toHaveCount(0);

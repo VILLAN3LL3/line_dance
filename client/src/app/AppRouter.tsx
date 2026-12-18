@@ -12,7 +12,20 @@ import { ChoreographersPage } from "../features/choreographers";
 import { PERSONAL_PATH, PersonalPage } from "../features/personal";
 import { StepFigureHierarchyAdmin } from "../features/step-figures";
 import { CourseDetailPage, CourseFormPage } from "../features/courses";
-import { DanceGroupDetail, DanceGroupsAdmin } from "../features/dance-groups/pages";
+import {
+  ArchivedDanceGroupsPage,
+  DanceGroupDetail,
+  DanceGroupsAdmin,
+} from "../features/dance-groups/pages";
+import {
+  ARCHIVED_DANCE_GROUPS_PATH,
+  DANCE_GROUPS_PATH,
+  NEW_DANCE_GROUP_PATH,
+  coursePath,
+  danceGroupPath,
+  editCoursePath,
+  newCoursePath,
+} from "../features/dance-groups";
 import { ExternalLink } from "../shared/ui";
 import { TrainersPage } from "../features/trainers";
 import { GlobalApiErrorNotice } from "./GlobalApiErrorNotice";
@@ -25,8 +38,8 @@ export const AppRouter: React.FC = () => {
   const isStepFiguresRoute = location.pathname.startsWith("/admin/step-figures");
   const isPersonalRoute = location.pathname.startsWith(PERSONAL_PATH);
   const isChoreographersRoute = location.pathname.startsWith("/choreographers");
-  const isDanceGroupsRoute =
-    location.pathname === "/admin" || location.pathname.startsWith("/admin/groups");
+  const isDanceGroupsRoute = location.pathname.startsWith(DANCE_GROUPS_PATH);
+  const isArchivedGroupsRoute = location.pathname.startsWith(ARCHIVED_DANCE_GROUPS_PATH);
 
   const closeMobile = () => {
     if (window.innerWidth < 768) setIsOpen(false);
@@ -109,9 +122,9 @@ export const AppRouter: React.FC = () => {
             </li>
             <li>
               <Link
-                to="/admin"
+                to={DANCE_GROUPS_PATH}
                 className={`sidebar-link${
-                  isDanceGroupsRoute && !isStepFiguresRoute ? " active" : ""
+                  isDanceGroupsRoute && !isArchivedGroupsRoute ? " active" : ""
                 }`}
                 title="Dance Groups"
                 onClick={closeMobile}
@@ -119,6 +132,26 @@ export const AppRouter: React.FC = () => {
                 <span className="sidebar-icon">👥</span>
                 <span className="sidebar-label">Dance Groups</span>
               </Link>
+              {isDanceGroupsRoute && (
+                <ul className="sidebar-sublinks" aria-label="Dance Groups">
+                  <li>
+                    <Link
+                      to={ARCHIVED_DANCE_GROUPS_PATH}
+                      className={`sidebar-link sidebar-sublink${
+                        isArchivedGroupsRoute ? " active" : ""
+                      }`}
+                      title="Archived Dance Groups"
+                      aria-current={isArchivedGroupsRoute ? "page" : undefined}
+                      onClick={closeMobile}
+                    >
+                      <span className="sidebar-icon" aria-hidden="true">
+                        🗄️
+                      </span>
+                      <span className="sidebar-label">Archive</span>
+                    </Link>
+                  </li>
+                </ul>
+              )}
             </li>
             <li>
               <Link
@@ -170,16 +203,15 @@ export const AppRouter: React.FC = () => {
           <Route path="/choreographers" element={<ChoreographersPage />} />
           <Route path="/personal" element={<Navigate to="/personal/dashboard" replace />} />
           <Route path="/personal/:section" element={<PersonalPage />} />
-          <Route path="/admin" element={<DanceGroupsAdmin mode="list" />} />
+          <Route path="/admin" element={<Navigate to={DANCE_GROUPS_PATH} replace />} />
+          <Route path={DANCE_GROUPS_PATH} element={<DanceGroupsAdmin mode="list" />} />
           <Route path="/admin/step-figures" element={<StepFigureHierarchyAdmin />} />
-          <Route path="/admin/groups/new" element={<DanceGroupsAdmin mode="create" />} />
-          <Route path="/admin/groups/:groupId" element={<DanceGroupDetail />} />
-          <Route path="/admin/groups/:groupId/courses/new" element={<CourseFormPage />} />
-          <Route
-            path="/admin/groups/:groupId/courses/:courseId/edit"
-            element={<CourseFormPage />}
-          />
-          <Route path="/admin/groups/:groupId/courses/:courseId" element={<CourseDetailPage />} />
+          <Route path={NEW_DANCE_GROUP_PATH} element={<DanceGroupsAdmin mode="create" />} />
+          <Route path={ARCHIVED_DANCE_GROUPS_PATH} element={<ArchivedDanceGroupsPage />} />
+          <Route path={danceGroupPath(":groupId")} element={<DanceGroupDetail />} />
+          <Route path={newCoursePath(":groupId")} element={<CourseFormPage />} />
+          <Route path={editCoursePath(":groupId", ":courseId")} element={<CourseFormPage />} />
+          <Route path={coursePath(":groupId", ":courseId")} element={<CourseDetailPage />} />
           <Route path="/trainers" element={<TrainersPage />} />
         </Routes>
       </main>

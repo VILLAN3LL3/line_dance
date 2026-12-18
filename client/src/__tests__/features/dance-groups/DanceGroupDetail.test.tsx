@@ -12,11 +12,13 @@ import {
   getSessions,
 } from "../../../features/courses/api";
 import {
+  archiveDanceGroup,
   getDanceGroup,
   getGroupBaseStepFigures,
   getGroupMaxLevel,
   getLearnedChoreographies,
   getStepFigureSuggestions,
+  reactivateDanceGroup,
   updateGroupBaseStepFigures,
   updateGroupMaxLevel,
 } from "../../../features/dance-groups/api";
@@ -44,11 +46,13 @@ vi.mock("../../../features/courses/api", () => ({
   getSessions: vi.fn(),
 }));
 vi.mock("../../../features/dance-groups/api", () => ({
+  archiveDanceGroup: vi.fn(),
   getDanceGroup: vi.fn(),
   getGroupBaseStepFigures: vi.fn(),
   getGroupMaxLevel: vi.fn(),
   getLearnedChoreographies: vi.fn(),
   getStepFigureSuggestions: vi.fn(),
+  reactivateDanceGroup: vi.fn(),
   updateGroupBaseStepFigures: vi.fn(),
   updateGroupMaxLevel: vi.fn(),
 }));
@@ -57,16 +61,22 @@ vi.mock("../../../features/metadata/api", () => ({
 }));
 vi.mock("../../../features/step-figures/api", () => ({ getStepFiguresWithIds: vi.fn() }));
 
+const activeGroup = {
+  id: 1,
+  name: "Group One",
+  max_group_level_value: 30,
+  created_at: "2024-01-01",
+  archived_at: null,
+  can_archive: true,
+};
+
 describe("DanceGroupDetail", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    vi.mocked(getDanceGroup).mockResolvedValue({
-      id: 1,
-      name: "Group One",
-      max_group_level_value: 30,
-      created_at: "2024-01-01",
-    });
+    vi.mocked(getDanceGroup).mockResolvedValue(activeGroup);
+    vi.mocked(archiveDanceGroup).mockResolvedValue({ ...activeGroup, archived_at: "2024-06-01" });
+    vi.mocked(reactivateDanceGroup).mockResolvedValue(activeGroup);
     vi.mocked(getDanceCourses).mockResolvedValue([
       {
         id: 1,
@@ -130,13 +140,64 @@ describe("DanceGroupDetail", () => {
 
   function renderWithRoute() {
     return render(
-      <MemoryRouter initialEntries={["/admin/groups/1"]}>
+      <MemoryRouter initialEntries={["/admin/dance-groups/1"]}>
         <Routes>
-          <Route path="/admin/groups/:groupId" element={<DanceGroupDetail />} />
+          <Route path="/admin/dance-groups/:groupId" element={<DanceGroupDetail />} />
         </Routes>
       </MemoryRouter>,
     );
   }
+
+  it("archives the group from the detail page after confirmation", async () => {
+    vi.spyOn(globalThis, "confirm").mockReturnValue(true);
+    renderWithRoute();
+    const button = await screen.findByRole("button", { name: "Archive" });
+    await waitFor(() => expect(button).toBeEnabled());
+
+    fireEvent.click(button);
+
+    await waitFor(() => expect(archiveDanceGroup).toHaveBeenCalledWith(1));
+  });
+
+  it("disables archiving while the group cannot be archived", async () => {
+    vi.mocked(getDanceGroup).mockResolvedValue({ ...activeGroup, can_archive: false });
+    renderWithRoute();
+
+    const button = await screen.findByRole("button", { name: "Archive" });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute("title", expect.stringMatching(/running or planned/));
+  });
+
+  describe("when the group is archived", () => {
+    beforeEach(() => {
+      vi.mocked(getDanceGroup).mockResolvedValue({
+        ...activeGroup,
+        archived_at: "2024-06-01",
+        can_archive: false,
+      });
+    });
+
+    it("is read-only and offers reactivation instead of archiving", async () => {
+      renderWithRoute();
+
+      expect(await screen.findByText("Archived")).toBeInTheDocument();
+      for (const name of ["+ New Course", "Edit", "Delete", "Archive"]) {
+        expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+      }
+      expect(screen.getByRole("button", { name: "View Sessions" })).toBeInTheDocument();
+      expect(screen.getByLabelText("Max group level")).toBeDisabled();
+    });
+
+    it("reactivates the group", async () => {
+      renderWithRoute();
+      const button = await screen.findByRole("button", { name: "Reactivate" });
+      await waitFor(() => expect(button).toBeEnabled());
+
+      fireEvent.click(button);
+
+      await waitFor(() => expect(reactivateDanceGroup).toHaveBeenCalledWith(1));
+    });
+  });
 
   it("shows two-figure suggestions without music filters", async () => {
     vi.mocked(getStepFigureSuggestions).mockResolvedValue([

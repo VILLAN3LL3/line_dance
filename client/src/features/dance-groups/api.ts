@@ -8,8 +8,18 @@ import type {
 
 const api = httpClient;
 
-export async function getDanceGroups(): Promise<DanceGroup[]> {
-  const response = await api.get("/dance-groups");
+export async function getDanceGroups(archived = false): Promise<DanceGroup[]> {
+  const response = await api.get("/dance-groups", archived ? { params: { archived: true } } : {});
+  return response.data;
+}
+
+export async function archiveDanceGroup(id: number): Promise<DanceGroup> {
+  const response = await api.post(`/dance-groups/${id}/archive`);
+  return response.data;
+}
+
+export async function reactivateDanceGroup(id: number): Promise<DanceGroup> {
+  const response = await api.post(`/dance-groups/${id}/reactivate`);
   return response.data;
 }
 

@@ -1149,6 +1149,10 @@ export const openApiSpec = {
       get: {
         tags: ['Dance Groups'],
         summary: 'List dance groups',
+        description: 'Active dance groups; pass archived=true to list archived groups instead.',
+        parameters: [
+          { name: 'archived', in: 'query', required: false, schema: { type: 'boolean' } },
+        ],
         responses: {
           200: {
             description: 'Dance groups',
@@ -1349,6 +1353,42 @@ export const openApiSpec = {
             },
           },
           404: { $ref: '#/components/responses/NotFound' },
+        },
+      },
+    },
+    '/api/dance-groups/{id}/archive': {
+      post: {
+        tags: ['Dance Groups'],
+        summary: 'Archive dance group',
+        description:
+          'Only possible when the group has no running or planned courses. Archived groups, their courses and sessions are read-only.',
+        parameters: [{ $ref: '#/components/parameters/IdPath' }],
+        responses: {
+          200: {
+            description: 'Archived dance group',
+            content: {
+              'application/json': { schema: { $ref: '#/components/schemas/DanceGroup' } },
+            },
+          },
+          404: { $ref: '#/components/responses/NotFound' },
+          409: { $ref: '#/components/responses/Conflict' },
+        },
+      },
+    },
+    '/api/dance-groups/{id}/reactivate': {
+      post: {
+        tags: ['Dance Groups'],
+        summary: 'Reactivate archived dance group',
+        parameters: [{ $ref: '#/components/parameters/IdPath' }],
+        responses: {
+          200: {
+            description: 'Reactivated dance group',
+            content: {
+              'application/json': { schema: { $ref: '#/components/schemas/DanceGroup' } },
+            },
+          },
+          404: { $ref: '#/components/responses/NotFound' },
+          409: { $ref: '#/components/responses/Conflict' },
         },
       },
     },
@@ -2450,6 +2490,8 @@ export const openApiSpec = {
           name: { type: 'string' },
           max_group_level_value: { type: 'integer', nullable: true },
           created_at: { type: 'string' },
+          archived_at: { type: 'string', nullable: true },
+          can_archive: { type: 'boolean' },
         },
         required: ['id', 'name'],
       },

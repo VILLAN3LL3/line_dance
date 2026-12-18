@@ -38,6 +38,8 @@ describe("CourseFormPage", () => {
       id: 5,
       name: "Group Five",
       created_at: "2024-01-01",
+      archived_at: null,
+      can_archive: true,
     });
     vi.mocked(getTrainers).mockResolvedValue([
       { id: 2, name: "Trainer One", phone: "123", email: "t@e.com", created_at: "2024-01-01" },
@@ -100,7 +102,7 @@ describe("CourseFormPage", () => {
           name: "New Course",
         }),
       );
-      expect(mockNavigate).toHaveBeenCalledWith("/admin/groups/5");
+      expect(mockNavigate).toHaveBeenCalledWith("/admin/dance-groups/5");
     });
   });
 
@@ -171,7 +173,7 @@ describe("CourseFormPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Create Course" }));
     await waitFor(() => {
       expect(createDanceCourse).toHaveBeenLastCalledWith(expect.objectContaining({ courseId: 10 }));
-      expect(mockNavigate).toHaveBeenCalledWith("/admin/groups/5");
+      expect(mockNavigate).toHaveBeenCalledWith("/admin/dance-groups/5");
     });
   });
 
@@ -273,7 +275,27 @@ describe("CourseFormPage", () => {
         trainerId: 2,
         courseId: 10,
       });
-      expect(mockNavigate).toHaveBeenCalledWith("/admin/groups/5");
+      expect(mockNavigate).toHaveBeenCalledWith("/admin/dance-groups/5");
     });
+  });
+
+  it("shows a notice instead of the form when the group is archived", async () => {
+    vi.mocked(getDanceGroup).mockResolvedValue({
+      id: 5,
+      name: "Group Five",
+      created_at: "2024-01-01",
+      archived_at: "2024-06-01",
+      can_archive: false,
+    });
+    render(
+      <MemoryRouter initialEntries={["/admin/dance-groups/5/courses/new"]}>
+        <Routes>
+          <Route path="/admin/dance-groups/:groupId/courses/new" element={<CourseFormPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText(/This dance group is archived/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Create Course" })).not.toBeInTheDocument();
   });
 });

@@ -9,6 +9,7 @@ import {
   useChoreographyCardViewModel,
   useDeleteChoreographyMutation,
 } from "../../choreographies";
+import { danceGroupPath, isGroupArchived, useDanceGroupQuery } from "../../dance-groups";
 import {
   filterVisibleSessions,
   formatCourseHeader,
@@ -38,6 +39,7 @@ export const useCourseDetailViewModel = () => {
   const routeEnabled = route.error === null;
 
   const coursesQuery = useCoursesQuery(route.groupId, routeEnabled);
+  const groupQuery = useDanceGroupQuery(route.groupId, routeEnabled);
   const sessionsQuery = useSessionsQuery(route.courseId, routeEnabled);
   const choreographiesQuery = useAllChoreographiesQuery(routeEnabled);
   const mutations = useSessionMutations(route.courseId);
@@ -63,11 +65,16 @@ export const useCourseDetailViewModel = () => {
   const picker = useChoreographyPicker(selectableChoreographies);
   const suggestions = useSessionSuggestions(setActionError);
 
-  const loadFailed = coursesQuery.isError || sessionsQuery.isError || choreographiesQuery.isError;
+  const loadFailed =
+    coursesQuery.isError ||
+    groupQuery.isError ||
+    sessionsQuery.isError ||
+    choreographiesQuery.isError;
   useEffect(() => {
-    const failure = coursesQuery.error ?? sessionsQuery.error ?? choreographiesQuery.error;
+    const failure =
+      coursesQuery.error ?? groupQuery.error ?? sessionsQuery.error ?? choreographiesQuery.error;
     if (failure) console.error(failure);
-  }, [coursesQuery.error, sessionsQuery.error, choreographiesQuery.error]);
+  }, [coursesQuery.error, groupQuery.error, sessionsQuery.error, choreographiesQuery.error]);
 
   let loadError: string | null = null;
   if (loadFailed) {
@@ -81,6 +88,7 @@ export const useCourseDetailViewModel = () => {
 
   const isLoading =
     coursesQuery.isFetching ||
+    groupQuery.isFetching ||
     sessionsQuery.isFetching ||
     choreographiesQuery.isFetching ||
     sessionChoreographiesQuery.isFetching ||
@@ -231,6 +239,7 @@ export const useCourseDetailViewModel = () => {
     state: {
       headerTitle: formatCourseHeader(course),
       groupId: route.groupId,
+      isReadOnly: isGroupArchived(groupQuery.data),
       error,
       isLoading,
       sessions,
@@ -248,7 +257,7 @@ export const useCourseDetailViewModel = () => {
       cardViewModel,
     },
     actions: {
-      goBack: () => void navigate(`/admin/groups/${route.groupId}`),
+      goBack: () => void navigate(danceGroupPath(route.groupId)),
       toggleShowPassedSessions: setShowPassedSessions,
       forms: forms.actions,
       createSession,

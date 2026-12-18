@@ -8,6 +8,7 @@ import {
   prepareMaxLevelUpdate,
   validateGroupName,
 } from '../../features/groups/validation.ts';
+import type { GroupId } from '../../features/groups/validation.ts';
 
 beforeAll(async () => {
   await setupTestDb();
@@ -71,5 +72,31 @@ describe('group flows', () => {
     } finally {
       await runQuery('DROP TRIGGER fail_base_figure', [], 'danceGroups');
     }
+  });
+
+  it('returns domain errors for archiving without HTTP status codes', async () => {
+    expect(await groups.archiveGroup('999' as GroupId)).toEqual({ error: 'group_not_found' });
+    const group = await groups.createGroup(validateGroupName({ name: 'Group' }));
+    if ('error' in group || !group.value) throw new Error('Group creation failed');
+    const id = String(group.value.id) as GroupId;
+    await runQuery(
+      "INSERT INTO dance_courses (dance_group_id, semester, name) VALUES (?, 'WS', 'Open')",
+      [group.value.id],
+      'danceGroups',
+    );
+    expect(await groups.archiveGroup(id)).toEqual({ error: 'has_active_courses' });
+    await runQuery('DELETE FROM dance_courses', [], 'danceGroups');
+
+    expect(await groups.reactivateGroup(id)).toEqual({ error: 'not_archived' });
+    expect(await groups.archiveGroup(id)).toMatchObject({ value: { can_archive: false } });
+    expect(await groups.archiveGroup(id)).toEqual({ error: 'already_archived' });
+    expect(await groups.getGroups({ archived: false })).toEqual([]);
+    expect(await groups.getGroups({ archived: true })).toHaveLength(1);
+    expect(await groups.updateGroup({ id, name: validateGroupName({ name: 'Renamed' }) })).toEqual({
+      error: 'group_archived',
+    });
+    expect(await groups.reactivateGroup(id)).toMatchObject({
+      value: { archived_at: null, can_archive: true },
+    });
   });
 });

@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { DanceCourse, Session } from "../../../types";
 import { getBerlinTodayIso, getCourseStatus, getCourseStatusLabel } from "../../courses";
 import { buildCoursesWithStatus, selectVisibleCourses } from "../model/course-overview";
+import { coursePath, editCoursePath, newCoursePath } from "../model/paths";
 import { getYouTubePlaylistPageUrl } from "../../../shared/utils/youtube";
 import {
   ActionButton,
@@ -21,6 +22,7 @@ interface DanceGroupCoursesSectionProps {
   courses: DanceCourse[];
   sessionsByCourseId: Record<number, Session[]>;
   isLoading: boolean;
+  readOnly?: boolean;
   parsedGroupId: number;
   onDeleteCourse: (courseId: number) => Promise<void>;
   onExportCoursePdf: (course: DanceCourse) => Promise<void>;
@@ -31,6 +33,7 @@ export const DanceGroupCoursesSection: React.FC<DanceGroupCoursesSectionProps> =
   courses,
   sessionsByCourseId,
   isLoading,
+  readOnly = false,
   parsedGroupId,
   onDeleteCourse,
   onExportCoursePdf,
@@ -110,28 +113,30 @@ export const DanceGroupCoursesSection: React.FC<DanceGroupCoursesSectionProps> =
                   ]}
                 />
                 <ActionButton
-                  onClick={() => navigate(`/admin/groups/${parsedGroupId}/courses/${course.id}`)}
+                  onClick={() => navigate(coursePath(parsedGroupId, course.id))}
                   variant="secondary"
                   disabled={isLoading}
                 >
-                  Manage Sessions
+                  {readOnly ? "View Sessions" : "Manage Sessions"}
                 </ActionButton>
-                <ActionButton
-                  onClick={() =>
-                    navigate(`/admin/groups/${parsedGroupId}/courses/${course.id}/edit`)
-                  }
-                  variant="edit"
-                  disabled={isLoading}
-                >
-                  Edit
-                </ActionButton>
-                <ActionButton
-                  onClick={() => onDeleteCourse(course.id)}
-                  variant="delete"
-                  disabled={isLoading}
-                >
-                  Delete
-                </ActionButton>
+                {!readOnly && (
+                  <>
+                    <ActionButton
+                      onClick={() => navigate(editCoursePath(parsedGroupId, course.id))}
+                      variant="edit"
+                      disabled={isLoading}
+                    >
+                      Edit
+                    </ActionButton>
+                    <ActionButton
+                      onClick={() => onDeleteCourse(course.id)}
+                      variant="delete"
+                      disabled={isLoading}
+                    >
+                      Delete
+                    </ActionButton>
+                  </>
+                )}
               </ActionGroup>
             </div>
           );
@@ -156,13 +161,15 @@ export const DanceGroupCoursesSection: React.FC<DanceGroupCoursesSectionProps> =
       >
         Passed
       </CheckboxFilter>
-      <ActionButton
-        variant="primary"
-        onClick={() => navigate(`/admin/groups/${parsedGroupId}/courses/new`)}
-        disabled={isLoading}
-      >
-        + New Course
-      </ActionButton>
+      {!readOnly && (
+        <ActionButton
+          variant="primary"
+          onClick={() => navigate(newCoursePath(parsedGroupId))}
+          disabled={isLoading}
+        >
+          + New Course
+        </ActionButton>
+      )}
     </div>
   );
 

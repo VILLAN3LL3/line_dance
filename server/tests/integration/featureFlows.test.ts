@@ -85,7 +85,7 @@ describe('group, course and trainer flows', () => {
       await expect(groups.createGroup(validateGroupName({ name: 'Group' }))).rejects.toThrow(
         'Forced failure',
       );
-      expect(await groups.getGroups()).toEqual([]);
+      expect(await groups.getGroups({ archived: false })).toEqual([]);
     } finally {
       await runQuery('DROP TRIGGER reject_default_figure', [], 'danceGroups');
     }

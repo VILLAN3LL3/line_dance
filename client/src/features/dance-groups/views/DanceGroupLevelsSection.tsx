@@ -7,6 +7,7 @@ interface DanceGroupLevelsSectionProps {
   maxGroupLevelValue: number | null;
   levelOptions: LevelOption[];
   isLoading: boolean;
+  readOnly?: boolean;
   onMaxGroupLevelValueChange: (value: number | null) => Promise<void>;
 }
 
@@ -14,6 +15,7 @@ export const DanceGroupLevelsSection: React.FC<DanceGroupLevelsSectionProps> = (
   maxGroupLevelValue,
   levelOptions,
   isLoading,
+  readOnly = false,
   onMaxGroupLevelValueChange,
 }) => {
   return (
@@ -27,7 +29,7 @@ export const DanceGroupLevelsSection: React.FC<DanceGroupLevelsSectionProps> = (
               e.target.value ? Number.parseInt(e.target.value, 10) : null,
             )
           }
-          disabled={isLoading || levelOptions.length === 0}
+          disabled={isLoading || readOnly || levelOptions.length === 0}
         >
           <option value="">No max group level</option>
           {levelOptions.map((option) => (

@@ -16,6 +16,18 @@ const CourseFormPage: React.FC = () => {
     void actions.submit();
   };
 
+  if (state.isGroupArchived) {
+    return (
+      <div className="course-form-page">
+        <div className="course-form-header">
+          <BackButton onClick={actions.goBackToGroup}>← Back to Group</BackButton>
+          <h2>{state.title}</h2>
+        </div>
+        <ErrorMessage message="This dance group is archived. Reactivate it to change its courses." />
+      </div>
+    );
+  }
+
   return (
     <div className="course-form-page">
       <div className="course-form-header">

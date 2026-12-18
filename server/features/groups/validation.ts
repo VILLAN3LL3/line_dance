@@ -31,6 +31,14 @@ export type BaseFiguresUpdate =
       };
     };
 
+export type GroupListFilter = { archived: boolean };
+
+export function prepareGroupListFilter(input: unknown): GroupListFilter {
+  return {
+    archived: z.object({ archived: z.unknown() }).safeParse(input).data?.archived === 'true',
+  };
+}
+
 export function prepareGroupId(input: unknown): GroupId {
   return idParams.parse(input).id;
 }
