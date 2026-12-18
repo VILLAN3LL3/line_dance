@@ -37,18 +37,28 @@ export function usePracticeIntervalsQuery() {
   });
 }
 
+interface PracticeLogQueryOptions {
+  /** Restricts the log to one dance. */
+  choreographyId?: number;
+  enabled?: boolean;
+}
+
 /** The log page by page; `name` is filtered on the server so that every match can be reached. */
-export function usePracticeLogQuery(name: string) {
+export function usePracticeLogQuery(name: string, options: PracticeLogQueryOptions = {}) {
   const q = name.trim();
+  const { choreographyId, enabled = true } = options;
   return useInfiniteQuery({
-    queryKey: [...practiceKeys.log, q],
+    queryKey: [...practiceKeys.log, q, choreographyId ?? null],
+    enabled,
     initialPageParam: 0,
-    queryFn: ({ pageParam }) => fetchPracticeLog({ limit: LOG_PAGE_SIZE, offset: pageParam, q }),
+    queryFn: ({ pageParam }) =>
+      fetchPracticeLog({ limit: LOG_PAGE_SIZE, offset: pageParam, q, choreographyId }),
     getNextPageParam: (lastPage, pages) => {
       const loaded = pages.reduce((count, page) => count + page.data.length, 0);
       return lastPage.data.length > 0 && loaded < lastPage.total ? loaded : undefined;
     },
-    placeholderData: keepPreviousData,
+    // Keeping the previous page would show another dance's history while this one loads.
+    placeholderData: choreographyId === undefined ? keepPreviousData : undefined,
   });
 }
 

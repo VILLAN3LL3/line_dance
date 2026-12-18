@@ -4,6 +4,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 
 import { FlipCard } from "../../../shared/ui";
 import { PracticeCardBack } from "../../../features/practice/views/PracticeCardBack";
+import { PracticeHistoryDialog } from "../../../features/practice/views/PracticeHistoryDialog";
+import type { PracticeLogEntry } from "../../../types";
 import { makeDance, makeSummary } from "./testData";
 
 describe("FlipCard", () => {
@@ -138,6 +140,7 @@ describe("PracticeCardBack", () => {
         summary={summary}
         isSaving={false}
         onPractice={vi.fn()}
+        onShowHistory={vi.fn()}
       />,
     );
 
@@ -158,6 +161,7 @@ describe("PracticeCardBack", () => {
         summary={summary}
         isSaving={false}
         onPractice={onPractice}
+        onShowHistory={vi.fn()}
       />,
     );
 
@@ -190,6 +194,7 @@ describe("PracticeCardBack", () => {
         summary={makeSummary(2)}
         isSaving
         onPractice={vi.fn()}
+        onShowHistory={vi.fn()}
       />,
     );
     expect(screen.queryByLabelText("Song")).toBeNull();
@@ -197,5 +202,127 @@ describe("PracticeCardBack", () => {
     expect(screen.getByRole("button", { name: /Sure/ })).toBeDisabled();
     expect(screen.getByRole("button", { name: /Unsure/ })).toBeDisabled();
     expect(screen.getByRole("button", { name: /Forgotten/ })).toBeDisabled();
+  });
+
+  it("asks to show the practice history of the dance", () => {
+    const onShowHistory = vi.fn();
+    render(
+      <PracticeCardBack
+        choreography={dance}
+        summary={summary}
+        isSaving={false}
+        onPractice={vi.fn()}
+        onShowHistory={onShowHistory}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Show practice history of Cowboy Boogie" }));
+
+    expect(onShowHistory).toHaveBeenCalledWith(dance);
+  });
+});
+
+describe("PracticeHistoryDialog", () => {
+  const entry = (id: number, overrides: Partial<PracticeLogEntry>): PracticeLogEntry => ({
+    id,
+    choreography_id: 1,
+    choreography_name: "Cowboy Boogie",
+    practiced_on: "2026-11-20",
+    confidence: "sure",
+    note: null,
+    song_id: null,
+    song_title: null,
+    step: null,
+    ...overrides,
+  });
+  const history = {
+    entries: [
+      entry(3, { practiced_on: "2026-11-20", confidence: "forgotten", note: "lost the turn" }),
+      entry(2, { practiced_on: "2026-11-10", song_title: "Song A" }),
+      entry(1, { practiced_on: "2026-11-01", step: 3 }),
+    ],
+    isLoading: false,
+    hasMore: false,
+    isLoadingMore: false,
+    error: null,
+  };
+
+  it("lists the entries in the given order with their details", () => {
+    render(
+      <PracticeHistoryDialog
+        danceName="Cowboy Boogie"
+        history={history}
+        onLoadMore={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("dialog", { name: "Practice history: Cowboy Boogie" })).toBeVisible();
+    const items = screen.getAllByRole("listitem").map((item) => item.textContent);
+    expect(items[0]).toMatch(/2026-11-20.*Forgotten.*lost the turn/);
+    expect(items[1]).toMatch(/2026-11-10.*Sure.*Song A/);
+    expect(items[2]).toMatch(/2026-11-01.*set to step 3/);
+  });
+
+  it("closes with the button and with Escape", () => {
+    const onClose = vi.fn();
+    render(
+      <PracticeHistoryDialog
+        danceName="Cowboy Boogie"
+        history={history}
+        onLoadMore={vi.fn()}
+        onClose={onClose}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows loading, empty and error states and loads more entries", () => {
+    const onLoadMore = vi.fn();
+    const { rerender } = render(
+      <PracticeHistoryDialog
+        danceName="Dance"
+        history={{ ...history, entries: [], isLoading: true }}
+        onLoadMore={onLoadMore}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(screen.getByText("Loading the practice history...")).toBeInTheDocument();
+
+    rerender(
+      <PracticeHistoryDialog
+        danceName="Dance"
+        history={{ ...history, entries: [] }}
+        onLoadMore={onLoadMore}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(screen.getByText("Nothing logged for this dance yet.")).toBeInTheDocument();
+
+    rerender(
+      <PracticeHistoryDialog
+        danceName="Dance"
+        history={{ ...history, entries: [], error: "Failed to load the practice history" }}
+        onLoadMore={onLoadMore}
+        onClose={vi.fn()}
+      />,
+    );
+    expect(screen.getByText("Failed to load the practice history")).toBeInTheDocument();
+    expect(screen.queryByText("Nothing logged for this dance yet.")).toBeNull();
+
+    rerender(
+      <PracticeHistoryDialog
+        danceName="Dance"
+        history={{ ...history, hasMore: true }}
+        onLoadMore={onLoadMore}
+        onClose={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Load more" }));
+    expect(onLoadMore).toHaveBeenCalledTimes(1);
   });
 });

@@ -118,6 +118,54 @@ describe("usePracticeDeckViewModel", () => {
     expect(result.current.state.minLevelValue).toBe(0);
   });
 
+  it("loads the history of a dance only after it was requested", async () => {
+    vi.mocked(fetchPracticeLog).mockResolvedValue({
+      data: [
+        {
+          id: 5,
+          choreography_id: 2,
+          choreography_name: "Beta",
+          practiced_on: "2026-11-20",
+          confidence: "sure",
+          note: null,
+          song_id: null,
+          song_title: null,
+          step: null,
+        },
+      ],
+      total: 1,
+    });
+    const { wrapper } = createQueryWrapper();
+    const { result } = renderHook(() => usePracticeDeckViewModel(), { wrapper });
+    await waitFor(() => expect(result.current.state.isLoading).toBe(false));
+    expect(fetchPracticeLog).not.toHaveBeenCalled();
+    expect(result.current.state.historyDanceName).toBeNull();
+
+    act(() => result.current.actions.showHistory(learned[1]));
+
+    expect(result.current.state.historyDanceName).toBe("Beta");
+    await waitFor(() => expect(result.current.state.history.entries).toHaveLength(1));
+    expect(fetchPracticeLog).toHaveBeenCalledWith(
+      expect.objectContaining({ choreographyId: 2, offset: 0 }),
+    );
+
+    act(() => result.current.actions.closeHistory());
+    expect(result.current.state.historyDanceName).toBeNull();
+  });
+
+  it("reports a failure to load the history", async () => {
+    vi.mocked(fetchPracticeLog).mockRejectedValue(new Error("nope"));
+    const { wrapper } = createQueryWrapper();
+    const { result } = renderHook(() => usePracticeDeckViewModel(), { wrapper });
+    await waitFor(() => expect(result.current.state.isLoading).toBe(false));
+
+    act(() => result.current.actions.showHistory(learned[0]));
+
+    await waitFor(() =>
+      expect(result.current.state.history.error).toBe("Failed to load the practice history"),
+    );
+  });
+
   it("logs a practice for the card and refreshes the suggestions", async () => {
     const { wrapper } = createQueryWrapper();
     const { result } = renderHook(() => usePracticeDeckViewModel(), { wrapper });

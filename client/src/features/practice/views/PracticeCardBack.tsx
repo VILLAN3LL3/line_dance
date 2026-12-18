@@ -24,6 +24,7 @@ interface PracticeCardBackProps {
   summary: PracticeSummary;
   isSaving: boolean;
   onPractice: (draft: CardPractice) => void;
+  onShowHistory: (choreography: Choreography) => void;
 }
 
 /** Back of a flash card: what to remember about the dance and the practice record. */
@@ -32,6 +33,7 @@ export const PracticeCardBack: React.FC<PracticeCardBackProps> = ({
   summary,
   isSaving,
   onPractice,
+  onShowHistory,
 }) => {
   const songs = choreography.choreography_songs;
   const defaultSong = getDefaultSong(songs);
@@ -129,6 +131,15 @@ export const PracticeCardBack: React.FC<PracticeCardBackProps> = ({
 
   const actions = (
     <>
+      <ActionButton
+        variant="secondary"
+        className="btn-small"
+        aria-label={`Show practice history of ${choreography.name}`}
+        title="Show practice history"
+        onClick={() => onShowHistory(choreography)}
+      >
+        🕘
+      </ActionButton>
       {songLinks?.youtubeUrl && (
         <a
           href={songLinks.youtubeUrl}

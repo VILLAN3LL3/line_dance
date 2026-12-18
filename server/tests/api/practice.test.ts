@@ -190,6 +190,26 @@ describe('GET /api/practice-log paging and filter', () => {
     });
   });
 
+  it('filters by choreography id and rejects an invalid id', async () => {
+    const first = await createChoreo('Same Name');
+    const second = await createChoreo('Same Name');
+    await logDays(first, ['2026-01-01', '2026-01-03']);
+    await logDays(second, ['2026-01-02']);
+
+    const res = await request(app).get('/api/practice-log').query({ choreography_id: first });
+    expect(res.body.total).toBe(2);
+    expect(res.body.data.map((e: { practiced_on: string }) => e.practiced_on)).toEqual([
+      '2026-01-03',
+      '2026-01-01',
+    ]);
+    expect(
+      (await request(app).get('/api/practice-log').query({ choreography_id: 99999 })).body,
+    ).toEqual({ data: [], total: 0 });
+    expect(
+      (await request(app).get('/api/practice-log').query({ choreography_id: 'abc' })).status,
+    ).toBe(400);
+  });
+
   it('matches wildcard characters literally', async () => {
     const id = await createChoreo('100% Country');
     const other = await createChoreo('Plain');

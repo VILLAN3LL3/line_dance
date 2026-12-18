@@ -3,6 +3,7 @@ import React from "react";
 import { FlipCard } from "../../../shared/ui";
 import { ChoreographyCard } from "../../choreographies";
 import type { ChoreographyCardViewModel } from "../../choreographies";
+import type { Choreography } from "../../../types";
 import type { PracticeCard } from "../model/practice-deck";
 import type { CardPractice } from "../viewmodels/usePracticeDeckViewModel";
 import { PracticeCardBack } from "./PracticeCardBack";
@@ -12,6 +13,7 @@ interface PracticeFlipCardProps {
   cardViewModel: ChoreographyCardViewModel;
   isSaving: boolean;
   onPractice: (draft: CardPractice) => void;
+  onShowHistory: (choreography: Choreography) => void;
   onEdit: (id: number) => void;
   onDelete: (id: number) => void;
 }
@@ -22,6 +24,7 @@ export const PracticeFlipCard: React.FC<PracticeFlipCardProps> = ({
   cardViewModel,
   isSaving,
   onPractice,
+  onShowHistory,
   onEdit,
   onDelete,
 }) => (
@@ -41,6 +44,7 @@ export const PracticeFlipCard: React.FC<PracticeFlipCardProps> = ({
         summary={card.summary}
         isSaving={isSaving}
         onPractice={onPractice}
+        onShowHistory={onShowHistory}
       />
     }
   />

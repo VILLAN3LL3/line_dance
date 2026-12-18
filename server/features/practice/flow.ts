@@ -66,11 +66,11 @@ export async function logPractice(input: LogPracticeRequest): Promise<LogResult>
 export async function listPracticeLog(input: LogListRequest): Promise<ListResult> {
   if ('exception' in input) throw input.exception;
   if ('error' in input) return input;
-  const { limit, offset, query } = input.value;
+  const { limit, offset, query, choreographyId } = input.value;
   const pattern = toContainsPattern(query);
   const [data, total] = await Promise.all([
-    practice.listEntries(limit, offset, pattern),
-    practice.countEntries(pattern),
+    practice.listEntries(limit, offset, pattern, choreographyId),
+    practice.countEntries(pattern, choreographyId),
   ]);
   return { value: { data, total } };
 }

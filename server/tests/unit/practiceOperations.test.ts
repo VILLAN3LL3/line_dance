@@ -414,9 +414,18 @@ describe('practice validation', () => {
   });
 
   it('validates the list limit and entry ids', () => {
-    expect(validateLogList({})).toEqual({ value: { limit: 100, offset: 0, query: '' } });
+    expect(validateLogList({})).toEqual({
+      value: { limit: 100, offset: 0, query: '', choreographyId: null },
+    });
     expect(validateLogList({ limit: '20', offset: '40', q: '  waltz ' })).toEqual({
-      value: { limit: 20, offset: 40, query: 'waltz' },
+      value: { limit: 20, offset: 40, query: 'waltz', choreographyId: null },
+    });
+    expect(validateLogList({ choreography_id: '7' })).toEqual({
+      value: { limit: 100, offset: 0, query: '', choreographyId: 7 },
+    });
+    expect(validateLogList({ choreography_id: '0' })).toEqual({ error: 'invalid_choreography_id' });
+    expect(validateLogList({ choreography_id: 'x' })).toEqual({
+      error: 'invalid_choreography_id',
     });
     expect(validateLogList({ offset: '-1' })).toEqual({ error: 'invalid_offset' });
     expect(validateLogList({ offset: 'x' })).toEqual({ error: 'invalid_offset' });

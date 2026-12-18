@@ -17,9 +17,11 @@ export async function fetchPracticeLog(params: {
   limit: number;
   offset: number;
   q?: string;
+  choreographyId?: number;
 }): Promise<PracticeLogPage> {
+  const { choreographyId, ...rest } = params;
   const response = await httpClient.get("/practice-log", {
-    params: { ...params, q: params.q || undefined },
+    params: { ...rest, q: rest.q || undefined, choreography_id: choreographyId },
   });
   return response.data;
 }

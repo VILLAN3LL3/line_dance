@@ -7,6 +7,7 @@ import { buildPracticeDeck, filterDeckByName } from "../model/practice-deck";
 import { buildLogRequest } from "../model/practice-log";
 import type { PracticeDraft } from "../model/practice-log";
 import { buildMinLevelOptions } from "../model/practice-settings";
+import { usePracticeHistoryViewModel } from "./usePracticeHistoryViewModel";
 import {
   useLogPracticeMutation,
   usePracticeSettingsQuery,
@@ -25,6 +26,8 @@ export const usePracticeDeckViewModel = (query = "") => {
   const levels = useLevelsQuery();
   const saveSettings = useSavePracticeSettingsMutation();
   const [showLater, setShowLater] = useState(false);
+  const [historyDance, setHistoryDance] = useState<{ id: number; name: string } | null>(null);
+  const history = usePracticeHistoryViewModel(historyDance?.id ?? null);
 
   const isFiltered = query.trim() !== "";
   const minLevelValue = settings.data?.min_level_value ?? 0;
@@ -65,8 +68,18 @@ export const usePracticeDeckViewModel = (query = "") => {
       settingsError: saveSettings.isError ? "Failed to save the minimum level" : null,
       isFiltered,
       showLater,
+      historyDanceName: historyDance?.name ?? null,
+      history: history.state,
     },
-    actions: { practice, setMinLevelValue, toggleLater: () => setShowLater((current) => !current) },
+    actions: {
+      practice,
+      setMinLevelValue,
+      toggleLater: () => setShowLater((current) => !current),
+      showHistory: (choreography: Choreography) =>
+        setHistoryDance({ id: choreography.id, name: choreography.name }),
+      closeHistory: () => setHistoryDance(null),
+      loadMoreHistory: history.actions.loadMore,
+    },
   };
 };
 

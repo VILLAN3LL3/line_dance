@@ -82,6 +82,7 @@ export async function insertBaselineEntry(
 }
 
 const nameFilter = "LOWER(c.name) LIKE LOWER(?) ESCAPE '\\'";
+const choreographyFilter = '(? IS NULL OR l.choreography_id = ?)';
 
 /**
  * Learning a dance is its first practice: today, "sure". Dances that already have entries (a
@@ -104,6 +105,7 @@ export async function listEntries(
   limit: number,
   offset: number,
   namePattern: string,
+  choreographyId: number | null,
 ): Promise<PracticeLogEntry[]> {
   return allQuery<PracticeLogEntry>(
     `SELECT l.id, l.choreography_id, c.name AS choreography_name, l.practiced_on, l.confidence,
@@ -111,20 +113,23 @@ export async function listEntries(
      FROM personal_data.choreography_practice_log l
      JOIN choreographies c ON c.id = l.choreography_id
      LEFT JOIN choreography_songs s ON s.id = l.song_id
-     WHERE ${nameFilter}
+     WHERE ${nameFilter} AND ${choreographyFilter}
      ORDER BY l.practiced_on DESC, l.id DESC
      LIMIT ? OFFSET ?`,
-    [namePattern, limit, offset],
+    [namePattern, choreographyId, choreographyId, limit, offset],
   );
 }
 
-export async function countEntries(namePattern: string): Promise<number> {
+export async function countEntries(
+  namePattern: string,
+  choreographyId: number | null,
+): Promise<number> {
   const row = await getQuery<{ total: number }>(
     `SELECT COUNT(*) AS total
      FROM personal_data.choreography_practice_log l
      JOIN choreographies c ON c.id = l.choreography_id
-     WHERE ${nameFilter}`,
-    [namePattern],
+     WHERE ${nameFilter} AND ${choreographyFilter}`,
+    [namePattern, choreographyId, choreographyId],
   );
   return row?.total ?? 0;
 }

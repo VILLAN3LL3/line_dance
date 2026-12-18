@@ -31,6 +31,7 @@ const practiceErrors: Record<string, [number, string]> = {
   invalid_limit: [400, 'limit must be an integer between 1 and 500'],
   invalid_offset: [400, 'offset must be a non-negative integer'],
   invalid_query: [400, 'q must be at most 100 characters'],
+  invalid_choreography_id: [400, 'choreography_id must be a positive integer'],
   invalid_min_level_value: [400, 'min_level_value must be an integer between 0 and 1000'],
   invalid_id: [400, 'Invalid practice entry id'],
   future_date: [400, 'practiced_on must not be in the future'],

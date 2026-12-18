@@ -208,10 +208,11 @@ orphans. Practicing in a course session does not count automatically.
 - `POST /api/practice-log` takes `{ choreography_ids[], practiced_on?, confidence?, song_id?, note? }`
   (1–100 dances, all or nothing in one transaction; `song_id` only with exactly one dance, and it must
   be one of its songs) and returns `201 { logged, practiced_on }`. `400` for invalid input or a future
-  date, `404` if a dance does not exist. `GET /api/practice-log?limit=&offset=&q=` returns
+  date, `404` if a dance does not exist. `GET /api/practice-log?limit=&offset=&q=&choreography_id=` returns
   `{ data, total }`: one page of entries, newest first (`limit` default 100, maximum 500), and the number of
   entries matching `q` (dance name contains the text, ignoring case; `%` and `_` match literally);
-  `400` for an invalid `limit`, `offset` or `q`. `DELETE /api/practice-log/:id` removes one.
+  `choreography_id` restricts the log to one dance (the history popup on the back of a practice card
+  loads it on demand); `400` for an invalid `limit`, `offset`, `q` or `choreography_id`. `DELETE /api/practice-log/:id` removes one.
 - `GET /api/practice/suggestions` returns every **learned** dance with `last_practiced_on`,
   `last_note`, `practice_count`, `next_due_on`, `is_due`, `days_overdue` and `level_value` (value of the
   effective level), the most urgent first. The client combines it with the learned choreographies, so no
@@ -236,12 +237,12 @@ actual practice. A missed extra day does not cancel the second one. The trigger 
 log, so deleting or backdating entries recalculates the schedule. Migration
 `024_add_forgotten_practice_confidence` converts old `unsure` entries to `forgotten`.
 
-| Level (value) | Days after 1, 2, 3 … consecutive `sure` practices |
-|---|---|
+| Level (value)                     | Days after 1, 2, 3 … consecutive `sure` practices          |
+| --------------------------------- | ---------------------------------------------------------- |
 | Beginner (up to 40, also unknown) | 1, 2, 4, 7, 10, 14, 21, 30, 45, 60, 90, 120, 150, then 182 |
-| Improver (up to 80) | 1, 2, 3, 5, 8, 12, 18, 26, 38, 55, 80, 115, 150, then 182 |
-| Intermediate (up to 120) | 1, 2, 3, 4, 6, 9, 13, 19, 28, 42, 62, 95, 140, then 182 |
-| Advanced (above 120) | 1, 1, 2, 3, 5, 7, 10, 15, 22, 33, 50, 80, 125, then 182 |
+| Improver (up to 80)               | 1, 2, 3, 5, 8, 12, 18, 26, 38, 55, 80, 115, 150, then 182  |
+| Intermediate (up to 120)          | 1, 2, 3, 4, 6, 9, 13, 19, 28, 42, 62, 95, 140, then 182    |
+| Advanced (above 120)              | 1, 1, 2, 3, 5, 7, 10, 15, 22, 33, 50, 80, 125, then 182    |
 
 **Interval step baseline:** dances learned long before the box existed can be put on a step once
 (`POST /api/practice/baseline` with `{ choreography_ids[], step }`, 1–1000 learned dances, all or nothing,

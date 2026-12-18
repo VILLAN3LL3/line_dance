@@ -23,6 +23,13 @@ export const describeConfidence = (confidence: PracticeConfidence): string =>
     ? "Unsure"
     : (CONFIDENCE_OPTIONS.find((option) => option.value === confidence)?.label ?? confidence);
 
+/** The icon of a log entry: a clock for an interval step, otherwise the confidence. */
+export const getEntryEmoji = (entry: PracticeLogEntry): string => {
+  if (entry.step !== null) return "⏱️";
+  if (entry.confidence === "unsure") return "🔁";
+  return CONFIDENCE_OPTIONS.find((option) => option.value === entry.confidence)?.emoji ?? "";
+};
+
 /** Local calendar day as YYYY-MM-DD, the format of the API and of `<input type="date">`. */
 export function formatLocalDate(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, "0");

@@ -2,19 +2,12 @@ import React from "react";
 
 import { useOnVisible } from "../../../shared/browser/useOnVisible";
 import { EmptyState, ErrorMessage, LoadingState } from "../../../shared/ui";
-import { CONFIDENCE_OPTIONS } from "../model/practice-log";
-import type { PracticeLogEntry } from "../../../types";
+import { getEntryEmoji } from "../model/practice-log";
 import type { PracticeLogViewModel } from "../viewmodels/usePracticeLogViewModel";
 
 interface PracticeLogListProps {
   viewModel: PracticeLogViewModel;
 }
-
-const emojiFor = (entry: PracticeLogEntry): string => {
-  if (entry.step !== null) return "⏱️";
-  if (entry.confidence === "unsure") return "🔁";
-  return CONFIDENCE_OPTIONS.find((option) => option.value === entry.confidence)?.emoji ?? "";
-};
 
 export const PracticeLogList: React.FC<PracticeLogListProps> = ({ viewModel }) => {
   const { state, actions } = viewModel;
@@ -41,7 +34,7 @@ export const PracticeLogList: React.FC<PracticeLogListProps> = ({ viewModel }) =
           <ul>
             {day.entries.map((entry) => (
               <li key={entry.id} className="practice-log-entry">
-                <span aria-hidden="true">{emojiFor(entry)}</span>
+                <span aria-hidden="true">{getEntryEmoji(entry)}</span>
                 <span className="practice-log-entry-text">
                   <strong>{entry.choreography_name}</strong>
                   {entry.step !== null && <span> · set to step {entry.step}</span>}

@@ -12,6 +12,7 @@ export type PracticeInputError =
   | 'invalid_limit'
   | 'invalid_offset'
   | 'invalid_query'
+  | 'invalid_choreography_id'
   | 'invalid_min_level_value';
 
 export const MAX_BATCH_SIZE = 100;
@@ -67,6 +68,10 @@ const listSchema = z.object({
       .max(MAX_LOG_QUERY_LENGTH)
       .transform((value) => value.trim()),
   ),
+  choreographyId: z.preprocess(
+    (value) => (value === undefined ? null : typeof value === 'string' ? Number(value) : value),
+    positiveId.nullable(),
+  ),
 });
 
 export type LogPracticeInput = {
@@ -78,7 +83,12 @@ export type LogPracticeInput = {
 };
 export type LogPracticeValidationResult =
   { error: PracticeInputError } | { value: LogPracticeInput };
-export type LogListInput = { limit: number; offset: number; query: string };
+export type LogListInput = {
+  limit: number;
+  offset: number;
+  query: string;
+  choreographyId: number | null;
+};
 export type LogListValidationResult = { error: PracticeInputError } | { value: LogListInput };
 
 const issueErrors: Record<string, PracticeInputError> = {
@@ -112,9 +122,10 @@ const listIssueErrors: Record<string, PracticeInputError> = {
   limit: 'invalid_limit',
   offset: 'invalid_offset',
   query: 'invalid_query',
+  choreographyId: 'invalid_choreography_id',
 };
 
-/** Reads `limit`, `offset` and the name filter `q` of the query string. */
+/** Reads `limit`, `offset`, the name filter `q` and the exact `choreography_id` filter. */
 export function validateLogList(input: unknown): LogListValidationResult {
   const record =
     typeof input === 'object' && input !== null ? (input as Record<string, unknown>) : {};
@@ -122,6 +133,7 @@ export function validateLogList(input: unknown): LogListValidationResult {
     limit: record.limit,
     offset: record.offset,
     query: record.q,
+    choreographyId: record.choreography_id,
   });
   if (!result.success) {
     const field = String(result.error.issues[0]?.path[0] ?? 'limit');

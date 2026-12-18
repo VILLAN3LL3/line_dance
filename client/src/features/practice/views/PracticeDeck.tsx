@@ -5,6 +5,7 @@ import type { ChoreographyCardViewModel } from "../../choreographies";
 import { groupCardsByDueDate } from "../model/practice-deck";
 import type { PracticeDeckViewModel } from "../viewmodels/usePracticeDeckViewModel";
 import { PracticeFlipCard } from "./PracticeFlipCard";
+import { PracticeHistoryDialog } from "./PracticeHistoryDialog";
 
 interface PracticeDeckProps {
   viewModel: PracticeDeckViewModel;
@@ -54,6 +55,7 @@ export const PracticeDeck: React.FC<PracticeDeckProps> = ({
                 cardViewModel={cardViewModel}
                 isSaving={state.practicingId === card.choreography.id}
                 onPractice={(draft) => void actions.practice(card.choreography, draft)}
+                onShowHistory={actions.showHistory}
                 onEdit={onEdit}
                 onDelete={onDelete}
               />
@@ -92,6 +94,14 @@ export const PracticeDeck: React.FC<PracticeDeckProps> = ({
           </button>
           {state.showLater && renderCards(later)}
         </>
+      )}
+      {state.historyDanceName !== null && (
+        <PracticeHistoryDialog
+          danceName={state.historyDanceName}
+          history={state.history}
+          onLoadMore={actions.loadMoreHistory}
+          onClose={actions.closeHistory}
+        />
       )}
     </div>
   );
