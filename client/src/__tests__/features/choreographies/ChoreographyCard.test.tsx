@@ -487,6 +487,32 @@ describe("ChoreographyCard", () => {
     expect(deleteChoreographyRating).not.toHaveBeenCalled();
   });
 
+  it("closes the rating editor without changing the rating or opening the card", () => {
+    const onParentClick = vi.fn();
+    render(
+      <div onClick={onParentClick}>
+        <ChoreographyCard choreography={makeChoreography({ rating: 3 })} />
+      </div>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /open rating editor/i }));
+    expect(screen.getByRole("button", { name: "Rate 3 stars" })).toHaveFocus();
+    fireEvent.mouseEnter(screen.getByRole("button", { name: "Rate 5 stars" }));
+    const close = screen.getByRole("button", { name: "Close rating editor" });
+    expect(close.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    fireEvent.click(close);
+
+    expect(screen.queryByRole("button", { name: "Close rating editor" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Rate 5 stars" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /current rating 3 out of 5/i })).toHaveFocus();
+    expect(setChoreographyRating).not.toHaveBeenCalled();
+    expect(deleteChoreographyRating).not.toHaveBeenCalled();
+    expect(onParentClick).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: /open rating editor/i }));
+    expect(screen.getByRole("button", { name: "Rate 5 stars" })).not.toHaveClass("star-filled");
+  });
+
   it("shows YouTube and Spotify footer links only when the song has an artist or stored links", () => {
     const { rerender } = render(
       <ChoreographyCard

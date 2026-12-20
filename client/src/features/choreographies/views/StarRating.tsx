@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 
 import { AppIcon } from "../../../shared/ui";
 interface StarRatingProps {
@@ -8,6 +8,8 @@ interface StarRatingProps {
   onChange?: (rating: number | null) => void | Promise<void>;
 }
 
+const focusWhenOpened = (element: HTMLButtonElement | null) => element?.focus();
+
 export const StarRating: React.FC<StarRatingProps> = ({
   rating,
   readOnly = false,
@@ -16,6 +18,7 @@ export const StarRating: React.FC<StarRatingProps> = ({
 }) => {
   const [hovered, setHovered] = useState<number | null>(null);
   const [isExpanded, setIsExpanded] = useState(false);
+  const restoreFocus = useRef(false);
 
   const displayed = hovered ?? rating ?? 0;
 
@@ -49,6 +52,7 @@ export const StarRating: React.FC<StarRatingProps> = ({
         key={star}
         type="button"
         className={cls}
+        ref={compact && isExpanded && star === (rating ?? 1) ? focusWhenOpened : undefined}
         onClick={(event) => {
           event.stopPropagation();
           void handleClick(star, compact);
@@ -79,6 +83,12 @@ export const StarRating: React.FC<StarRatingProps> = ({
             type="button"
             className="star-rating-pill-summary"
             aria-label={`Open rating editor. Current rating ${rating ?? 0} out of 5`}
+            ref={(element) => {
+              if (element && restoreFocus.current) {
+                element.focus();
+                restoreFocus.current = false;
+              }
+            }}
             onClick={(event) => {
               event.stopPropagation();
               setIsExpanded(true);
@@ -90,21 +100,25 @@ export const StarRating: React.FC<StarRatingProps> = ({
             <span className="star-rating-pill-value">{rating ?? 0}</span>
           </button>
         )}
+        <span className="star-rating-pill-editor" aria-hidden={!isExpanded}>
+          {isExpanded && stars}
+        </span>
         {isExpanded && (
           <button
             type="button"
             className="star-rating-pill-close-area"
             aria-label="Close rating editor"
+            title="Close"
             onClick={(event) => {
               event.stopPropagation();
               setHovered(null);
+              restoreFocus.current = true;
               setIsExpanded(false);
             }}
-          />
+          >
+            <AppIcon name="close" />
+          </button>
         )}
-        <span className="star-rating-pill-editor" aria-hidden={!isExpanded}>
-          {stars}
-        </span>
       </span>
     );
   }
