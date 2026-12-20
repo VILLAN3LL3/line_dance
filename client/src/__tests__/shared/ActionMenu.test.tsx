@@ -59,11 +59,22 @@ describe("ActionMenu", () => {
     expect(toggle).toHaveFocus();
   });
 
+  it("closes on Escape while the toggle has focus", () => {
+    const { toggle } = renderMenu();
+    fireEvent.click(toggle);
+    fireEvent.keyDown(toggle, { key: "Escape" });
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(toggle).toHaveFocus();
+  });
+
   it("closes when focus leaves the menu but not when it moves between its items", () => {
     const { toggle } = renderMenu();
     fireEvent.click(toggle);
     const first = screen.getByRole("menuitem", { name: "First" });
     fireEvent.blur(toggle, { relatedTarget: first });
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+
+    fireEvent.blur(first, { relatedTarget: toggle });
     expect(screen.getByRole("menu")).toBeInTheDocument();
 
     fireEvent.blur(first, { relatedTarget: screen.getByRole("button", { name: "Outside" }) });

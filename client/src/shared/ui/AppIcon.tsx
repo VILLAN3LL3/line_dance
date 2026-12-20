@@ -1,8 +1,8 @@
 import {
-  Archive, ArrowDown, ArrowDownAZ, ArrowDownWideNarrow, ArrowLeft, ArrowUp, ArrowUpDown, ArrowUpNarrowWide, BadgeQuestionMark, BarChart3,
-  BookOpen, Bridge, Check, ChevronDown, ChevronRight, ChevronUp, CircleHelp, CircleUser, Clapperboard, Copy, Dumbbell, ExternalLink, Eye,
-  FilterX, Flag, Footprints, GraduationCap, GripVertical, Heart, Info, Menu, Music, Pencil, Play, Plus, Repeat, RotateCcw, ScrollText,
-  Search, Sparkle, Sparkles, Square, SquareCheck, Star, Timer, Trash2, TriangleAlert, User, UserGroup, Users, X
+  Archive, ArrowDownAZ, ArrowDownWideNarrow, ArrowLeft, ArrowUpDown, ArrowUpNarrowWide, BadgeQuestionMark, BarChart3, Bridge, Check,
+  ChevronDown, ChevronRight, ChevronUp, CircleUser, Clapperboard, Copy, Dumbbell, ExternalLink, Eye, FilterX, Flag, Footprints,
+  GraduationCap, GripVertical, Heart, Info, Menu, Music, Pencil, Play, Plus, Repeat, RotateCcw, ScrollText, Search, Sparkles, Square,
+  SquareCheck, Star, Timer, Trash2, TriangleAlert, UserGroup, Users, X
 } from "lucide-react";
 
 const icons = {

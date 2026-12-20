@@ -18,21 +18,22 @@ interface ActionMenuProps {
 /** A button that opens a small menu of actions; closes on selection, Escape or focus loss. */
 export const ActionMenu: React.FC<ActionMenuProps> = ({ label, items, disabled = false }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
 
-  const handleBlur = (event: React.FocusEvent<HTMLDivElement>) => {
-    if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false);
+  const handleBlur = (event: React.FocusEvent<HTMLButtonElement>) => {
+    if (!menuRef.current?.contains(event.relatedTarget)) setIsOpen(false);
   };
 
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
     if (event.key !== "Escape" || !isOpen) return;
     setIsOpen(false);
     toggleRef.current?.focus();
   };
 
   return (
-    <div className="action-menu" onBlur={handleBlur} onKeyDown={handleKeyDown}>
+    <div ref={menuRef} className="action-menu">
       <button
         ref={toggleRef}
         type="button"
@@ -41,6 +42,8 @@ export const ActionMenu: React.FC<ActionMenuProps> = ({ label, items, disabled =
         aria-expanded={isOpen}
         aria-controls={isOpen ? menuId : undefined}
         disabled={disabled}
+        onBlur={handleBlur}
+        onKeyDown={handleKeyDown}
         onClick={() => setIsOpen((open) => !open)}
       >
         {label} <AppIcon name="down" />
@@ -53,6 +56,8 @@ export const ActionMenu: React.FC<ActionMenuProps> = ({ label, items, disabled =
               type="button"
               role="menuitem"
               className="action-menu__item"
+              onBlur={handleBlur}
+              onKeyDown={handleKeyDown}
               onClick={() => {
                 setIsOpen(false);
                 item.onSelect();
