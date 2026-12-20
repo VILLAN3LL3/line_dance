@@ -46,7 +46,7 @@
 
 .card-header-subtitle {
   grid-column: 2;
-  margin: 4px 0 0;
+  margin: 0;
   font-size: 13px;
   color: rgba(255, 255, 255, 0.85);
 }
