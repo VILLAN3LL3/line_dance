@@ -35,9 +35,17 @@
 .card-header-main {
   flex: 1;
   min-width: 0;
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.card-header-main:has(.learning-status-picker) {
+  column-gap: 6px;
 }
 
 .card-header-subtitle {
+  grid-column: 2;
   margin: 4px 0 0;
   font-size: 13px;
   color: rgba(255, 255, 255, 0.85);
@@ -616,13 +624,16 @@
   white-space: nowrap;
 }
 
-/* The status picker mirrors the rating pill: a collapsed icon that unfolds into the options. */
-/* Flex instead of inline layout: an inline-block title button would jump to a new line when it
-   does not fit next to the icon, leaving an empty first line. */
 .card-header h3.card-title {
-  display: flex;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
   align-items: baseline;
-  gap: 6px;
+}
+
+.card-title > :last-child {
+  grid-column: 2;
+  min-width: 0;
 }
 
 .learning-status-picker {

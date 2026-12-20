@@ -3,6 +3,67 @@ import { APIRequestContext, expect, test } from "@playwright/test";
 import { API_BASE, createChoreographyViaApi } from "../helpers/api";
 
 test.describe("Choreography Search", () => {
+  test("aligns the subtitle with the title across learning status changes", async ({
+    page,
+    request,
+  }) => {
+    const name = `Aligned Subtitle ${Date.now()} Alice Tribal Version Long Title`;
+    await createChoreographyViaApi(request, name);
+    await page.goto("/");
+
+    const search = page.getByPlaceholder(/Search choreographies by name/i);
+    await search.fill(name);
+    await search.press("Enter");
+
+    const card = page.locator(".choreography-card", { hasText: name }).first();
+    const title = card.locator(".card-title > :last-child");
+    const subtitle = card.locator(".card-header-subtitle");
+    await expect(subtitle).toHaveText("32 C · 4 W");
+
+    const expectAligned = async () => {
+      await expect
+        .poll(async () => {
+          const titleBox = await title.boundingBox();
+          const subtitleBox = await subtitle.boundingBox();
+          return titleBox && subtitleBox ? Math.abs(titleBox.x - subtitleBox.x) : null;
+        })
+        .toBeLessThan(1);
+    };
+
+    const setViewport = async (width: number) => {
+      await page.setViewportSize({ width, height: 900 });
+      const closeMenu = page.getByRole("button", { name: "Close menu" });
+      if (await closeMenu.isVisible()) await closeMenu.click();
+    };
+
+    for (const width of [390, 1280]) {
+      await setViewport(width);
+      await expectAligned();
+      await title.click();
+      await expect(card.getByRole("group", { name: "Learning status" })).toBeVisible();
+      await expectAligned();
+      await card.getByRole("button", { name: "Close status editor" }).click();
+    }
+
+    await title.click();
+    await card.getByRole("button", { name: "Wishlist", exact: true }).click();
+    for (const status of ["Wishlist", "Learned"]) {
+      const statusButton = card.getByRole("button", { name: `Learning status: ${status}` });
+      await expect(statusButton).toBeVisible();
+      for (const width of [390, 1280]) {
+        await setViewport(width);
+        await expectAligned();
+        await statusButton.click();
+        await expectAligned();
+        await card.getByRole("button", { name: "Close status editor" }).click();
+      }
+      if (status === "Wishlist") {
+        await statusButton.click();
+        await card.getByRole("button", { name: "Learned", exact: true }).click();
+      }
+    }
+  });
+
   test("limits choreographer names to two lines and expands on click", async ({
     page,
     request,

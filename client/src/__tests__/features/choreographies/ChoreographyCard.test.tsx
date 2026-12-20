@@ -158,7 +158,7 @@ describe("ChoreographyCard", () => {
 
     expect(screen.getByText("Neon Waltz (2024)")).toBeInTheDocument();
     expect(screen.getByText("Intermediate")).toBeInTheDocument();
-    expect(screen.getByText("32 C 4 W")).toHaveClass("card-header-subtitle");
+    expect(screen.getByText("32 C · 4 W")).toHaveClass("card-header-subtitle");
     expect(screen.getByText("Alice, Bob")).toBeInTheDocument();
     expect(screen.getByText("#smooth")).toBeInTheDocument();
     expect(screen.getByText("#classic")).toBeInTheDocument();
@@ -194,7 +194,7 @@ describe("ChoreographyCard", () => {
     const choreography = makeChoreography({ count: 0, wall_count: 0, creation_year: 0 });
     render(<ChoreographyCard choreography={choreography} />);
     expect(screen.getByText("Neon Waltz (0)")).toBeInTheDocument();
-    expect(screen.getByText("0 C 0 W")).toBeInTheDocument();
+    expect(screen.getByText("0 C · 0 W")).toBeInTheDocument();
     expect(buildChoreographyClipboardText(choreography)).toContain("Count / Wall: 0 / 0");
     expect(buildChoreographyClipboardText(choreography)).toContain("Neon Waltz (0)");
   });

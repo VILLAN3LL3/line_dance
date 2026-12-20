@@ -9,11 +9,11 @@ const summary = (count: number | null, wall_count: number | null) =>
 
 describe("getCountWallSummary", () => {
   it("formats counts and walls as subtitle", () => {
-    expect(summary(32, 4)).toBe("32 C 4 W");
+    expect(summary(32, 4)).toBe("32 C · 4 W");
   });
 
   it("keeps zero values", () => {
-    expect(summary(0, 0)).toBe("0 C 0 W");
+    expect(summary(0, 0)).toBe("0 C · 0 W");
   });
 
   it("shows only the available value", () => {
