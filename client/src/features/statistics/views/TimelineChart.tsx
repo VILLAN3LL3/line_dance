@@ -1,5 +1,6 @@
 import React from "react";
 
+import { AppIcon } from "../../../shared/ui";
 import { toMonthColumns } from "../model/dashboard";
 import type { StatisticsMonth } from "../../../types";
 
@@ -54,7 +55,9 @@ export const TimelineChart: React.FC<TimelineChartProps> = ({ months, undated })
             ))}
           </div>
           <details className="stat-details">
-            <summary>Show as table</summary>
+            <summary>
+              <AppIcon name="down" /> Show as table
+            </summary>
             <table className="stat-table">
               <thead>
                 <tr>

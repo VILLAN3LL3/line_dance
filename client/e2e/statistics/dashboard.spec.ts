@@ -42,7 +42,15 @@ test.describe("Repertoire dashboard", () => {
       page.getByRole("region", { name: "By tempo" }).getByText("100–119 BPM"),
     ).toBeVisible();
 
-    await page.getByText("Show as table").click();
+    const tableToggle = page.getByText("Show as table");
+    const icon = tableToggle.locator("svg");
+    await expect(icon).toHaveClass(/lucide-chevron-down/);
+    await expect(icon).toHaveCSS("transform", "none");
+    await tableToggle.click();
     await expect(page.getByRole("table")).toBeVisible();
+    await expect(icon).toHaveCSS("transform", "matrix(-1, 0, 0, -1, 0, 0)");
+    await tableToggle.click();
+    await expect(page.getByRole("table")).toBeHidden();
+    await expect(icon).toHaveCSS("transform", "none");
   });
 });

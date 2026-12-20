@@ -331,11 +331,20 @@ describe("PersonalPage", () => {
       expect(screen.queryByText("Later Dance")).toBeNull();
 
       expect(screen.getByRole("heading", { name: "Due now (1)" })).toBeInTheDocument();
-      fireEvent.click(screen.getByRole("button", { name: /Show dances not due yet \(1\)/ }));
+      const toggle = screen.getByRole("button", { name: /Show dances not due yet \(1\)/ });
+      expect(toggle).toHaveAttribute("aria-expanded", "false");
+      expect(toggle.querySelector("svg.lucide-chevron-down")).toBeInTheDocument();
+      fireEvent.click(toggle);
+      expect(toggle).toHaveAttribute("aria-expanded", "true");
+      expect(toggle.querySelector("svg.lucide-chevron-up")).toBeInTheDocument();
       expect(screen.getByRole("heading", { name: "Due 2999-01-01 (1)" })).toBeInTheDocument();
       expect(
         await screen.findByRole("button", { name: "Show back of Later Dance" }),
       ).toBeInTheDocument();
+      fireEvent.click(toggle);
+      expect(toggle).toHaveAttribute("aria-expanded", "false");
+      expect(toggle.querySelector("svg.lucide-chevron-down")).toBeInTheDocument();
+      expect(screen.queryByText("Later Dance")).toBeNull();
     });
 
     it("saves the minimum level chosen next to the search field", async () => {

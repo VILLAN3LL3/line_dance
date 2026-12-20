@@ -175,11 +175,20 @@ describe("SearchBar", () => {
     const onSearch = vi.fn().mockResolvedValue(undefined);
     render(<SearchBar onSearch={onSearch} filters={{}} />);
 
+    const toggle = screen.getByRole("button", { name: /advanced filters/i });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle.querySelector("svg.lucide-chevron-down")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /apply filters/i })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /advanced filters/i }));
+    fireEvent.click(toggle);
 
     const applyButton = screen.getByRole("button", { name: /apply filters/i });
     expect(applyButton.parentElement).toHaveClass("filter-toolbar");
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(toggle.querySelector("svg.lucide-chevron-up")).toBeInTheDocument();
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle.querySelector("svg.lucide-chevron-down")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /apply filters/i })).not.toBeInTheDocument();
   });
 
   it("adds a level filter from the autocomplete", async () => {

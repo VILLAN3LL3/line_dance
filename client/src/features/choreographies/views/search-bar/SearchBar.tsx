@@ -56,8 +56,9 @@ export const SearchBar: React.FC<SearchBarProps> = ({ viewModel, isLoading = fal
           type="button"
           onClick={() => setShowAdvanced(!showAdvanced)}
           className="btn-toggle-advanced"
+          aria-expanded={showAdvanced}
         >
-          <AppIcon name={showAdvanced ? "down" : "right"} /> Advanced Filters
+          <AppIcon name={showAdvanced ? "up" : "down"} /> Advanced Filters
         </button>
         <ActionButton
           onClick={actions.clearAllFilters}

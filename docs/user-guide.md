@@ -2,6 +2,9 @@
 
 This guide describes the app's catalog, group administration, and course-planning features.
 
+On expandable sections, a downward chevron indicates closed content and an upward chevron
+indicates open content. Native selection fields use the browser's own controls.
+
 ## Choreography Search & Catalog
 
 - Search and filter by name, level, step figures, tags (include/exclude), authors, and max count.

@@ -252,9 +252,11 @@ describe("ChoreographyCard", () => {
     expect(screen.getByText("Original by Queen")).toBeInTheDocument();
     const toggle = screen.getByRole("button", { name: "Alternative songs (1)" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle.querySelector("svg.lucide-chevron-down")).toBeInTheDocument();
     expect(screen.queryByText("DJ - Remix")).not.toBeInTheDocument();
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(toggle.querySelector("svg.lucide-chevron-up")).toBeInTheDocument();
     const alternatives = toggle.closest(".alternative-songs");
     expect(alternatives).toHaveTextContent("DJ - Remix");
     expect(alternatives).toHaveTextContent("faster");
@@ -279,6 +281,7 @@ describe("ChoreographyCard", () => {
     );
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle.querySelector("svg.lucide-chevron-down")).toBeInTheDocument();
     expect(screen.queryByText("DJ - Remix")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Queen - Original" on YouTube/ })).toBeInTheDocument();
   });

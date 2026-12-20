@@ -1,6 +1,6 @@
 import React from "react";
 
-import { EmptyState, ErrorMessage, LoadingState } from "../../../shared/ui";
+import { AppIcon, EmptyState, ErrorMessage, LoadingState } from "../../../shared/ui";
 import type { ChoreographyCardViewModel } from "../../choreographies";
 import { groupCardsByDueDate } from "../model/practice-deck";
 import type { PracticeDeckViewModel } from "../viewmodels/usePracticeDeckViewModel";
@@ -90,7 +90,8 @@ export const PracticeDeck: React.FC<PracticeDeckProps> = ({
             aria-expanded={state.showLater}
             onClick={actions.toggleLater}
           >
-            {state.showLater ? "Hide" : "Show"} dances not due yet ({later.length})
+            <AppIcon name={state.showLater ? "up" : "down"} /> {state.showLater ? "Hide" : "Show"}{" "}
+            dances not due yet ({later.length})
           </button>
           {state.showLater && renderCards(later)}
         </>

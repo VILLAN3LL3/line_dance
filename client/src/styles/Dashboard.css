@@ -166,6 +166,15 @@
 .stat-details summary {
   cursor: pointer;
   color: var(--color-primary);
+  list-style: none;
+}
+
+.stat-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.stat-details[open] summary .app-icon {
+  transform: rotate(180deg);
 }
 
 .stat-table {

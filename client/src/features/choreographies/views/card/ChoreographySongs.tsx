@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 
+import { AppIcon } from "../../../../shared/ui";
 import type { ChoreographySong } from "../../../../types";
 import { splitSongs } from "../../model/choreography-songs";
 import { formatSongMusicSummary } from "../../model/song-music";
@@ -32,8 +33,7 @@ export const ChoreographySongs: React.FC<{ songs: ChoreographySong[] }> = ({ son
               setIsExpanded((current) => !current);
             }}
           >
-            Alternative songs ({alternatives.length}){" "}
-            <span aria-hidden="true">{isExpanded ? "▴" : "▾"}</span>
+            Alternative songs ({alternatives.length}) <AppIcon name={isExpanded ? "up" : "down"} />
           </button>
           {isExpanded && (
             <ul>

@@ -33,6 +33,7 @@ describe("ActionMenu", () => {
     fireEvent.click(toggle);
     expect(screen.getByRole("menu")).toBeInTheDocument();
     expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(toggle.querySelector("svg.lucide-chevron-up")).toHaveAttribute("aria-hidden", "true");
     expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
       "First",
       "Second",
@@ -40,6 +41,8 @@ describe("ActionMenu", () => {
 
     fireEvent.click(toggle);
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle.querySelector("svg.lucide-chevron-down")).toBeInTheDocument();
   });
 
   it("runs the selected action and closes the menu", () => {
@@ -49,6 +52,7 @@ describe("ActionMenu", () => {
     expect(onSecond).toHaveBeenCalledTimes(1);
     expect(onFirst).not.toHaveBeenCalled();
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(toggle.querySelector("svg.lucide-chevron-down")).toBeInTheDocument();
   });
 
   it("closes on Escape and returns focus to the toggle", () => {
@@ -86,5 +90,17 @@ describe("ActionMenu", () => {
     expect(toggle).toBeDisabled();
     fireEvent.click(toggle);
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
+  it("shows a closed state when disabled while open", () => {
+    const items = [{ label: "First", onSelect: vi.fn() }];
+    const { rerender } = render(<ActionMenu label="Export" items={items} />);
+    const toggle = screen.getByRole("button", { name: "Export" });
+    fireEvent.click(toggle);
+
+    rerender(<ActionMenu label="Export" items={items} disabled />);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle.querySelector("svg.lucide-chevron-down")).toBeInTheDocument();
   });
 });

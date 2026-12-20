@@ -21,6 +21,7 @@ export const ActionMenu: React.FC<ActionMenuProps> = ({ label, items, disabled =
   const menuRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
+  const menuOpen = isOpen && !disabled;
 
   const handleBlur = (event: React.FocusEvent<HTMLButtonElement>) => {
     if (!menuRef.current?.contains(event.relatedTarget)) setIsOpen(false);
@@ -39,16 +40,16 @@ export const ActionMenu: React.FC<ActionMenuProps> = ({ label, items, disabled =
         type="button"
         className="btn-secondary action-menu__toggle"
         aria-haspopup="menu"
-        aria-expanded={isOpen}
-        aria-controls={isOpen ? menuId : undefined}
+        aria-expanded={menuOpen}
+        aria-controls={menuOpen ? menuId : undefined}
         disabled={disabled}
         onBlur={handleBlur}
         onKeyDown={handleKeyDown}
         onClick={() => setIsOpen((open) => !open)}
       >
-        {label} <AppIcon name="down" />
+        {label} <AppIcon name={menuOpen ? "up" : "down"} />
       </button>
-      {isOpen && !disabled && (
+      {menuOpen && (
         <div id={menuId} role="menu" className="action-menu__list">
           {items.map((item) => (
             <button
