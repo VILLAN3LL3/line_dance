@@ -2,7 +2,7 @@ import React from "react";
 
 import { openInNewTab } from "../../../shared/browser/window";
 import { formatSongLabel, resolveSongLinks } from "../model/song-search";
-import { ActionButton } from "../../../shared/ui";
+import { ActionButton, AppIcon } from "../../../shared/ui";
 import type { ChoreographySong } from "../../../types";
 
 interface SongSearchButtonsProps {
@@ -31,7 +31,7 @@ export const SongSearchButtons: React.FC<SongSearchButtonsProps> = ({ song, comp
             aria-label={`Open "${label}" on ${name}`}
             title={`Open on ${name}: ${label}`}
           >
-            🔎 {name}
+            <AppIcon name="search" /> {name}
           </ActionButton>
         ))}
       </div>
@@ -57,7 +57,7 @@ export const SongSearchButtons: React.FC<SongSearchButtonsProps> = ({ song, comp
               onClick={() => openInNewTab(url)}
               aria-label={`Open "${label}" on ${name}`}
             >
-              🔎 {name}
+              <AppIcon name="search" /> {name}
             </ActionButton>
           ))}
         </div>

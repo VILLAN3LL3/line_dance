@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 
+import { AppIcon } from "../../../../shared/ui";
 import type { LearningStatus } from "../../../../types";
 import { getLearningStatusOption, LEARNING_STATUS_OPTIONS } from "../../model/learning-status";
 
@@ -60,7 +61,7 @@ export const ChoreographyCardTitle: React.FC<ChoreographyCardTitleProps> = ({
                     choose(option.value);
                   }}
                 >
-                  {option.emoji}
+                  <AppIcon name={option.value} />
                 </button>
               ))}
               <button
@@ -74,7 +75,7 @@ export const ChoreographyCardTitle: React.FC<ChoreographyCardTitleProps> = ({
                   choose(null);
                 }}
               >
-                🔳
+                <AppIcon name="noStatus" />
               </button>
               <button
                 type="button"
@@ -86,7 +87,7 @@ export const ChoreographyCardTitle: React.FC<ChoreographyCardTitleProps> = ({
                   setIsOpen(false);
                 }}
               >
-                ✕
+                <AppIcon name="close" />
               </button>
             </span>
           )}
@@ -102,7 +103,7 @@ export const ChoreographyCardTitle: React.FC<ChoreographyCardTitleProps> = ({
                 setIsOpen(true);
               }}
             >
-              {current.emoji}
+              <AppIcon name={current.value} />
             </button>
           )}
         </span>

@@ -14,9 +14,9 @@ import {
   useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { GripVertical } from "lucide-react";
 import { useState } from "react";
 
+import { AppIcon } from "../../../shared/ui";
 import type { ReactNode } from "react";
 import type { Session } from "../../../types";
 
@@ -60,7 +60,7 @@ export function SessionContentsDragList({
       <DragOverlay dropAnimation={null}>
         {activeSession ? (
           <div className="session-content-drag-preview">
-            <GripVertical size={20} aria-hidden="true" />
+            <AppIcon name="grip" size={20} />
             <span>{activeSession.comment || "Session contents"}</span>
           </div>
         ) : null}
@@ -102,7 +102,7 @@ export function SessionContentsDragItem({
         aria-label={`Move contents of session ${new Date(session.session_date).toLocaleDateString()}`}
         title="Move session contents"
       >
-        <GripVertical size={20} aria-hidden="true" />
+        <AppIcon name="grip" size={20} />
       </button>
       {children}
     </div>

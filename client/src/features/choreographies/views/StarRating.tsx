@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 
+import { AppIcon } from "../../../shared/ui";
 interface StarRatingProps {
   rating: number | null;
   readOnly?: boolean;
@@ -28,8 +29,6 @@ export const StarRating: React.FC<StarRatingProps> = ({
     }
   };
 
-  const starChar = "\u2605";
-
   const stars = ([1, 2, 3, 4, 5] as const).map((star) => {
     const isFilled = displayed >= star;
     const cls = ["star", isFilled ? "star-filled" : "", readOnly ? "" : "star-interactive"]
@@ -40,7 +39,7 @@ export const StarRating: React.FC<StarRatingProps> = ({
     if (readOnly) {
       return (
         <span key={star} className={cls}>
-          {starChar}
+          <AppIcon name="star" filled={isFilled} />
         </span>
       );
     }
@@ -58,7 +57,7 @@ export const StarRating: React.FC<StarRatingProps> = ({
         onMouseLeave={() => setHovered(null)}
         aria-label={starLabel}
       >
-        {starChar}
+        <AppIcon name="star" filled={isFilled} />
       </button>
     );
   });
@@ -86,7 +85,7 @@ export const StarRating: React.FC<StarRatingProps> = ({
             }}
           >
             <span className="star-rating-pill-icon" aria-hidden="true">
-              ★
+              <AppIcon name="star" filled />
             </span>
             <span className="star-rating-pill-value">{rating ?? 0}</span>
           </button>

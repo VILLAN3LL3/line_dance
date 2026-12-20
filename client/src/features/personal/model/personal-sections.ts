@@ -7,7 +7,6 @@ export interface PersonalSection {
   /** Route of the section, also the target of its entry in the sidebar. */
   path: string;
   label: string;
-  emoji: string;
   /** Shown next to the label; null while it is not known yet, so nothing claims "0". */
   count: number | null;
   emptyMessage: string;
@@ -17,22 +16,21 @@ export const PERSONAL_PATH = "/personal";
 export const DEFAULT_PERSONAL_SECTION: PersonalSectionId = "dashboard";
 
 const EMPTY_MESSAGES: Record<LearningStatus, string> = {
-  wishlist: "Your wishlist is empty. Add dances with the 🤍 button on a choreography card.",
-  learned: "No learned dances yet. Mark dances with the ✅ button on a choreography card.",
+  wishlist: "Your wishlist is empty. Set the learning status to Wishlist on a choreography card.",
+  learned: "No learned dances yet. Set the learning status to Learned on a choreography card.",
 };
 
 const sectionPath = (id: PersonalSectionId): string => `${PERSONAL_PATH}/${id}`;
 
 /** Sections of the personal area in the order of the sidebar menu. */
 export function buildPersonalSections(
-  options: readonly { value: LearningStatus; label: string; emoji: string }[],
+  options: readonly { value: LearningStatus; label: string }[],
   counts: Partial<Record<PersonalSectionId, number | null>>,
 ): PersonalSection[] {
   const statusSections: PersonalSection[] = options.map((option) => ({
     id: option.value,
     path: sectionPath(option.value),
     label: option.label,
-    emoji: option.emoji,
     count: counts[option.value] ?? null,
     emptyMessage: EMPTY_MESSAGES[option.value],
   }));
@@ -40,7 +38,6 @@ export function buildPersonalSections(
     id: "dashboard",
     path: sectionPath("dashboard"),
     label: "Dashboard",
-    emoji: "📊",
     count: null,
     emptyMessage: "",
   };
@@ -48,7 +45,6 @@ export function buildPersonalSections(
     id: "practice",
     path: sectionPath("practice"),
     label: "Practice",
-    emoji: "🏋️‍♂️",
     count: counts.practice ?? null,
     emptyMessage: "",
   };
@@ -56,7 +52,6 @@ export function buildPersonalSections(
     id: "log",
     path: sectionPath("log"),
     label: "Practice log",
-    emoji: "📓",
     count: null,
     emptyMessage: "",
   };

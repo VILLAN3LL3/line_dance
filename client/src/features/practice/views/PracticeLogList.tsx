@@ -1,9 +1,10 @@
 import React from "react";
 
 import { useOnVisible } from "../../../shared/browser/useOnVisible";
-import { EmptyState, ErrorMessage, LoadingState } from "../../../shared/ui";
-import { getEntryEmoji } from "../model/practice-log";
+import { AppIcon, EmptyState, ErrorMessage, LoadingState } from "../../../shared/ui";
+import { describeConfidence } from "../model/practice-log";
 import type { PracticeLogViewModel } from "../viewmodels/usePracticeLogViewModel";
+import { PracticeEntryIcon } from "./PracticeEntryIcon";
 
 interface PracticeLogListProps {
   viewModel: PracticeLogViewModel;
@@ -34,10 +35,11 @@ export const PracticeLogList: React.FC<PracticeLogListProps> = ({ viewModel }) =
           <ul>
             {day.entries.map((entry) => (
               <li key={entry.id} className="practice-log-entry">
-                <span aria-hidden="true">{getEntryEmoji(entry)}</span>
+                <PracticeEntryIcon entry={entry} />
                 <span className="practice-log-entry-text">
                   <strong>{entry.choreography_name}</strong>
                   {entry.step !== null && <span> · set to step {entry.step}</span>}
+                  {entry.step === null && <span> · {describeConfidence(entry.confidence)}</span>}
                   {entry.confidence === "unsure" && <span> · repeat on the next two days</span>}
                   {entry.song_title && <span> · {entry.song_title}</span>}
                   {entry.note && <span className="practice-log-note"> — {entry.note}</span>}
@@ -48,7 +50,7 @@ export const PracticeLogList: React.FC<PracticeLogListProps> = ({ viewModel }) =
                   aria-label={`Delete practice of ${entry.choreography_name} on ${entry.practiced_on}`}
                   onClick={() => void actions.removeEntry(entry.id)}
                 >
-                  🗑️
+                  <AppIcon name="delete" />
                 </button>
               </li>
             ))}

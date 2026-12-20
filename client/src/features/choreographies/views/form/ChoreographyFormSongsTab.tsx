@@ -1,6 +1,6 @@
 import React from "react";
 
-import { ActionButton, FormField } from "../../../../shared/ui";
+import { ActionButton, AppIcon, FormField } from "../../../../shared/ui";
 import type { ChoreographySongInput } from "../../../../types";
 import { countFilledSongs, songHasContent, type SongField } from "../../model/choreography-songs";
 
@@ -142,7 +142,7 @@ export const SongsTab: React.FC<SongsTabProps> = ({
                   title={`Remove song ${index + 1}`}
                   onClick={() => onRemove(index)}
                 >
-                  🗑️
+                  <AppIcon name="delete" />
                 </ActionButton>
               </div>
             )}

@@ -317,10 +317,10 @@ describe("ChoreographyCreatePage", () => {
     expect(screen.getByRole("tab", { name: "Hash Tags" })).toHaveAttribute("aria-selected", "true");
     expect(
       screen.getByRole("tab", { name: "Basic Information, validation errors" }),
-    ).toHaveTextContent("⚠️");
+    ).toHaveAccessibleName("Basic Information, validation errors");
     expect(
       screen.getByRole("tab", { name: "Additional Information, validation errors" }),
-    ).toHaveTextContent("⚠️");
+    ).toHaveAccessibleName("Additional Information, validation errors");
     expect(createChoreography).not.toHaveBeenCalled();
   });
 
@@ -361,7 +361,7 @@ describe("ChoreographyCreatePage", () => {
     fireEvent.change(level, { target: { value: "Beginner" } });
     expect(level).not.toHaveAttribute("aria-invalid");
     expect(screen.queryByText("Select a level.")).not.toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Basic Information" })).not.toHaveTextContent("⚠️");
+    expect(screen.getByRole("tab", { name: "Basic Information" }).querySelector("svg")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Save Choreography" }));
     await waitFor(() => expect(createChoreography).toHaveBeenCalledOnce());
@@ -509,7 +509,9 @@ describe("ChoreographyCreatePage", () => {
     expect(customCategory).toHaveAccessibleDescription("Choose or enter a category.");
     fireEvent.change(customCategory, { target: { value: "Styling" } });
     fireEvent.change(description, { target: { value: "After wall 3" } });
-    expect(screen.getByRole("tab", { name: "Additional Information" })).not.toHaveTextContent("⚠️");
+    expect(
+      screen.getByRole("tab", { name: "Additional Information" }).querySelector("svg"),
+    ).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Save Choreography" }));
     await waitFor(() => expect(createChoreography).toHaveBeenCalledOnce());
   });
@@ -547,7 +549,7 @@ describe("ChoreographyCreatePage", () => {
     });
     const categoryInput = screen.getByLabelText("Category 1");
     const removeButton = screen.getByRole("button", { name: "Remove information 1" });
-    expect(removeButton).toHaveTextContent("🗑️");
+    expect(removeButton.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
     expect(categoryInput.parentElement).toContainElement(removeButton);
     fireEvent.click(screen.getByRole("tab", { name: "Basic Information" }));
     fireEvent.click(screen.getByRole("tab", { name: "Additional Information" }));

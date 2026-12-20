@@ -3,12 +3,11 @@ import type { LearningStatus } from "../../../types";
 export interface LearningStatusOption {
   value: LearningStatus;
   label: string;
-  emoji: string;
 }
 
 export const LEARNING_STATUS_OPTIONS: readonly LearningStatusOption[] = [
-  { value: "wishlist", label: "Wishlist", emoji: "🤍" },
-  { value: "learned", label: "Learned", emoji: "✅" },
+  { value: "wishlist", label: "Wishlist" },
+  { value: "learned", label: "Learned" },
 ];
 
 export const getLearningStatusOption = (

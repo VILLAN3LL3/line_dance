@@ -1,5 +1,5 @@
 import type { Trainer } from "../../../types";
-import { ActionButton, ActionGroup } from "../../../shared/ui";
+import { ActionButton, ActionGroup, AppIcon } from "../../../shared/ui";
 import { genderLabel } from "../model/trainer-form";
 import type { TrainerFormValues } from "../model/trainer-form";
 import { TrainerGenderSelect } from "./TrainerGenderSelect";
@@ -72,7 +72,7 @@ export const TrainerListItem: React.FC<TrainerListItemProps> = ({
         </div>
         <ActionGroup className="trainer-actions">
           <ActionButton variant="edit" onClick={() => onStartEdit(trainer)} disabled={isBusy}>
-            ✏️ Edit
+            <AppIcon name="edit" /> Edit
           </ActionButton>
           <ActionButton variant="delete" onClick={() => onDelete(trainer.id)} disabled={isBusy}>
             Delete

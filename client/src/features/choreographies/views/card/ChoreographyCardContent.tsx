@@ -1,7 +1,7 @@
 import React from "react";
 
-import { ExternalLink, Tag, TagGroup, YouTubeVideo } from "../../../../shared/ui";
-import { getInformationCategoryIcon } from "../../model/choreography-card";
+import { AppIcon, ExternalLink, Tag, TagGroup, YouTubeVideo } from "../../../../shared/ui";
+import { InformationCategoryIcon } from "../InformationCategoryIcon";
 import { ChoreographerNames } from "./ChoreographerNames";
 import { ChoreographySongs } from "./ChoreographySongs";
 
@@ -77,7 +77,8 @@ export const ChoreographyCardContent: React.FC<ChoreographyCardContentProps> = (
                 informationCategories.map((category) => (
                   <Tag
                     key={category}
-                    value={`${category} ${getInformationCategoryIcon(category)}`}
+                    value={category}
+                    trailingContent={<InformationCategoryIcon category={category} />}
                     className="tag-small"
                     title={
                       informationDescriptionsByCategory.get(category)?.join("\n") ||
@@ -124,7 +125,7 @@ export const ChoreographyCardContent: React.FC<ChoreographyCardContentProps> = (
           className="step-sheet-link"
           onClick={onLinkClick}
         >
-          🎬 Watch Demo
+          <AppIcon name="demo" /> Watch Demo
         </ExternalLink>
       )}
 
@@ -134,7 +135,7 @@ export const ChoreographyCardContent: React.FC<ChoreographyCardContentProps> = (
           className="step-sheet-link"
           onClick={onLinkClick}
         >
-          🎓 Watch Tutorial
+          <AppIcon name="tutorial" /> Watch Tutorial
         </ExternalLink>
       )}
 

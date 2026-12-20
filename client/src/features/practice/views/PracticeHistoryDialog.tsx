@@ -3,7 +3,8 @@ import "../../../styles/Practice.css";
 import React from "react";
 
 import { EmptyState, ErrorMessage, LoadingState } from "../../../shared/ui";
-import { describeConfidence, getEntryEmoji } from "../model/practice-log";
+import { describeConfidence } from "../model/practice-log";
+import { PracticeEntryIcon } from "./PracticeEntryIcon";
 import type { PracticeHistoryViewModel } from "../viewmodels/usePracticeHistoryViewModel";
 
 interface PracticeHistoryDialogProps {
@@ -51,7 +52,7 @@ export const PracticeHistoryDialog: React.FC<PracticeHistoryDialogProps> = ({
           <ul className="practice-history-list">
             {history.entries.map((entry) => (
               <li key={entry.id} className="practice-log-entry">
-                <span aria-hidden="true">{getEntryEmoji(entry)}</span>
+                <PracticeEntryIcon entry={entry} />
                 <span className="practice-log-entry-text">
                   <strong>{entry.practiced_on}</strong>
                   <span>

@@ -14,5 +14,5 @@ export { ChoreographyFormListSection } from "./views/form/ChoreographyFormListSe
 export { buildChoreographyEditPath } from "./model/choreography-paths";
 export { getDefaultSong } from "./model/choreography-songs";
 export { formatSongLabel, resolveSongLinks } from "./model/song-search";
-export { getInformationCategoryIcon } from "./model/choreography-card";
+export { InformationCategoryIcon } from "./views/InformationCategoryIcon";
 export { LEARNING_STATUS_OPTIONS } from "./model/learning-status";

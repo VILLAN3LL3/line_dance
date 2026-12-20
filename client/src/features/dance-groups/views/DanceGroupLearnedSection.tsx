@@ -16,7 +16,7 @@ import {
   buildSuggestionSearchFilters,
   getLearnedStepFigures,
 } from "../model/learned-step-figures";
-import { ActionButton, EmptyState, Section, TagGroup } from "../../../shared/ui";
+import { ActionButton, AppIcon, EmptyState, Section, TagGroup } from "../../../shared/ui";
 
 interface DanceGroupLearnedSectionProps {
   learnedChoreographies: LearnedChoreography[];
@@ -119,7 +119,7 @@ export const DanceGroupLearnedSection: React.FC<DanceGroupLearnedSectionProps> =
                         disabled={isLoading}
                         aria-label={`Remove ${f.name}`}
                       >
-                        ×
+                        <AppIcon name="close" />
                       </button>
                     )}
                   </span>

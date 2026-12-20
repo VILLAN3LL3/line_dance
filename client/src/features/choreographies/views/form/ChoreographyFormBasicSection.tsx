@@ -129,7 +129,7 @@ export const ChoreographyFormBasicSection: React.FC<ChoreographyFormBasicSection
           <option value="">No status</option>
           {LEARNING_STATUS_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
-              {option.emoji} {option.label}
+              {option.label}
             </option>
           ))}
         </select>

@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 
+import { AppIcon } from "../../../shared/ui";
 import { describeSection } from "../model/personal-sections";
 import type { PersonalSection } from "../model/personal-sections";
 
@@ -31,7 +32,7 @@ export const PersonalSubmenu: React.FC<PersonalSubmenuProps> = ({
               onClick={onNavigate}
             >
               <span className="sidebar-icon" aria-hidden="true">
-                {section.emoji}
+                <AppIcon name={section.id} />
               </span>
               <span className="sidebar-label">{section.label}</span>
               {section.count !== null && <span className="sidebar-badge">{section.count}</span>}

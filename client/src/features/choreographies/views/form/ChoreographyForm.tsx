@@ -2,7 +2,7 @@ import "../../../../styles/ChoreographyForm.css";
 
 import React from "react";
 
-import { ActionButton, ActionGroup } from "../../../../shared/ui";
+import { ActionButton, ActionGroup, AppIcon } from "../../../../shared/ui";
 import type { ChoreographyFormViewModel } from "../../viewmodels/useChoreographyFormViewModel";
 import { FORM_TABS, type ListField } from "../../model/choreography-form";
 import { ChoreographyLevelBadge } from "../ChoreographyLevelBadge";
@@ -112,7 +112,7 @@ export const ChoreographyForm: React.FC<ChoreographyFormProps> = ({
               onKeyDown={(event) => handleTabKeyDown(event, index)}
             >
               {tab.label}
-              {hasError && <span aria-hidden="true">⚠️</span>}
+              {hasError && <AppIcon name="warning" />}
             </button>
           );
         })}

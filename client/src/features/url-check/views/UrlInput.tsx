@@ -2,6 +2,7 @@ import "../../../styles/UrlInput.css";
 
 import React from "react";
 
+import { AppIcon } from "../../../shared/ui";
 import type { UrlCheckViewModel } from "../viewmodels/useUrlCheck";
 
 interface UrlInputProps {
@@ -44,13 +45,13 @@ export const UrlInput: React.FC<UrlInputProps> = ({
         <span className="url-status-indicator checking" aria-label="Checking URL" />
       )}
       {viewModel.state.status === "ok" && (
-        <span className="url-status-indicator ok" aria-label="URL reachable">
-          ✓
+        <span className="url-status-indicator ok" role="img" aria-label="URL reachable">
+          <AppIcon name="check" />
         </span>
       )}
       {viewModel.state.status === "error" && (
-        <span className="url-status-indicator error" aria-label="URL not reachable">
-          ✗
+        <span className="url-status-indicator error" role="img" aria-label="URL not reachable">
+          <AppIcon name="close" />
         </span>
       )}
     </div>

@@ -1,6 +1,6 @@
 import React from "react";
 
-import { ActionButton } from "../../../../shared/ui";
+import { ActionButton, AppIcon } from "../../../../shared/ui";
 import type { Choreography } from "../../../../types";
 import { getDefaultSong } from "../../model/choreography-songs";
 import {
@@ -40,7 +40,7 @@ export const ChoreographyCardActions: React.FC<ChoreographyCardActionsProps> = (
           aria-label="Open tutorial in a new tab"
           title="Open tutorial in a new tab"
         >
-          👩‍🎓
+          <AppIcon name="tutorial" />
         </a>
       )}
 
@@ -54,7 +54,7 @@ export const ChoreographyCardActions: React.FC<ChoreographyCardActionsProps> = (
           aria-label="Open step sheet in a new tab"
           title="Open step sheet in a new tab"
         >
-          🦶
+          <AppIcon name="step" />
         </a>
       )}
 
@@ -68,7 +68,7 @@ export const ChoreographyCardActions: React.FC<ChoreographyCardActionsProps> = (
           aria-label={`Open "${songLabel}" on YouTube`}
           title={`Open on YouTube: ${songLabel}`}
         >
-          ▶️
+          <AppIcon name="play" />
         </a>
       )}
       {songLinks?.spotifyUrl && (
@@ -81,7 +81,7 @@ export const ChoreographyCardActions: React.FC<ChoreographyCardActionsProps> = (
           aria-label={`Open "${songLabel}" on Spotify`}
           title={`Open on Spotify: ${songLabel}`}
         >
-          🎵
+          <AppIcon name="music" />
         </a>
       )}
 
@@ -95,7 +95,7 @@ export const ChoreographyCardActions: React.FC<ChoreographyCardActionsProps> = (
         aria-label="Copy choreography details"
         title="Copy choreography details"
       >
-        ⤵️
+        <AppIcon name="copy" />
       </button>
 
       {showView && (
@@ -108,7 +108,7 @@ export const ChoreographyCardActions: React.FC<ChoreographyCardActionsProps> = (
           aria-label={`View ${choreography.name}`}
           title="View choreography"
         >
-          👁️
+          <AppIcon name="view" />
         </a>
       )}
 
@@ -139,7 +139,7 @@ export const ChoreographyCardActions: React.FC<ChoreographyCardActionsProps> = (
           aria-label="Delete choreography"
           title="Delete choreography"
         >
-          🗑️
+          <AppIcon name="delete" />
         </ActionButton>
       )}
     </>

@@ -136,8 +136,8 @@ describe("ChoreographyCard", () => {
     expect(screen.getByText(/Count\/Wall:/)).toBeInTheDocument();
     expect(screen.getByText(/Choreographers:/)).toBeInTheDocument();
     expect(screen.getByText(/Tags:/)).toBeInTheDocument();
-    expect(screen.getByText("Restart 🔁")).toBeInTheDocument();
-    expect(screen.getByText("Tag 🌉")).toBeInTheDocument();
+    expect(screen.getByText("Restart")).toBeInTheDocument();
+    expect(screen.getByText("Tag")).toBeInTheDocument();
     expect(screen.queryByText("Restart Information")).not.toBeInTheDocument();
     expect(screen.queryByText("Tag Information")).not.toBeInTheDocument();
 
@@ -196,16 +196,18 @@ describe("ChoreographyCard", () => {
       />,
     );
 
-    expect(screen.getByText("Restart 🔁")).toHaveAttribute(
+    expect(screen.getByText("Restart")).toHaveAttribute(
       "title",
       "Restart after wall 2\nRestart after wall 4",
     );
-    expect(screen.getByText("Tag 🌉")).toHaveAttribute("title", "Tag after chorus");
-    expect(screen.getByText("Ending 🏁")).toBeInTheDocument();
-    expect(screen.getByText("Intro ➡️")).toBeInTheDocument();
-    expect(screen.getByText("Sequence 🆎")).toBeInTheDocument();
-    expect(screen.getByText("Styling 💅")).toBeInTheDocument();
-    expect(screen.getByText("Freestyle ℹ️")).toBeInTheDocument();
+    expect(screen.getByText("Tag")).toHaveAttribute("title", "Tag after chorus");
+    for (const category of ["Ending", "Intro", "Sequence", "Styling", "Freestyle"]) {
+      expect(screen.getByText(category)).toBeInTheDocument();
+    }
+    expect(screen.getByText("Freestyle").querySelector("svg")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
     expect(screen.queryByText("No step figures")).not.toBeInTheDocument();
     expect(screen.queryByText("Restart Information")).not.toBeInTheDocument();
     expect(screen.queryByText("Tag Information")).not.toBeInTheDocument();
@@ -491,16 +493,16 @@ describe("ChoreographyCard", () => {
   });
 
   it.each([
-    ["wishlist", "🤍", "Wishlist"],
-    ["learned", "✅", "Learned"],
-  ] as const)("shows the %s icon before the title", (status, emoji, label) => {
+    ["wishlist", "Wishlist"],
+    ["learned", "Learned"],
+  ] as const)("shows the %s icon before the title", (status, label) => {
     render(<ChoreographyCard choreography={makeChoreography({ learning_status: status })} />);
 
     const icon = screen.getByRole("button", {
       name: `Learning status: ${label}. Open status editor`,
     });
-    expect(icon).toHaveTextContent(emoji);
-    expect(icon.closest("h3")?.textContent).toBe(`${emoji}Neon Waltz (2024)`);
+    expect(icon.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    expect(icon.closest("h3")?.textContent).toBe("Neon Waltz (2024)");
   });
 
   it("shows no icon and no date without a learning status", () => {
@@ -530,7 +532,7 @@ describe("ChoreographyCard", () => {
   it("has no learning status buttons in the card footer", () => {
     const { container } = render(<ChoreographyCard choreography={makeChoreography()} />);
 
-    expect(container.querySelector(".card-actions")).not.toHaveTextContent(/🤍|✅/);
+    expect(container.querySelector(".card-actions")).not.toHaveTextContent(/Wishlist|Learned/);
     expect(screen.queryByRole("button", { name: "Wishlist" })).toBeNull();
   });
 
@@ -549,7 +551,9 @@ describe("ChoreographyCard", () => {
         .getAllByRole("button")
         .map((button) => button.getAttribute("aria-label")),
     ).toEqual(["Wishlist", "Learned", "No status", "Close status editor"]);
-    expect(within(editor).getByRole("button", { name: "No status" })).toHaveTextContent("🔳");
+    expect(
+      within(editor).getByRole("button", { name: "No status" }).querySelector("svg"),
+    ).toHaveAttribute("aria-hidden", "true");
     expect(within(editor).getByRole("button", { name: "No status" })).toHaveAttribute(
       "aria-pressed",
       "true",

@@ -18,19 +18,13 @@ describe("buildPersonalSections", () => {
     });
 
     expect(
-      sections.map((section) => [
-        section.id,
-        section.path,
-        section.label,
-        section.emoji,
-        section.count,
-      ]),
+      sections.map((section) => [section.id, section.path, section.label, section.count]),
     ).toEqual([
-      ["dashboard", "/personal/dashboard", "Dashboard", "📊", null],
-      ["wishlist", "/personal/wishlist", "Wishlist", "🤍", 3],
-      ["learned", "/personal/learned", "Learned", "✅", null],
-      ["practice", "/personal/practice", "Practice", "🏋️‍♂️", 2],
-      ["log", "/personal/log", "Practice log", "📓", null],
+      ["dashboard", "/personal/dashboard", "Dashboard", null],
+      ["wishlist", "/personal/wishlist", "Wishlist", 3],
+      ["learned", "/personal/learned", "Learned", null],
+      ["practice", "/personal/practice", "Practice", 2],
+      ["log", "/personal/log", "Practice log", null],
     ]);
     expect(sections[1].emptyMessage).toMatch(/wishlist is empty/i);
   });

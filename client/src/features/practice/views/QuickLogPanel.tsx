@@ -1,5 +1,6 @@
 import React from "react";
 
+import { AppIcon } from "../../../shared/ui";
 import { CONFIDENCE_OPTIONS } from "../model/practice-log";
 import { describeSubmit } from "../model/quick-log";
 import type { QuickLogViewModel } from "../viewmodels/useQuickLogViewModel";
@@ -24,7 +25,7 @@ export const QuickLogPanel: React.FC<QuickLogPanelProps> = ({ viewModel }) => {
         aria-controls="practice-quick-log-form"
         onClick={actions.toggleOpen}
       >
-        ➕ Log practice
+        <AppIcon name="plus" /> Log practice
       </button>
       {state.savedMessage !== null && (
         <output className="practice-saved">{state.savedMessage}</output>
@@ -117,7 +118,7 @@ export const QuickLogPanel: React.FC<QuickLogPanelProps> = ({ viewModel }) => {
                       >
                         {CONFIDENCE_OPTIONS.map((option) => (
                           <option key={option.value} value={option.value}>
-                            {option.emoji} {option.label}
+                            {option.label}
                           </option>
                         ))}
                       </select>

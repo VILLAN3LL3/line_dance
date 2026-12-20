@@ -22,13 +22,13 @@ test.describe("Practice flash cards", () => {
       (response) =>
         response.url().endsWith("/practice-log") && response.request().method() === "POST",
     );
-    await card.getByRole("button", { name: "🔁 Unsure", exact: true }).click();
+    await card.getByRole("button", { name: "Unsure", exact: true }).click();
     expect((await saved).request().postDataJSON()).toMatchObject({ confidence: "unsure" });
     await expect(card).toHaveCount(0);
     await personalMenuLink(page, "Practice log").click();
-    await expect(page.locator(".practice-log-entry", { hasText: name })).toContainText(
-      "repeat on the next two days",
-    );
+    const entry = page.locator(".practice-log-entry", { hasText: name });
+    await expect(entry).toContainText("Unsure");
+    await expect(entry).toContainText("repeat on the next two days");
   });
 
   test("edits and deletes a dance from its practice card", async ({ page, request }) => {
@@ -83,7 +83,7 @@ test.describe("Practice flash cards", () => {
     await expect(page.locator(".flip-card", { hasText: name })).toHaveCount(1);
 
     await personalMenuLink(page, "Practice log").click();
-    await expect(page.locator(".practice-log-entry", { hasText: name })).toBeVisible();
+    await expect(page.locator(".practice-log-entry", { hasText: name })).toContainText("Sure");
   });
 });
 

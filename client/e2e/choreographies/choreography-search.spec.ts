@@ -35,7 +35,17 @@ test.describe("Choreography Search", () => {
 
       const search = page.getByPlaceholder(/Search choreographies by name/i);
       await search.fill(name);
-      await search.press("Enter");
+      await Promise.all([
+        page.waitForResponse((response) => {
+          const url = new URL(response.url());
+          return (
+            url.pathname.endsWith("/choreographies/search") &&
+            url.searchParams.get("search") === name
+          );
+        }),
+        search.press("Enter"),
+      ]);
+      await expect(search).toBeEnabled();
 
       const card = page.locator(".choreography-card", { hasText: name }).first();
       const text = card.locator(".authors-text");

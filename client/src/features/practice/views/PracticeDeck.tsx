@@ -34,7 +34,7 @@ export const PracticeDeck: React.FC<PracticeDeckProps> = ({
   if (due.length + later.length === 0) {
     return (
       <EmptyState>
-        No learned dances yet. Mark dances with the ✅ button on a choreography card to practice
+        No learned dances yet. Set the learning status to Learned on a choreography card to practice
         them here.
       </EmptyState>
     );

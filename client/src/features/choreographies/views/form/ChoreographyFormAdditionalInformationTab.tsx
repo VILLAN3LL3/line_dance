@@ -1,6 +1,6 @@
 import React from "react";
 
-import { ActionButton, FormField } from "../../../../shared/ui";
+import { ActionButton, AppIcon, FormField } from "../../../../shared/ui";
 import type { ChoreographyInformation } from "../../../../types";
 
 const NEW_CATEGORY_VALUE = "__create_new_category__";
@@ -104,7 +104,7 @@ export const AdditionalInformationTab: React.FC<AdditionalInformationTabProps> =
                     title={`Remove information ${index + 1}`}
                     onClick={() => onRemove(index)}
                   >
-                    🗑️
+                    <AppIcon name="delete" />
                   </ActionButton>
                 )}
               </div>

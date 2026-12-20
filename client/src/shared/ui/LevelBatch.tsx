@@ -1,5 +1,6 @@
 import React from "react";
 
+import { AppIcon } from "./AppIcon";
 interface LevelBatchProps {
   level: string;
   className?: string;
@@ -79,8 +80,9 @@ export const LevelBatch: React.FC<LevelBatchProps> = ({
           onClick={onRemove}
           className={removeButtonClassName}
           disabled={disabled}
+          aria-label={`Remove ${level}`}
         >
-          ×
+          <AppIcon name="close" />
         </button>
       )}
     </span>

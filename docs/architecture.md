@@ -140,6 +140,11 @@ issue keys to display text. See the
 [frontend architecture skill](../.github/skills/frontend-architecture/SKILL.md) for the rules and
 `client/src/features/trainers/` for the reference implementation.
 
+UI icons use the semantic Lucide mapping in `client/src/shared/ui/AppIcon.tsx`. Icons are
+decorative; icon-only controls must have an accessible name, and meaningful statuses need text.
+Feature-specific mappings belong in their views rather than model data. Native select options
+use text without icons; the dancer in the app title is retained as branding.
+
 ### Personal learning status
 
 Each choreography can be on the personal **wishlist** (`wishlist`) or marked **learned** (`learned`);
@@ -164,10 +169,10 @@ removes it, any other value is reported as `{ field: "learning_status", key: "in
 Code: `server/features/learning-status/` (`operations.ts` pure, `validation.ts`, `repository.ts`,
 `flow.ts`), the SQL join fragment in `server/features/choreographies/learning-status-sql.ts`.
 
-On the client, the card title starts with 🤍 (wishlist) or ✅ (learned), with the date in its
+On the client, the card title starts with a heart (wishlist) or a circled check (learned), with the date in its
 tooltip and under the level badge. Clicking the icon unfolds a small editor like the rating pill with
-the three choices 🤍, ✅ and 🔳 (no status) plus a ✕ button to close it; a dance without status opens the same editor by clicking
-its title. Picking an option saves it and closes the editor; ✕ and Escape close it without a change. The
+the three choices Wishlist, Learned and No status plus a close button; a dance without status opens the same editor by clicking
+its title. Picking an option saves it and closes the editor; the close button and Escape close it without a change. The
 choreography form has a "Learning Status" field. The personal area
 (`client/src/features/personal/`) is the home of the personal dance development features, separate from the
 catalog and from course planning. It has no tabs: every section has its own route `/personal/:section`

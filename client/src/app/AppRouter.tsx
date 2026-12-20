@@ -26,7 +26,7 @@ import {
   editCoursePath,
   newCoursePath,
 } from "../features/dance-groups";
-import { ExternalLink } from "../shared/ui";
+import { AppIcon, ExternalLink } from "../shared/ui";
 import { TrainersPage } from "../features/trainers";
 import { GlobalApiErrorNotice } from "./GlobalApiErrorNotice";
 import { PersonalSidebarMenu } from "./PersonalSidebarMenu";
@@ -55,7 +55,7 @@ export const AppRouter: React.FC = () => {
           aria-label={isOpen ? "Close menu" : "Open menu"}
           aria-expanded={isOpen}
         >
-          {isOpen ? "✕" : "☰"}
+          <AppIcon name={isOpen ? "close" : "menu"} />
         </button>
         <Link to="/" className="mobile-title-link" onClick={closeMobile}>
           <h1 className="nav-title">💃 Line Dance</h1>
@@ -75,7 +75,7 @@ export const AppRouter: React.FC = () => {
             aria-label={isOpen ? "Collapse menu" : "Expand menu"}
             aria-expanded={isOpen}
           >
-            ☰
+            <AppIcon name="menu" />
           </button>
           <Link to="/" className="sidebar-title-link" aria-label="Line Dance Home">
             <h1 className="nav-title">💃 Line Dance</h1>
@@ -91,7 +91,9 @@ export const AppRouter: React.FC = () => {
                 title="Choreographies"
                 onClick={closeMobile}
               >
-                <span className="sidebar-icon">🎵</span>
+                <span className="sidebar-icon">
+                  <AppIcon name="choreographies" />
+                </span>
                 <span className="sidebar-label">Choreographies</span>
               </Link>
             </li>
@@ -102,7 +104,9 @@ export const AppRouter: React.FC = () => {
                 title="Choreographers"
                 onClick={closeMobile}
               >
-                <span className="sidebar-icon">🎭</span>
+                <span className="sidebar-icon">
+                  <AppIcon name="choreographers" />
+                </span>
                 <span className="sidebar-label">Choreographers</span>
               </Link>
             </li>
@@ -113,7 +117,9 @@ export const AppRouter: React.FC = () => {
                 title="Personal"
                 onClick={closeMobile}
               >
-                <span className="sidebar-icon">🙋</span>
+                <span className="sidebar-icon">
+                  <AppIcon name="personal" />
+                </span>
                 <span className="sidebar-label">Personal</span>
               </Link>
               {isPersonalRoute && (
@@ -129,7 +135,9 @@ export const AppRouter: React.FC = () => {
                 title="Dance Groups"
                 onClick={closeMobile}
               >
-                <span className="sidebar-icon">👥</span>
+                <span className="sidebar-icon">
+                  <AppIcon name="groups" />
+                </span>
                 <span className="sidebar-label">Dance Groups</span>
               </Link>
               {isDanceGroupsRoute && (
@@ -145,7 +153,7 @@ export const AppRouter: React.FC = () => {
                       onClick={closeMobile}
                     >
                       <span className="sidebar-icon" aria-hidden="true">
-                        🗄️
+                        <AppIcon name="archive" />
                       </span>
                       <span className="sidebar-label">Archive</span>
                     </Link>
@@ -160,7 +168,9 @@ export const AppRouter: React.FC = () => {
                 title="Step Figures"
                 onClick={closeMobile}
               >
-                <span className="sidebar-icon">🪜</span>
+                <span className="sidebar-icon">
+                  <AppIcon name="step" />
+                </span>
                 <span className="sidebar-label">Step Figures</span>
               </Link>
             </li>
@@ -173,7 +183,9 @@ export const AppRouter: React.FC = () => {
                 title="Trainers"
                 onClick={closeMobile}
               >
-                <span className="sidebar-icon">🧑‍🏫</span>
+                <span className="sidebar-icon">
+                  <AppIcon name="trainers" />
+                </span>
                 <span className="sidebar-label">Trainers</span>
               </Link>
             </li>
@@ -187,7 +199,9 @@ export const AppRouter: React.FC = () => {
             title="API Docs"
             aria-label="Open API documentation"
           >
-            <span className="sidebar-icon">ℹ️</span>
+            <span className="sidebar-icon">
+              <AppIcon name="info" />
+            </span>
             <span className="sidebar-label">API Docs</span>
           </ExternalLink>
         </div>

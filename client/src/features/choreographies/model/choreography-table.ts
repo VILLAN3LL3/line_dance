@@ -43,16 +43,6 @@ export const getDefaultSongMusic = (
 const hasInformationCategory = (choreography: Choreography, category: string): boolean =>
   (choreography.choreography_information || []).some((item) => item.category === category);
 
-export const getSortIndicator = (
-  activeField: SortField,
-  field: SortField,
-  direction: SortDirection,
-): string => {
-  if (activeField !== field) return "";
-  if (direction === "asc") return " ⇧";
-  return " ⇩";
-};
-
 /** Clicking the active column flips the direction; a new column starts ascending. */
 export const nextSort = (
   current: { field: SortField; direction: SortDirection },

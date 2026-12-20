@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 
 import { DATABASE_RESTARTING_EVENT } from "../shared/http/apiErrors";
+import { AppIcon } from "../shared/ui";
 
 interface DatabaseRestartingEventDetail {
   message?: string;
@@ -25,7 +26,7 @@ export const GlobalApiErrorNotice: React.FC = () => {
     <div className="global-api-error-notice" role="alert">
       <span>{message}</span>
       <button type="button" aria-label="Dismiss database warning" onClick={() => setMessage(null)}>
-        ×
+        <AppIcon name="close" />
       </button>
     </div>
   );

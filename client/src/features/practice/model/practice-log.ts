@@ -12,23 +12,15 @@ export const LOG_PAGE_SIZE = 50;
 export const CONFIDENCE_OPTIONS: readonly {
   value: PracticeConfidence;
   label: string;
-  emoji: string;
 }[] = [
-  { value: "sure", label: "Sure", emoji: "✅" },
-  { value: "forgotten", label: "Forgotten", emoji: "❓" },
+  { value: "sure", label: "Sure" },
+  { value: "forgotten", label: "Forgotten" },
 ];
 
 export const describeConfidence = (confidence: PracticeConfidence): string =>
   confidence === "unsure"
     ? "Unsure"
     : (CONFIDENCE_OPTIONS.find((option) => option.value === confidence)?.label ?? confidence);
-
-/** The icon of a log entry: a clock for an interval step, otherwise the confidence. */
-export const getEntryEmoji = (entry: PracticeLogEntry): string => {
-  if (entry.step !== null) return "⏱️";
-  if (entry.confidence === "unsure") return "🔁";
-  return CONFIDENCE_OPTIONS.find((option) => option.value === entry.confidence)?.emoji ?? "";
-};
 
 /** Local calendar day as YYYY-MM-DD, the format of the API and of `<input type="date">`. */
 export function formatLocalDate(date: Date): string {

@@ -182,6 +182,7 @@ Use existing patterns:
 - Typography: Reuse heading, body, label styles
 - Borders & shadows: Use CSS variables (var(--shadow), var(--radius-md))
 - Animations: Smooth transitions (0.15s-0.3s ease)
+- Icons: Reuse AppIcon and follow the frontend-architecture skill's icon and accessibility rules
 ```
 
 #### Accessibility (a11y)

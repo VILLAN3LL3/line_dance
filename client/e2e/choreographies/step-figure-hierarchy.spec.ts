@@ -54,7 +54,7 @@ test.describe("Step Figure Hierarchy Admin", () => {
     await editSection.locator('input[type="text"]').first().fill(lindyUpdatedName);
     await editSection
       .locator(".tag", { hasText: rockName })
-      .getByRole("button", { name: "x" })
+      .getByRole("button", { name: `Remove ${rockName}` })
       .click();
     await page.getByRole("button", { name: /^Save Changes$/i }).click();
 

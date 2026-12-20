@@ -6,9 +6,9 @@ import {
 } from "../../../features/choreographies/model/learning-status";
 
 describe("learning status model", () => {
-  it("maps each status to its emoji and label", () => {
-    expect(getLearningStatusOption("wishlist")).toMatchObject({ emoji: "🤍", label: "Wishlist" });
-    expect(getLearningStatusOption("learned")).toMatchObject({ emoji: "✅", label: "Learned" });
+  it("maps each status to its label", () => {
+    expect(getLearningStatusOption("wishlist")).toMatchObject({ label: "Wishlist" });
+    expect(getLearningStatusOption("learned")).toMatchObject({ label: "Learned" });
     expect(getLearningStatusOption(null)).toBeNull();
   });
 

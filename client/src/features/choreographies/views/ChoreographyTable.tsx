@@ -4,15 +4,17 @@ import React from "react";
 
 import { openInNewTab } from "../../../shared/browser/window";
 import { ChoreographyLevelBadge } from "./ChoreographyLevelBadge";
-import { ActionButton } from "../../../shared/ui";
+import { ActionButton, AppIcon } from "../../../shared/ui";
 import { Choreography } from "../../../types";
 import {
   getDefaultSongMusic,
-  getSortIndicator,
   type SortDirection,
   type SortField,
 } from "../model/choreography-table";
 import { formatLength } from "../model/song-music";
+
+const getSortIndicator = (activeField: SortField, field: SortField, direction: SortDirection) =>
+  activeField === field ? <AppIcon name={direction === "asc" ? "sortAsc" : "sortDesc"} /> : null;
 
 interface ChoreographyTableState {
   sortField: SortField;
@@ -131,13 +133,23 @@ export const ChoreographyTable: React.FC<ChoreographyTableProps> = ({
                         className="figure-cell"
                         title={hasInformation ? `${category} information available` : undefined}
                       >
-                        {hasInformation ? "✅" : ""}
+                        {hasInformation && (
+                          <>
+                            <AppIcon name="check" />
+                            <span className="sr-only">Available</span>
+                          </>
+                        )}
                       </td>
                     );
                   })}
                   {stepFigureColumns.map((figure) => (
                     <td key={`${choreo.id}-${figure}`} className="figure-cell">
-                      {choreo.step_figures.includes(figure) ? "✅" : ""}
+                      {choreo.step_figures.includes(figure) && (
+                        <>
+                          <AppIcon name="check" />
+                          <span className="sr-only">Present</span>
+                        </>
+                      )}
                     </td>
                   ))}
                   <td className="actions-cell">
@@ -150,8 +162,9 @@ export const ChoreographyTable: React.FC<ChoreographyTableProps> = ({
                         variant="secondary"
                         className="btn-small"
                         title="Open Step Sheet"
+                        aria-label="Open Step Sheet"
                       >
-                        🦶
+                        <AppIcon name="step" />
                       </ActionButton>
                     )}
                     {choreo.demo_video_url && (
@@ -163,8 +176,9 @@ export const ChoreographyTable: React.FC<ChoreographyTableProps> = ({
                         variant="secondary"
                         className="btn-small"
                         title="Open Demo Video"
+                        aria-label="Open Demo Video"
                       >
-                        🎬
+                        <AppIcon name="demo" />
                       </ActionButton>
                     )}
                     {choreo.tutorial_video_url && (
@@ -176,8 +190,9 @@ export const ChoreographyTable: React.FC<ChoreographyTableProps> = ({
                         variant="secondary"
                         className="btn-small"
                         title="Open Tutorial Video"
+                        aria-label="Open Tutorial Video"
                       >
-                        🎓
+                        <AppIcon name="tutorial" />
                       </ActionButton>
                     )}
                     <ActionButton
@@ -189,8 +204,9 @@ export const ChoreographyTable: React.FC<ChoreographyTableProps> = ({
                       className="btn-small"
                       disabled={isLoading}
                       title="Edit"
+                      aria-label="Edit"
                     >
-                      ✏️
+                      <AppIcon name="edit" />
                     </ActionButton>
                     <ActionButton
                       onClick={(e) => {
@@ -201,8 +217,9 @@ export const ChoreographyTable: React.FC<ChoreographyTableProps> = ({
                       className="btn-small"
                       disabled={isLoading}
                       title="Delete"
+                      aria-label="Delete"
                     >
-                      🗑️
+                      <AppIcon name="delete" />
                     </ActionButton>
                   </td>
                 </tr>

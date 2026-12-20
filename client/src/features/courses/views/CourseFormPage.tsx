@@ -3,7 +3,14 @@ import "../../../styles/CourseFormPage.css";
 import React from "react";
 
 import { UrlInput } from "../../url-check";
-import { ActionButton, ActionGroup, BackButton, ErrorMessage, FormField } from "../../../shared/ui";
+import {
+  ActionButton,
+  ActionGroup,
+  AppIcon,
+  BackButton,
+  ErrorMessage,
+  FormField,
+} from "../../../shared/ui";
 import { useCourseFormViewModel } from "../viewmodels/useCourseFormViewModel";
 
 const CourseFormPage: React.FC = () => {
@@ -20,7 +27,9 @@ const CourseFormPage: React.FC = () => {
     return (
       <div className="course-form-page">
         <div className="course-form-header">
-          <BackButton onClick={actions.goBackToGroup}>← Back to Group</BackButton>
+          <BackButton onClick={actions.goBackToGroup}>
+            <AppIcon name="back" /> Back to Group
+          </BackButton>
           <h2>{state.title}</h2>
         </div>
         <ErrorMessage message="This dance group is archived. Reactivate it to change its courses." />
@@ -32,7 +41,7 @@ const CourseFormPage: React.FC = () => {
     <div className="course-form-page">
       <div className="course-form-header">
         <BackButton onClick={actions.goBackToGroup} disabled={isLoading}>
-          ← Back to Group
+          <AppIcon name="back" /> Back to Group
         </BackButton>
         <h2>{state.title}</h2>
       </div>

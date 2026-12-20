@@ -2,7 +2,7 @@ import "../../../styles/ChoreographersPage.css";
 
 import React from "react";
 
-import { EmptyState, ErrorMessage, LoadingState } from "../../../shared/ui";
+import { AppIcon, EmptyState, ErrorMessage, LoadingState } from "../../../shared/ui";
 import { useChoreographersViewModel } from "../viewmodels/useChoreographersViewModel";
 
 const ChoreographersPage: React.FC = () => {
@@ -10,8 +10,17 @@ const ChoreographersPage: React.FC = () => {
   const { rows, levelNames, activeLevels, sort } = state;
 
   const sortIndicator = (field: "name" | "total") => {
-    if (sort.field !== field) return <span className="sort-indicator">↕</span>;
-    return <span className="sort-indicator">{sort.dir === "asc" ? "↑" : "↓"}</span>;
+    if (sort.field !== field)
+      return (
+        <span className="sort-indicator">
+          <AppIcon name="sort" />
+        </span>
+      );
+    return (
+      <span className="sort-indicator">
+        <AppIcon name={sort.dir === "asc" ? "sortAsc" : "sortDesc"} />
+      </span>
+    );
   };
 
   if (state.isLoading) return <LoadingState />;

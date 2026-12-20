@@ -106,6 +106,8 @@ When implementing features:
 - Use consistent spacing: multiples of 4px or 6px (4, 6, 10, 12, 16, 20, etc.)
 - Follow existing component patterns (cards, badges, buttons, forms)
 - Ensure accessibility: semantic HTML, aria-labels, keyboard support
+- Use the `AppIcon` Lucide mapping for UI icons; follow the icon and accessibility rules in
+  `/frontend-architecture`.
 - Match existing UX patterns and workflows
 
 ## Documentation

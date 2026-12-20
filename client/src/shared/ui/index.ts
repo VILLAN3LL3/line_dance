@@ -1,6 +1,7 @@
 export { ActionButton } from "./ActionButton";
 export { ActionGroup } from "./ActionGroup";
 export { ActionMenu } from "./ActionMenu";
+export { AppIcon } from "./AppIcon";
 export { AutoCompleteInput } from "./AutoCompleteInput";
 export { BackButton } from "./BackButton";
 export { Badge } from "./Badge";

@@ -23,7 +23,7 @@ test.describe("Personal learning status", () => {
     const card = page.locator(".choreography-card", { hasText: name }).first();
     await card.getByRole("button", { name: name }).click();
     await card.getByRole("button", { name: "Wishlist" }).click();
-    await expect(card.getByRole("button", { name: /Learning status: Wishlist/ })).toHaveText("🤍");
+    await expect(card.getByRole("button", { name: /Learning status: Wishlist/ })).toBeVisible();
 
     await page.goto("/personal/wishlist");
     await expect(page.getByRole("heading", { name: "Personal" })).toBeVisible();
@@ -36,9 +36,9 @@ test.describe("Personal learning status", () => {
 
     await personalMenuLink(page, /^Learned/).click();
     const learnedCard = page.locator(".choreography-card", { hasText: name });
-    await expect(learnedCard.getByRole("button", { name: /Learning status: Learned/ })).toHaveText(
-      "✅",
-    );
+    await expect(
+      learnedCard.getByRole("button", { name: /Learning status: Learned/ }),
+    ).toBeVisible();
     await expect(learnedCard.getByText(/Learned since \d{4}-\d{2}-\d{2}/)).toBeVisible();
   });
 

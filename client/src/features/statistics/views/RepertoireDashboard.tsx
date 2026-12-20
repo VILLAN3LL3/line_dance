@@ -25,7 +25,7 @@ export const RepertoireDashboard: React.FC<RepertoireDashboardProps> = ({ viewMo
   if (statistics.total === 0) {
     return (
       <EmptyState>
-        No learned dances yet. Mark dances with the ✅ button on a choreography card to see your
+        No learned dances yet. Set the learning status to Learned on a choreography card to see your
         repertoire here.
       </EmptyState>
     );

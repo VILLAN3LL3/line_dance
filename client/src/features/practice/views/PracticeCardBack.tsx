@@ -2,12 +2,12 @@ import "../../../styles/Practice.css";
 
 import React, { useState } from "react";
 
-import { ActionButton, Card } from "../../../shared/ui";
+import { ActionButton, AppIcon, Card } from "../../../shared/ui";
 import type { Choreography, PracticeConfidence, PracticeSummary } from "../../../types";
 import {
   formatSongLabel,
   getDefaultSong,
-  getInformationCategoryIcon,
+  InformationCategoryIcon,
   resolveSongLinks,
 } from "../../choreographies";
 import {
@@ -69,7 +69,7 @@ export const PracticeCardBack: React.FC<PracticeCardBackProps> = ({
         <ul className="practice-memory-aids" aria-label="Restarts and tags">
           {memoryAids.map((information) => (
             <li key={`${information.category}-${information.description}`}>
-              <span aria-hidden="true">{getInformationCategoryIcon(information.category)}</span>{" "}
+              <InformationCategoryIcon category={information.category} />{" "}
               <strong>{information.category}:</strong> {information.description}
             </li>
           ))}
@@ -138,7 +138,7 @@ export const PracticeCardBack: React.FC<PracticeCardBackProps> = ({
         title="Show practice history"
         onClick={() => onShowHistory(choreography)}
       >
-        🕘
+        <AppIcon name="history" />
       </ActionButton>
       {songLinks?.youtubeUrl && (
         <a
@@ -149,7 +149,7 @@ export const PracticeCardBack: React.FC<PracticeCardBackProps> = ({
           aria-label={`Open "${formatSongLabel(defaultSong!)}" on YouTube`}
           title="Open on YouTube"
         >
-          ▶️
+          <AppIcon name="play" />
         </a>
       )}
       {songLinks?.spotifyUrl && (
@@ -161,7 +161,7 @@ export const PracticeCardBack: React.FC<PracticeCardBackProps> = ({
           aria-label={`Open "${formatSongLabel(defaultSong!)}" on Spotify`}
           title="Open on Spotify"
         >
-          🎵
+          <AppIcon name="music" />
         </a>
       )}
       <ActionButton
@@ -171,7 +171,7 @@ export const PracticeCardBack: React.FC<PracticeCardBackProps> = ({
         title="I remembered the dance: the next review comes later"
         onClick={() => practice("sure")}
       >
-        ✅ Sure
+        <AppIcon name="sure" /> Sure
       </ActionButton>
       <ActionButton
         variant="secondary"
@@ -180,7 +180,7 @@ export const PracticeCardBack: React.FC<PracticeCardBackProps> = ({
         title="Review again on the next two days without resetting the interval"
         onClick={() => practice("unsure")}
       >
-        🔁 Unsure
+        <AppIcon name="unsure" /> Unsure
       </ActionButton>
       <ActionButton
         variant="secondary"
@@ -189,7 +189,7 @@ export const PracticeCardBack: React.FC<PracticeCardBackProps> = ({
         title="I forgot the dance: start the intervals again"
         onClick={() => practice("forgotten")}
       >
-        ❓ Forgotten
+        <AppIcon name="forgotten" /> Forgotten
       </ActionButton>
     </>
   );

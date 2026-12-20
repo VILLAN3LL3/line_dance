@@ -1,6 +1,6 @@
 import React from "react";
 
-import { LevelBatch } from "../../../shared/ui";
+import { AppIcon, LevelBatch } from "../../../shared/ui";
 import type { Choreography } from "../../../types";
 import { hasPersonalLevel } from "../model/choreography-level";
 
@@ -24,7 +24,7 @@ export const ChoreographyLevelBadge: React.FC<ChoreographyLevelBadgeProps> = ({
           {isPersonal && (
             <>
               <span className="level-personal-marker" aria-hidden="true">
-                ✎
+                <AppIcon name="edit" />
               </span>
               <span className="sr-only">
                 Personal level, official level {choreography.official_level}

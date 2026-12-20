@@ -152,10 +152,10 @@ describe("ChoreographyTable", () => {
     const alphaCells = Array.from(choreographyRows[0].children);
     const betaCells = Array.from(choreographyRows[1].children);
 
-    expect(alphaCells[customCategoryIndex]).toHaveTextContent("✅");
-    expect(alphaCells[restartCategoryIndex]).toHaveTextContent("✅");
+    expect(alphaCells[customCategoryIndex]).toHaveTextContent("Available");
+    expect(alphaCells[restartCategoryIndex]).toHaveTextContent("Available");
     expect(betaCells[customCategoryIndex]).toBeEmptyDOMElement();
-    expect(betaCells[endingCategoryIndex]).toHaveTextContent("✅");
+    expect(betaCells[endingCategoryIndex]).toHaveTextContent("Available");
     expect(alphaCells[customCategoryIndex]).toHaveAttribute(
       "title",
       "Custom information available",

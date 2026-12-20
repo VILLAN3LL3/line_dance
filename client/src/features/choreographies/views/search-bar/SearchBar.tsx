@@ -2,9 +2,8 @@ import "../../../../styles/SearchBar.css";
 
 import React, { useState } from "react";
 
-import { ActionButton } from "../../../../shared/ui";
+import { ActionButton, AppIcon } from "../../../../shared/ui";
 import type { SearchBarViewModel } from "../../viewmodels/useSearchBarViewModel";
-import { ClearFiltersIcon } from "../ClearFiltersIcon";
 import { SearchBarAdvancedFilters } from "./SearchBarAdvancedFilters";
 
 interface SearchBarProps {
@@ -58,7 +57,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ viewModel, isLoading = fal
           onClick={() => setShowAdvanced(!showAdvanced)}
           className="btn-toggle-advanced"
         >
-          {showAdvanced ? "▼" : "▶"} Advanced Filters
+          <AppIcon name={showAdvanced ? "down" : "right"} /> Advanced Filters
         </button>
         <ActionButton
           onClick={actions.clearAllFilters}
@@ -67,7 +66,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({ viewModel, isLoading = fal
           className="btn-clear-filters"
         >
           <span className="clear-filters-icon" aria-hidden="true">
-            <ClearFiltersIcon />
+            <AppIcon name="filterClear" />
           </span>
           <span>Clear All Filters</span>
         </ActionButton>

@@ -3,7 +3,7 @@ import "../../../styles/App.css";
 import React from "react";
 import { Navigate } from "react-router-dom";
 
-import { confirmAction, EmptyState, ErrorMessage, LoadingState } from "../../../shared/ui";
+import { AppIcon, confirmAction, EmptyState, ErrorMessage, LoadingState } from "../../../shared/ui";
 import { ChoreographyCard } from "../../choreographies";
 import {
   PracticeDeck,
@@ -85,7 +85,7 @@ const PersonalPage: React.FC = () => {
 
       <div className="list-view">
         <h3 id="personal-section-title" className="personal-section-title">
-          <span aria-hidden="true">{activeSection.emoji}</span> {describeSection(activeSection)}
+          <AppIcon name={activeSection.id} /> {describeSection(activeSection)}
         </h3>
 
         {isSearchableSection(activeId) && (

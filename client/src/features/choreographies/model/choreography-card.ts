@@ -17,16 +17,3 @@ export function getCountWallSummary(
 
   return null;
 }
-
-const INFORMATION_CATEGORY_ICONS: Record<string, string> = {
-  restart: "🔁",
-  tag: "🌉",
-  ending: "🏁",
-  intro: "➡️",
-  sequence: "🆎",
-  styling: "💅",
-};
-
-export function getInformationCategoryIcon(category: string): string {
-  return INFORMATION_CATEGORY_ICONS[category.toLowerCase()] || "ℹ️";
-}

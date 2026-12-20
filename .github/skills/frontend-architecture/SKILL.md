@@ -89,6 +89,14 @@ Reusable queries (e.g. `useTrainersQuery`) are exported through `index.ts`.
 
 ## Conventions
 
+- Use the semantic Lucide mapping in `shared/ui/AppIcon.tsx` for UI icons. Reuse an existing
+  meaning or add a named mapping there; use a custom SVG only if no suitable Lucide icon exists.
+  Do not use emojis as UI icons; the dancer emoji in the app title is a branding exception.
+- Keep feature-specific icon mappings in views, not model data. Use text-only native select
+  options; do not replace a native select solely to show icons.
+- `AppIcon` is decorative and hidden from assistive technology. Give icon-only controls an
+  accessible name, and convey meaningful statuses in visible or accessible text, not by color
+  or icon alone. Use the existing icon sizing and theme colors.
 - Files stay below ~300 lines and have a single responsibility (known exception:
   `courses/views/CourseDetailSessionsSection.tsx`, a props-only view); names are intention-revealing
   (`use<Feature>ViewModel`, `<Feature>Page`).
@@ -114,6 +122,8 @@ Tests live in `client/src/__tests__/features/<feature>/`; shared code is tested 
   path, error paths, loading, and cache invalidation.
 - **views**: component tests with plain props and no API mocking; use `renderWithQueryClient`
   only for page components that call a view model.
+- Test icon-only controls and statuses by accessible name and behavior rather than emoji text or
+  SVG implementation details.
 - **e2e** (`client/e2e/`) stays unchanged as the behavior safety net.
 
 ## Checklist
