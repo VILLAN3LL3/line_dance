@@ -25,7 +25,7 @@ export const QuickLogPanel: React.FC<QuickLogPanelProps> = ({ viewModel }) => {
         aria-controls="practice-quick-log-form"
         onClick={actions.toggleOpen}
       >
-        <AppIcon name="plus" /> Log practice
+        <AppIcon name={form.open ? "up" : "down"} /> Log practice
       </button>
       {state.savedMessage !== null && (
         <output className="practice-saved">{state.savedMessage}</output>

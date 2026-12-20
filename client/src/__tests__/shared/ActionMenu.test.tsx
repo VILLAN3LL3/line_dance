@@ -28,6 +28,7 @@ describe("ActionMenu", () => {
     const { toggle } = renderMenu();
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle.querySelector("svg.lucide-chevron-down")).toHaveAttribute("aria-hidden", "true");
 
     fireEvent.click(toggle);
     expect(screen.getByRole("menu")).toBeInTheDocument();

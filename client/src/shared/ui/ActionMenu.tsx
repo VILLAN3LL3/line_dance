@@ -2,6 +2,8 @@ import "../../styles/ActionMenu.css";
 
 import React, { useId, useRef, useState } from "react";
 
+import { AppIcon } from "./AppIcon";
+
 export interface ActionMenuItem {
   label: string;
   onSelect: () => void;
@@ -41,7 +43,7 @@ export const ActionMenu: React.FC<ActionMenuProps> = ({ label, items, disabled =
         disabled={disabled}
         onClick={() => setIsOpen((open) => !open)}
       >
-        {label} <span aria-hidden="true">▾</span>
+        {label} <AppIcon name="down" />
       </button>
       {isOpen && !disabled && (
         <div id={menuId} role="menu" className="action-menu__list">

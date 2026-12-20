@@ -5,8 +5,62 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { FlipCard } from "../../../shared/ui";
 import { PracticeCardBack } from "../../../features/practice/views/PracticeCardBack";
 import { PracticeHistoryDialog } from "../../../features/practice/views/PracticeHistoryDialog";
+import { QuickLogPanel } from "../../../features/practice/views/QuickLogPanel";
+import { createQuickLogState } from "../../../features/practice/model/quick-log";
+import type { QuickLogViewModel } from "../../../features/practice/viewmodels/useQuickLogViewModel";
 import type { PracticeLogEntry } from "../../../types";
 import { makeDance, makeSummary } from "./testData";
+
+describe("QuickLogPanel", () => {
+  it("shows a chevron for the current open state", () => {
+    const toggleOpen = vi.fn();
+    const viewModel: QuickLogViewModel = {
+      state: {
+        form: createQuickLogState("2026-11-20"),
+        maxDate: "2026-11-20",
+        dances: [],
+        stepOptions: [],
+        hasLearnedDances: false,
+        isSaving: false,
+        savedMessage: null,
+        error: null,
+      },
+      actions: {
+        toggleOpen,
+        setMode: vi.fn(),
+        setStep: vi.fn(),
+        selectShown: vi.fn(),
+        clearSelection: vi.fn(),
+        setQuery: vi.fn(),
+        toggleDance: vi.fn(),
+        setDate: vi.fn(),
+        setConfidence: vi.fn(),
+        setNote: vi.fn(),
+        submit: vi.fn(),
+      },
+    };
+    const { rerender } = render(<QuickLogPanel viewModel={viewModel} />);
+    const toggle = screen.getByRole("button", { name: "Log practice" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle.querySelector("svg.lucide-chevron-down")).toHaveAttribute("aria-hidden", "true");
+    fireEvent.click(toggle);
+    expect(toggleOpen).toHaveBeenCalledOnce();
+
+    rerender(
+      <QuickLogPanel
+        viewModel={{
+          ...viewModel,
+          state: { ...viewModel.state, form: { ...viewModel.state.form, open: true } },
+        }}
+      />,
+    );
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(toggle.querySelector("svg.lucide-chevron-up")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByText("No learned dances yet.")).toBeVisible();
+    fireEvent.click(toggle);
+    expect(toggleOpen).toHaveBeenCalledTimes(2);
+  });
+});
 
 describe("FlipCard", () => {
   const renderCard = () =>
