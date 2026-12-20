@@ -3,6 +3,41 @@ import { APIRequestContext, expect, test } from "@playwright/test";
 import { API_BASE, createChoreographyViaApi } from "../helpers/api";
 
 test.describe("Choreography Search", () => {
+  test("shows a close button for the rating editor", async ({ page, request }) => {
+    const name = `Rating Editor ${Date.now()}`;
+    await createChoreographyViaApi(request, name);
+    await page.goto("/");
+
+    const search = page.getByPlaceholder(/Search choreographies by name/i);
+    await search.fill(name);
+    await search.press("Enter");
+
+    const card = page.locator(".choreography-card", { hasText: name }).first();
+    const open = card.getByRole("button", { name: /open rating editor/i });
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      const closeMenu = page.getByRole("button", { name: "Close menu" });
+      if (await closeMenu.isVisible()) await closeMenu.click();
+      await open.click();
+
+      const close = card.getByRole("button", { name: "Close rating editor" });
+      const icon = close.locator("svg");
+      await expect(icon).toBeVisible();
+      const pill = card.locator(".star-rating-pill");
+      await expect
+        .poll(async () => {
+          const iconBox = await icon.boundingBox();
+          const pillBox = await pill.boundingBox();
+          return iconBox && pillBox ? iconBox.x + iconBox.width - (pillBox.x + pillBox.width) : 1;
+        })
+        .toBeLessThanOrEqual(0);
+
+      await close.click();
+      await expect(open).toBeFocused();
+      await expect(open).toHaveAccessibleName(/current rating 0 out of 5/i);
+    }
+  });
+
   test("aligns the subtitle with the title across learning status changes", async ({
     page,
     request,
