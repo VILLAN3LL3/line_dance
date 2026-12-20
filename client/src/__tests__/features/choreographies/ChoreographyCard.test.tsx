@@ -130,6 +130,29 @@ describe("ChoreographyCard", () => {
     expect(container.querySelector(".authors")).toBeNull();
   });
 
+  it("separates choreographers from step figures without adding an accessible separator", () => {
+    const { container } = render(<ChoreographyCard choreography={makeChoreography()} />);
+    const divider = container.querySelector(".card-content-divider");
+
+    expect(divider).toHaveAttribute("aria-hidden", "true");
+    expect(divider?.previousElementSibling).toHaveClass("authors");
+    expect(divider?.nextElementSibling).toHaveClass("step-figures");
+  });
+
+  it("omits the divider when either section is absent", () => {
+    const { container, rerender } = render(
+      <ChoreographyCard choreography={makeChoreography({ authors: [] })} />,
+    );
+    expect(container.querySelector(".card-content-divider")).toBeNull();
+
+    rerender(
+      <ChoreographyCard
+        choreography={makeChoreography({ step_figures: [], choreography_information: [] })}
+      />,
+    );
+    expect(container.querySelector(".card-content-divider")).toBeNull();
+  });
+
   it("renders core choreography fields and links", () => {
     render(<ChoreographyCard choreography={makeChoreography()} />);
 

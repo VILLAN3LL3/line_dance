@@ -57,6 +57,10 @@ export const ChoreographyCardContent: React.FC<ChoreographyCardContentProps> = (
 
       {isDetailMode && <ChoreographySongs songs={choreography.choreography_songs} />}
 
+      {choreography.authors.length > 0 && showStepFiguresSection && (
+        <hr className="card-content-divider" aria-hidden="true" />
+      )}
+
       {showStepFiguresSection && (
         <div className="step-figures">
           {choreography.step_figures.length > 0 || showStepFigureBadges ? (
