@@ -9,7 +9,6 @@ import type { Choreography, ChoreographyInformation } from "../../../../types";
 export interface ChoreographyCardContentProps {
   choreography: Choreography;
   isDetailMode: boolean;
-  countWallSummary: { label: string; value: string } | null;
   demoEmbedUrl: string | null;
   tutorialEmbedUrl: string | null;
   onLinkClick: (event: React.MouseEvent<HTMLAnchorElement>) => void;
@@ -25,7 +24,6 @@ const InfoSection: React.FC<{ information: ChoreographyInformation }> = ({ infor
 export const ChoreographyCardContent: React.FC<ChoreographyCardContentProps> = ({
   choreography,
   isDetailMode,
-  countWallSummary,
   demoEmbedUrl,
   tutorialEmbedUrl,
   onLinkClick,
@@ -55,19 +53,12 @@ export const ChoreographyCardContent: React.FC<ChoreographyCardContentProps> = (
 
   return (
     <>
-      {countWallSummary && (
-        <p>
-          <strong>{countWallSummary.label}:</strong> {countWallSummary.value}
-        </p>
-      )}
-
       <ChoreographerNames key={choreography.id} authors={choreography.authors} />
 
       {isDetailMode && <ChoreographySongs songs={choreography.choreography_songs} />}
 
       {showStepFiguresSection && (
         <div className="step-figures">
-          <strong>Step Figures:</strong>
           {choreography.step_figures.length > 0 || showStepFigureBadges ? (
             <TagGroup className="tag-list">
               {choreography.step_figures.map((figure) => (
@@ -100,17 +91,6 @@ export const ChoreographyCardContent: React.FC<ChoreographyCardContentProps> = (
             information={information}
           />
         ))}
-
-      {(choreography.tags.length > 0 || isDetailMode) && (
-        <div className="tags">
-          <strong>Hash Tags:</strong>
-          <TagGroup className="tag-list">
-            {choreography.tags.map((tag) => (
-              <Tag key={tag} value={tag} className="tag-small" />
-            ))}
-          </TagGroup>
-        </div>
-      )}
 
       {showPrimaryEmbed && primaryEmbedUrl && (
         <div className="video-embed-block">
@@ -156,6 +136,16 @@ export const ChoreographyCardContent: React.FC<ChoreographyCardContentProps> = (
               />
             </div>
           )}
+        </div>
+      )}
+
+      {choreography.tags.length > 0 && (
+        <div className="tags">
+          <TagGroup className="tag-list">
+            {choreography.tags.map((tag) => (
+              <Tag key={tag} value={`#${tag}`} className="tag-small" />
+            ))}
+          </TagGroup>
         </div>
       )}
     </>

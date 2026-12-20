@@ -39,7 +39,6 @@ export const ChoreographerNames: React.FC<{ authors: string[] }> = ({ authors })
 
   return (
     <div className="authors">
-      <strong>Choreographers:</strong>
       <div ref={textRef} className={textClassName}>
         {isOverflowing ? (
           <button

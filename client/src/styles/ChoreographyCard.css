@@ -32,6 +32,17 @@
   gap: 10px;
 }
 
+.card-header-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.card-header-subtitle {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
 .card-header-meta {
   display: flex;
   flex-direction: column;
@@ -206,14 +217,6 @@
 .step-figures,
 .tags {
   font-size: 13px;
-}
-
-.authors strong,
-.step-figures strong,
-.tags strong {
-  display: block;
-  color: var(--color-primary);
-  margin-bottom: 4px;
 }
 
 .tag-list {

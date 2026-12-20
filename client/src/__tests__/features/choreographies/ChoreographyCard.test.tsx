@@ -124,8 +124,10 @@ describe("ChoreographyCard", () => {
   });
 
   it("omits the choreographers section when no names are available", () => {
-    render(<ChoreographyCard choreography={makeChoreography({ authors: [] })} />);
-    expect(screen.queryByText("Choreographers:")).not.toBeInTheDocument();
+    const { container } = render(
+      <ChoreographyCard choreography={makeChoreography({ authors: [] })} />,
+    );
+    expect(container.querySelector(".authors")).toBeNull();
   });
 
   it("renders core choreography fields and links", () => {
@@ -133,9 +135,14 @@ describe("ChoreographyCard", () => {
 
     expect(screen.getByText("Neon Waltz (2024)")).toBeInTheDocument();
     expect(screen.getByText("Intermediate")).toBeInTheDocument();
-    expect(screen.getByText(/Count\/Wall:/)).toBeInTheDocument();
-    expect(screen.getByText(/Choreographers:/)).toBeInTheDocument();
-    expect(screen.getByText(/Tags:/)).toBeInTheDocument();
+    expect(screen.getByText("32 C 4 W")).toHaveClass("card-header-subtitle");
+    expect(screen.getByText("Alice, Bob")).toBeInTheDocument();
+    expect(screen.getByText("#smooth")).toBeInTheDocument();
+    expect(screen.getByText("#classic")).toBeInTheDocument();
+    expect(screen.queryByText(/Choreographers:/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Count\/Wall/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Step Figures:/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Hash Tags:/)).not.toBeInTheDocument();
     expect(screen.getByText("Restart")).toBeInTheDocument();
     expect(screen.getByText("Tag")).toBeInTheDocument();
     expect(screen.queryByText("Restart Information")).not.toBeInTheDocument();
@@ -164,7 +171,7 @@ describe("ChoreographyCard", () => {
     const choreography = makeChoreography({ count: 0, wall_count: 0, creation_year: 0 });
     render(<ChoreographyCard choreography={choreography} />);
     expect(screen.getByText("Neon Waltz (0)")).toBeInTheDocument();
-    expect(screen.getByText("0 / 0")).toBeInTheDocument();
+    expect(screen.getByText("0 C 0 W")).toBeInTheDocument();
     expect(buildChoreographyClipboardText(choreography)).toContain("Count / Wall: 0 / 0");
     expect(buildChoreographyClipboardText(choreography)).toContain("Neon Waltz (0)");
   });

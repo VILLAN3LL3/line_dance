@@ -44,18 +44,21 @@ export const ChoreographyCard: React.FC<ChoreographyCardProps> = ({
 
   const header = (
     <>
-      <ChoreographyCardTitle
-        title={
-          choreography.creation_year != null
-            ? `${choreography.name} (${choreography.creation_year})`
-            : choreography.name
-        }
-        learningStatus={learningStatus.status}
-        learningStatusText={learningStatusText || undefined}
-        onLearningStatusChange={(status) =>
-          void cardViewModel.actions.changeLearningStatus(choreography, status)
-        }
-      />
+      <div className="card-header-main">
+        <ChoreographyCardTitle
+          title={
+            choreography.creation_year != null
+              ? `${choreography.name} (${choreography.creation_year})`
+              : choreography.name
+          }
+          learningStatus={learningStatus.status}
+          learningStatusText={learningStatusText || undefined}
+          onLearningStatusChange={(status) =>
+            void cardViewModel.actions.changeLearningStatus(choreography, status)
+          }
+        />
+        {countWallSummary && <p className="card-header-subtitle">{countWallSummary}</p>}
+      </div>
       <div className="card-header-meta">
         <ChoreographyLevelBadge
           choreography={choreography}
@@ -78,7 +81,6 @@ export const ChoreographyCard: React.FC<ChoreographyCardProps> = ({
     <ChoreographyCardContent
       choreography={choreography}
       isDetailMode={isDetailMode}
-      countWallSummary={countWallSummary}
       demoEmbedUrl={demoEmbedUrl}
       tutorialEmbedUrl={tutorialEmbedUrl}
       onLinkClick={handleContentLinkClick}

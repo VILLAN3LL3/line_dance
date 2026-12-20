@@ -17,7 +17,7 @@ test.describe("Practice flash cards", () => {
     await page.goto("/personal/practice");
 
     const card = page.locator(".flip-card", { hasText: name });
-    await card.locator(".flip-card-front").getByText("Count/Wall:").click();
+    await card.locator(".flip-card-front .card-header-subtitle").click();
     const saved = page.waitForResponse(
       (response) =>
         response.url().endsWith("/practice-log") && response.request().method() === "POST",
@@ -72,7 +72,7 @@ test.describe("Practice flash cards", () => {
     // A click on a plain spot of the card turns it; the edge only tilts it first.
     const front = flipCard.locator(".flip-card-front");
     await flipCard.locator(".flip-card-edge-right").hover();
-    await front.getByText("Count/Wall:").click();
+    await front.locator(".card-header-subtitle").click();
     await expect(flipCard.getByText("Last practiced")).toBeVisible();
     await expect(flipCard.getByText("Not practiced yet")).toBeVisible();
 
