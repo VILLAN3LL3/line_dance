@@ -48,7 +48,8 @@
   grid-column: 2;
   margin: 0;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 600;
 }
 
 .card-header-meta {
