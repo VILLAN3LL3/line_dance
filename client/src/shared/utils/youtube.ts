@@ -78,7 +78,8 @@ export function getYouTubeVideoEmbedUrl(rawUrl?: string): string | null {
     return null;
   }
 
-  return `https://www.youtube.com/embed/${encodeURIComponent(videoId)}`;
+  // The privacy-enhanced domain sets no tracking cookies, which avoids third-party cookie warnings.
+  return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}`;
 }
 
 export function getYouTubePlaylistPageUrl(rawUrl?: string): string | null {
