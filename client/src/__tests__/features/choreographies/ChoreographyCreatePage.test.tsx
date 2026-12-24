@@ -657,7 +657,7 @@ describe("ChoreographyCreatePage", () => {
 
     it("saves the AI music flag of a song", async () => {
       await openSongsTab();
-      expect(screen.queryByLabelText("AI music 1")).not.toBeInTheDocument();
+      expect(screen.getByLabelText("AI music 1")).not.toBeChecked();
 
       fireEvent.change(screen.getByLabelText("Title 1"), { target: { value: "Song" } });
       fireEvent.click(screen.getByLabelText("AI music 1"));

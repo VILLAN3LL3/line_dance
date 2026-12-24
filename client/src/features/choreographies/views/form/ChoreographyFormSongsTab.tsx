@@ -121,17 +121,15 @@ export const SongsTab: React.FC<SongsTabProps> = ({
                   </FormField>
                 );
               })}
-              {isFilled && (
-                <label className="choreography-song-favorite choreography-song-ai-music">
-                  <input
-                    type="checkbox"
-                    aria-label={`AI music ${index + 1}`}
-                    checked={song.is_ai_music ?? false}
-                    onChange={(event) => onAIMusic(index, event.target.checked)}
-                  />
-                  <span aria-hidden="true">AI music</span>
-                </label>
-              )}
+              <label className="choreography-song-favorite choreography-song-ai-music">
+                <input
+                  type="checkbox"
+                  aria-label={`AI music ${index + 1}`}
+                  checked={song.is_ai_music ?? false}
+                  onChange={(event) => onAIMusic(index, event.target.checked)}
+                />
+                <span aria-hidden="true">AI music</span>
+              </label>
             </div>
             {isFilled && (
               <div className="choreography-song-actions">
