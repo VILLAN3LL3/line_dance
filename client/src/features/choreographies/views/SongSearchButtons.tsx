@@ -5,8 +5,16 @@ import { formatSongLabel, resolveSongLinks } from "../model/song-search";
 import { ActionButton, AppIcon } from "../../../shared/ui";
 import type { ChoreographySong } from "../../../types";
 
+/** Shown directly behind the song title. */
+export const AiMusicBadge: React.FC<{ song: Pick<ChoreographySong, "is_ai_music"> }> = ({
+  song,
+}) => (song.is_ai_music ? <span className="badge badge-info song-ai-badge">AI music</span> : null);
+
 interface SongSearchButtonsProps {
-  song: Pick<ChoreographySong, "title" | "artist" | "youtube_url" | "spotify_url" | "note">;
+  song: Pick<
+    ChoreographySong,
+    "title" | "artist" | "youtube_url" | "spotify_url" | "note" | "is_ai_music"
+  >;
   compact?: boolean;
 }
 
@@ -45,6 +53,7 @@ export const SongSearchButtons: React.FC<SongSearchButtonsProps> = ({ song, comp
         <span className="song-name">
           {song.title}
           {song.artist?.trim() ? ` by ${song.artist.trim()}` : ""}
+          <AiMusicBadge song={song} />
         </span>
         {note && <span className="song-note">{note}</span>}
       </p>

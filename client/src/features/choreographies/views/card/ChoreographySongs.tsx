@@ -5,16 +5,11 @@ import type { ChoreographySong } from "../../../../types";
 import { splitSongs } from "../../model/choreography-songs";
 import { formatSongMusicSummary } from "../../model/song-music";
 import { formatSongLabel } from "../../model/song-search";
-import { SongSearchButtons } from "../SongSearchButtons";
+import { AiMusicBadge, SongSearchButtons } from "../SongSearchButtons";
 
 const MusicSummary: React.FC<{ song: ChoreographySong }> = ({ song }) => {
   const summary = formatSongMusicSummary(song);
-  return (
-    <>
-      {summary && <span className="song-music">{summary}</span>}
-      {song.is_ai_music && <span className="badge badge-info song-ai-badge">AI music</span>}
-    </>
-  );
+  return summary ? <span className="song-music">{summary}</span> : null;
 };
 
 /** The favorite (otherwise first) song prominently, alternatives only when there are any. */
@@ -44,7 +39,10 @@ export const ChoreographySongs: React.FC<{ songs: ChoreographySong[] }> = ({ son
             <ul>
               {alternatives.map((song) => (
                 <li key={song.id}>
-                  <span className="song-name">{formatSongLabel(song)}</span>
+                  <span className="song-name">
+                    {formatSongLabel(song)}
+                    <AiMusicBadge song={song} />
+                  </span>
                   {song.note?.trim() && <span className="song-note">{song.note.trim()}</span>}
                   <MusicSummary song={song} />
                   <SongSearchButtons song={song} compact />

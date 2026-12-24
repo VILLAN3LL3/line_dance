@@ -121,10 +121,8 @@ export const SongsTab: React.FC<SongsTabProps> = ({
                   </FormField>
                 );
               })}
-            </div>
-            {isFilled && (
-              <div className="choreography-song-actions">
-                <label className="choreography-song-favorite">
+              {isFilled && (
+                <label className="choreography-song-favorite choreography-song-ai-music">
                   <input
                     type="checkbox"
                     aria-label={`AI music ${index + 1}`}
@@ -133,6 +131,10 @@ export const SongsTab: React.FC<SongsTabProps> = ({
                   />
                   <span aria-hidden="true">AI music</span>
                 </label>
+              )}
+            </div>
+            {isFilled && (
+              <div className="choreography-song-actions">
                 {hasAlternatives && (
                   <label className="choreography-song-favorite">
                     <input
