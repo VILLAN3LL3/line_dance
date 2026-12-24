@@ -14,12 +14,13 @@ export type SongRow = {
   length_seconds: number | null;
   genre: string | null;
   is_favorite: number;
+  is_ai_music: number;
 };
 
 export async function listSongs(choreographyId: ChoreographyId): Promise<SongRow[]> {
   return allQuery<SongRow>(
     `SELECT s.id, s.title, s.artist, s.youtube_url, s.spotify_url, s.note,
-       s.bpm, s.length_seconds, genre.name AS genre,
+       s.bpm, s.length_seconds, genre.name AS genre, s.is_ai_music,
        CASE WHEN fav.song_id IS NULL THEN 0 ELSE 1 END AS is_favorite
      FROM choreography_songs s
      LEFT JOIN genres genre ON genre.id = s.genre_id
@@ -49,8 +50,8 @@ export async function insertSong(
 ): Promise<WriteResult> {
   return runQuery(
     `INSERT INTO choreography_songs
-       (choreography_id, title, artist, youtube_url, spotify_url, note, position, bpm, length_seconds, genre_id)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (choreography_id, title, artist, youtube_url, spotify_url, note, position, bpm, length_seconds, genre_id, is_ai_music)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       choreographyId,
       song.title,
@@ -62,6 +63,7 @@ export async function insertSong(
       song.bpm,
       song.length_seconds,
       genreId,
+      song.is_ai_music ? 1 : 0,
     ],
   );
 }
@@ -76,7 +78,7 @@ export async function updateSong(
   return runQuery(
     `UPDATE choreography_songs
      SET title = ?, artist = ?, youtube_url = ?, spotify_url = ?, note = ?, position = ?,
-         bpm = ?, length_seconds = ?, genre_id = ?
+         bpm = ?, length_seconds = ?, genre_id = ?, is_ai_music = ?
      WHERE id = ? AND choreography_id = ?`,
     [
       song.title,
@@ -88,6 +90,7 @@ export async function updateSong(
       song.bpm,
       song.length_seconds,
       genreId,
+      song.is_ai_music ? 1 : 0,
       id,
       choreographyId,
     ],

@@ -37,6 +37,7 @@ import {
   getSongRowId,
   removeSongRow,
   setFavoriteSong,
+  setSongAIMusic,
   updateSongRow,
   type SongField,
 } from "../model/choreography-songs";
@@ -216,6 +217,14 @@ export const useChoreographyFormViewModel = ({
     }));
   };
 
+  const changeSongAIMusic = (index: number, isAIMusic: boolean) => {
+    editVersion.current += 1;
+    setFormData((previous) => ({
+      ...previous,
+      choreography_songs: setSongAIMusic(previous.choreography_songs ?? [], index, isAIMusic),
+    }));
+  };
+
   const submit = async () => {
     if (isValidating) return;
     const submittedVersion = editVersion.current;
@@ -291,6 +300,7 @@ export const useChoreographyFormViewModel = ({
       changeSong,
       removeSong,
       chooseFavoriteSong,
+      changeSongAIMusic,
       reset,
       submit,
     },

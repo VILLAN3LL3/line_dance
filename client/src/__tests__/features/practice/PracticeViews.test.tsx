@@ -175,8 +175,8 @@ describe("PracticeCardBack", () => {
       { category: "Restart", description: "wall 4" },
     ],
     choreography_songs: [
-      { id: 10, title: "Song A", artist: "Artist", is_favorite: true },
-      { id: 11, title: "Song B", artist: "Artist", is_favorite: false },
+      { id: 10, title: "Song A", artist: "Artist", is_favorite: true, is_ai_music: false },
+      { id: 11, title: "Song B", artist: "Artist", is_favorite: false, is_ai_music: false },
     ],
   });
   const summary = makeSummary(1, {

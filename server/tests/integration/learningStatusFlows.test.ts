@@ -130,3 +130,58 @@ describe('migration 018 — legacy hashtags become learning statuses', () => {
     expect(entries).toEqual([{ choreography_id: id, step: null }]);
   });
 });
+
+describe('migration 025 — AI music hashtag becomes a song flag', () => {
+  async function addSong(choreographyId: number, title: string): Promise<void> {
+    await runQuery('INSERT INTO choreography_songs (choreography_id, title) VALUES (?, ?)', [
+      choreographyId,
+      title,
+    ]);
+  }
+
+  async function rerunMigration(): Promise<void> {
+    await runQuery("DELETE FROM schema_migrations WHERE id = '025_add_song_ai_music_flag'");
+    await runChoreographyMigrations();
+  }
+
+  it('flags the song of single-song dances and keeps the hashtag on all other dances', async () => {
+    const single = await createChoreography('Single');
+    const none = await createChoreography('None');
+    const several = await createChoreography('Several');
+    const untagged = await createChoreography('Untagged');
+    await addSong(single, 'Song');
+    await addSong(several, 'First');
+    await addSong(several, 'Second');
+    await addSong(untagged, 'Other');
+    await addTag(single, 'AI Musik');
+    await addTag(none, ' ai musik ');
+    await addTag(several, 'AI Musik');
+    await addTag(single, 'Country');
+
+    await rerunMigration();
+
+    const flagged = await allQuery<{ title: string }>(
+      'SELECT title FROM choreography_songs WHERE is_ai_music = 1',
+    );
+    expect(flagged).toEqual([{ title: 'Song' }]);
+    const links = await allQuery<{ choreography_id: number; name: string }>(
+      `SELECT ct.choreography_id, t.name FROM personal_data.choreography_tags ct
+       JOIN personal_data.tags t ON t.id = ct.tag_id ORDER BY ct.choreography_id`,
+    );
+    expect(links).toEqual([
+      { choreography_id: single, name: 'Country' },
+      { choreography_id: none, name: ' ai musik ' },
+      { choreography_id: several, name: 'AI Musik' },
+    ]);
+  });
+
+  it('removes the hashtag itself once no dance uses it any more', async () => {
+    const single = await createChoreography('Single');
+    await addSong(single, 'Song');
+    await addTag(single, 'AI Musik');
+
+    await rerunMigration();
+
+    expect(await allQuery('SELECT name FROM personal_data.tags')).toEqual([]);
+  });
+});

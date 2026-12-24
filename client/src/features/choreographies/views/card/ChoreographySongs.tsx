@@ -9,7 +9,12 @@ import { SongSearchButtons } from "../SongSearchButtons";
 
 const MusicSummary: React.FC<{ song: ChoreographySong }> = ({ song }) => {
   const summary = formatSongMusicSummary(song);
-  return summary ? <span className="song-music">{summary}</span> : null;
+  return (
+    <>
+      {summary && <span className="song-music">{summary}</span>}
+      {song.is_ai_music && <span className="badge badge-info song-ai-badge">AI music</span>}
+    </>
+  );
 };
 
 /** The favorite (otherwise first) song prominently, alternatives only when there are any. */

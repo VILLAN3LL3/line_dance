@@ -20,7 +20,13 @@ function makeChoreography(overrides: Partial<Choreography> = {}): Choreography {
     demo_video_url: "https://example.com/demo",
     tutorial_video_url: "https://example.com/tutorial",
     choreography_songs: [
-      { id: 1, title: "Bohemian Rhapsody", artist: "Queen", is_favorite: false },
+      {
+        id: 1,
+        title: "Bohemian Rhapsody",
+        artist: "Queen",
+        is_favorite: false,
+        is_ai_music: false,
+      },
     ],
     authors: ["Alice", "Bob"],
     tags: ["Classic", "Showcase"],
@@ -71,13 +77,21 @@ describe("buildChoreographyClipboardText", () => {
     const text = buildChoreographyClipboardText(
       makeChoreography({
         choreography_songs: [
-          { id: 1, title: "Remix", artist: "DJ", note: "faster", is_favorite: false },
+          {
+            id: 1,
+            title: "Remix",
+            artist: "DJ",
+            note: "faster",
+            is_favorite: false,
+            is_ai_music: false,
+          },
           {
             id: 2,
             title: "Original",
             artist: "Queen",
             youtube_url: "https://youtu.be/1",
             is_favorite: true,
+            is_ai_music: false,
           },
         ],
       }),
@@ -94,7 +108,13 @@ describe("buildChoreographyClipboardText", () => {
     const text = buildChoreographyClipboardText(
       makeChoreography({
         choreography_songs: [
-          { id: 1, title: "Solo", spotify_url: "https://open.spotify.com/x", is_favorite: false },
+          {
+            id: 1,
+            title: "Solo",
+            spotify_url: "https://open.spotify.com/x",
+            is_favorite: false,
+            is_ai_music: false,
+          },
         ],
       }),
     );
@@ -117,9 +137,10 @@ describe("buildChoreographyClipboardText", () => {
             genre: "Rock",
             length_seconds: 225,
             is_favorite: true,
+            is_ai_music: false,
           },
-          { id: 2, title: "Remix", artist: "DJ", bpm: 140, is_favorite: false },
-          { id: 3, title: "Plain", is_favorite: false },
+          { id: 2, title: "Remix", artist: "DJ", bpm: 140, is_favorite: false, is_ai_music: false },
+          { id: 3, title: "Plain", is_favorite: false, is_ai_music: false },
         ],
       }),
     );

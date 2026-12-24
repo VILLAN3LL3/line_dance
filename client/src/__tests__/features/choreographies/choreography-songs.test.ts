@@ -9,6 +9,7 @@ import {
   removeSongRow,
   resolveSessionSong,
   setFavoriteSong,
+  setSongAIMusic,
   splitSongs,
   toSubmittedSongs,
   updateSongRow,
@@ -31,12 +32,14 @@ const row = (overrides: Partial<ChoreographySongInput> = {}): ChoreographySongIn
   length_seconds: "",
   genre: "",
   is_favorite: false,
+  is_ai_music: false,
   ...overrides,
 });
 const song = (id: number, overrides: Partial<ChoreographySong> = {}): ChoreographySong => ({
   id,
   title: `Song ${id}`,
   is_favorite: false,
+  is_ai_music: false,
   ...overrides,
 });
 
@@ -198,5 +201,26 @@ describe("music metadata of song rows", () => {
   it("updates the music fields like any other field", () => {
     const [updated] = updateSongRow([row({ id: "1", title: "A" })], 0, "bpm", "128");
     expect(updated.bpm).toBe("128");
+  });
+});
+
+describe("AI music flag of song rows", () => {
+  it("is off for new rows and kept for loaded songs", () => {
+    const [loaded, empty] = createInitialSongs([
+      { id: 1, title: "A", is_favorite: false, is_ai_music: true },
+    ]);
+    expect(loaded.is_ai_music).toBe(true);
+    expect(empty.is_ai_music).toBe(false);
+  });
+
+  it("is set for one row only and does not count as content", () => {
+    const songs = setSongAIMusic([row(), row({ id: "other" })], 1, true);
+    expect(songs.map((song) => song.is_ai_music)).toEqual([false, true]);
+    expect(countFilledSongs(songs)).toBe(0);
+  });
+
+  it("is submitted with the song", () => {
+    const [submitted] = toSubmittedSongs([row({ title: "A", is_ai_music: true })]);
+    expect(submitted.is_ai_music).toBe(true);
   });
 });

@@ -10,6 +10,7 @@ interface SongsTabProps {
   errors: Record<string, string>;
   onChange: (index: number, field: SongField, value: string) => void;
   onFavorite: (index: number) => void;
+  onAIMusic: (index: number, isAIMusic: boolean) => void;
   onRemove: (index: number) => void;
 }
 
@@ -67,6 +68,7 @@ export const SongsTab: React.FC<SongsTabProps> = ({
   errors,
   onChange,
   onFavorite,
+  onAIMusic,
   onRemove,
 }) => {
   // Without an explicit favorite the first song is the default, so that radio shows as selected.
@@ -122,6 +124,15 @@ export const SongsTab: React.FC<SongsTabProps> = ({
             </div>
             {isFilled && (
               <div className="choreography-song-actions">
+                <label className="choreography-song-favorite">
+                  <input
+                    type="checkbox"
+                    aria-label={`AI music ${index + 1}`}
+                    checked={song.is_ai_music ?? false}
+                    onChange={(event) => onAIMusic(index, event.target.checked)}
+                  />
+                  <span aria-hidden="true">AI music</span>
+                </label>
                 {hasAlternatives && (
                   <label className="choreography-song-favorite">
                     <input

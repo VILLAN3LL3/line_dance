@@ -132,6 +132,7 @@ describe('normalizeSongs', () => {
         length_seconds: null,
         genre: null,
         is_favorite: true,
+        is_ai_music: false,
       },
       {
         id: 7,
@@ -144,6 +145,7 @@ describe('normalizeSongs', () => {
         length_seconds: null,
         genre: null,
         is_favorite: false,
+        is_ai_music: false,
       },
     ]);
   });
@@ -182,6 +184,7 @@ describe('planSongChanges', () => {
     length_seconds: null,
     genre: null,
     is_favorite: false,
+    is_ai_music: false,
   });
 
   it('deletes stored songs that are not submitted and keeps known ids', () => {

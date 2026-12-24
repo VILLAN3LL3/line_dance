@@ -114,6 +114,8 @@ a BPM or length never satisfy a bound on it. They are combined with the other fi
 `song_artist`, which is evaluated independently) and stored in saved filter configurations. Sorting
 by BPM, genre and length is done on the client in the table view, based on the default song.
 
+Each song also has the boolean `is_ai_music` (default `false`; read and written like `is_favorite` inside `choreography_songs`, migration `025_add_song_ai_music_flag`), which marks AI-generated music. It is not part of the search filters.
+
 On the client, `model/song-music.ts` converts between the `m:ss` form text and seconds and builds the
 summary line (`120 BPM · Country · 3:45`) shown on cards, in the detail view and in the clipboard text.
 Text that does not parse is submitted unchanged, so the backend reports the issue and the range rules

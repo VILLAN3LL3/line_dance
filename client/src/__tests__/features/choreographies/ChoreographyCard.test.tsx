@@ -248,7 +248,13 @@ describe("ChoreographyCard", () => {
       <ChoreographyCard
         choreography={makeChoreography({
           choreography_songs: [
-            { id: 1, title: "Faded", artist: "Alan Walker", is_favorite: false },
+            {
+              id: 1,
+              title: "Faded",
+              artist: "Alan Walker",
+              is_favorite: false,
+              is_ai_music: false,
+            },
           ],
         })}
         videoEmbedMode="all"
@@ -271,8 +277,15 @@ describe("ChoreographyCard", () => {
       <ChoreographyCard
         choreography={makeChoreography({
           choreography_songs: [
-            { id: 1, title: "Remix", artist: "DJ", note: "faster", is_favorite: false },
-            { id: 2, title: "Original", artist: "Queen", is_favorite: true },
+            {
+              id: 1,
+              title: "Remix",
+              artist: "DJ",
+              note: "faster",
+              is_favorite: false,
+              is_ai_music: false,
+            },
+            { id: 2, title: "Original", artist: "Queen", is_favorite: true, is_ai_music: false },
           ],
         })}
         videoEmbedMode="all"
@@ -328,6 +341,7 @@ describe("ChoreographyCard", () => {
               bpm: 140,
               genre: "Dance",
               is_favorite: false,
+              is_ai_music: false,
             },
             {
               id: 2,
@@ -337,6 +351,7 @@ describe("ChoreographyCard", () => {
               genre: "Rock",
               length_seconds: 225,
               is_favorite: true,
+              is_ai_music: false,
             },
           ],
         })}
@@ -351,11 +366,27 @@ describe("ChoreographyCard", () => {
     expect(alternatives).toHaveTextContent("140 BPM · Dance");
   });
 
+  it("marks songs with AI music", () => {
+    render(
+      <ChoreographyCard
+        choreography={makeChoreography({
+          choreography_songs: [
+            { id: 1, title: "Synthetic", is_favorite: true, is_ai_music: true },
+            { id: 2, title: "Human", is_favorite: false, is_ai_music: false },
+          ],
+        })}
+        videoEmbedMode="all"
+      />,
+    );
+
+    expect(screen.getAllByText("AI music")).toHaveLength(1);
+  });
+
   it("shows no music line for songs without metadata", () => {
     const { container } = render(
       <ChoreographyCard
         choreography={makeChoreography({
-          choreography_songs: [{ id: 1, title: "Plain", is_favorite: false }],
+          choreography_songs: [{ id: 1, title: "Plain", is_favorite: false, is_ai_music: false }],
         })}
       />,
     );
@@ -368,7 +399,13 @@ describe("ChoreographyCard", () => {
       <ChoreographyCard
         choreography={makeChoreography({
           choreography_songs: [
-            { id: 1, title: "Solo", youtube_url: "https://youtu.be/abc", is_favorite: false },
+            {
+              id: 1,
+              title: "Solo",
+              youtube_url: "https://youtu.be/abc",
+              is_favorite: false,
+              is_ai_music: false,
+            },
           ],
         })}
       />,
@@ -517,7 +554,7 @@ describe("ChoreographyCard", () => {
     const { rerender } = render(
       <ChoreographyCard
         choreography={makeChoreography({
-          choreography_songs: [{ id: 1, title: "Faded", is_favorite: false }],
+          choreography_songs: [{ id: 1, title: "Faded", is_favorite: false, is_ai_music: false }],
         })}
       />,
     );
@@ -529,7 +566,13 @@ describe("ChoreographyCard", () => {
       <ChoreographyCard
         choreography={makeChoreography({
           choreography_songs: [
-            { id: 1, title: "Faded", artist: "Alan Walker", is_favorite: false },
+            {
+              id: 1,
+              title: "Faded",
+              artist: "Alan Walker",
+              is_favorite: false,
+              is_ai_music: false,
+            },
           ],
         })}
       />,

@@ -14,6 +14,7 @@ const songEntry = z.object({
   length_seconds: z.unknown().optional(),
   genre: optionalText,
   is_favorite: z.boolean().nullish(),
+  is_ai_music: z.boolean().nullish(),
 });
 type SongEntry = z.output<typeof songEntry>;
 
@@ -29,6 +30,7 @@ export type SongInput = {
   length_seconds: number | null;
   genre: string | null;
   is_favorite: boolean;
+  is_ai_music: boolean;
 };
 /** `undefined` keeps the stored songs, an array replaces them, `null` marks invalid input. */
 export type SongChanges = SongInput[] | null | undefined;
@@ -122,6 +124,7 @@ function toSongInput(entry: SongEntry, usedIds: Set<number>): SongInput | null {
     length_seconds: length.kind === 'value' ? length.value : null,
     genre: textOrNull(entry.genre),
     is_favorite: entry.is_favorite === true,
+    is_ai_music: entry.is_ai_music === true,
   };
 }
 

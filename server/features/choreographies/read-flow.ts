@@ -61,6 +61,7 @@ const choreographyResponse = z.looseObject({
       length_seconds: optionalInteger,
       genre: optionalText,
       is_favorite: z.boolean(),
+      is_ai_music: z.boolean(),
     }),
   ),
   rating: z.number().nullable(),
@@ -74,6 +75,7 @@ async function enrichChoreography(choreography: ChoreographyRow): Promise<Choreo
   const songs = (await listSongs(choreography.id)).map((song) => ({
     ...song,
     is_favorite: Boolean(song.is_favorite),
+    is_ai_music: Boolean(song.is_ai_music),
   }));
   const rating = await repository.findRating(choreography.id);
   return choreographyResponse.parse(

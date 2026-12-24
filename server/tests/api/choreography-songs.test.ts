@@ -22,6 +22,7 @@ type Song = {
   length_seconds?: number;
   genre?: string;
   is_favorite: boolean;
+  is_ai_music: boolean;
 };
 
 async function createChoreo(songs?: unknown, name = 'Test Dance'): Promise<number> {
@@ -372,5 +373,22 @@ describe('music filters', () => {
   it('combines with other filters', async () => {
     expect(await search({ genres: 'country', search: 'slow' })).toEqual(['Slow']);
     expect(await search({ min_bpm: 100, song_artist: 'fast' })).toEqual(['Mixed']);
+  });
+});
+
+describe('AI music flag', () => {
+  it('defaults to false and is stored per song', async () => {
+    const id = await createChoreo([{ title: 'A' }, { title: 'B', is_ai_music: true }]);
+    expect((await getSongs(id)).map((song) => song.is_ai_music)).toEqual([false, true]);
+  });
+
+  it('can be changed and removed again by updating the songs', async () => {
+    const id = await createChoreo([{ title: 'A' }, { title: 'B', is_ai_music: true }]);
+    const [first, second] = await getSongs(id);
+    await updateSongs(id, [
+      { id: first.id, title: 'A', is_ai_music: true },
+      { id: second.id, title: 'B' },
+    ]);
+    expect((await getSongs(id)).map((song) => song.is_ai_music)).toEqual([true, false]);
   });
 });

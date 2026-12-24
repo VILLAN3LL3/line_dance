@@ -638,6 +638,7 @@ describe("ChoreographyCreatePage", () => {
           length_seconds: "",
           genre: "",
           is_favorite: false,
+          is_ai_music: false,
         },
         {
           title: "Alternative",
@@ -649,8 +650,27 @@ describe("ChoreographyCreatePage", () => {
           length_seconds: "",
           genre: "",
           is_favorite: true,
+          is_ai_music: false,
         },
       ]);
+    });
+
+    it("saves the AI music flag of a song", async () => {
+      await openSongsTab();
+      expect(screen.queryByLabelText("AI music 1")).not.toBeInTheDocument();
+
+      fireEvent.change(screen.getByLabelText("Title 1"), { target: { value: "Song" } });
+      fireEvent.click(screen.getByLabelText("AI music 1"));
+      expect(screen.getByLabelText("AI music 1")).toBeChecked();
+      fireEvent.click(screen.getByRole("button", { name: "Save Choreography" }));
+
+      await waitFor(() => {
+        expect(createChoreography).toHaveBeenCalledOnce();
+      });
+      expect(vi.mocked(createChoreography).mock.calls[0][0].choreography_songs?.[0]).toMatchObject({
+        title: "Song",
+        is_ai_music: true,
+      });
     });
 
     it("saves BPM, genre and the length as seconds", async () => {

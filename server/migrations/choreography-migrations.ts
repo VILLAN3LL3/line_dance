@@ -1163,6 +1163,57 @@ const migrations: Migration[] = [
       );
     },
   },
+  {
+    id: '025_add_song_ai_music_flag',
+    up: async () => {
+      const existing = await allQuery<NamedRow>(
+        `SELECT name FROM pragma_table_info('choreography_songs')`,
+        [],
+        dbName,
+      );
+      if (!existing.some((row) => row.name === 'is_ai_music')) {
+        await runQuery(
+          `ALTER TABLE choreography_songs
+           ADD COLUMN is_ai_music INTEGER NOT NULL DEFAULT 0 CHECK (is_ai_music IN (0, 1))`,
+          [],
+          dbName,
+        );
+      }
+
+      // The former hashtag cannot be assigned to a song when a dance has none or several, so
+      // those dances keep it. Dances with exactly one song move it to the song's flag.
+      const oneSongWithTag = `
+        SELECT ct.choreography_id
+        FROM personal_data.choreography_tags ct
+        JOIN personal_data.tags t ON t.id = ct.tag_id
+        WHERE LOWER(TRIM(t.name)) = 'ai musik'
+          AND (SELECT COUNT(*) FROM choreography_songs s
+               WHERE s.choreography_id = ct.choreography_id) = 1`;
+      await runQuery(
+        `UPDATE choreography_songs SET is_ai_music = 1
+         WHERE choreography_id IN (${oneSongWithTag})`,
+        [],
+        dbName,
+      );
+      await runQuery(
+        `DELETE FROM personal_data.choreography_tags
+         WHERE tag_id IN (SELECT id FROM personal_data.tags WHERE LOWER(TRIM(name)) = 'ai musik')
+           AND choreography_id IN (
+             SELECT choreography_id FROM choreography_songs
+             GROUP BY choreography_id HAVING COUNT(*) = 1
+           )`,
+        [],
+        dbName,
+      );
+      await runQuery(
+        `DELETE FROM personal_data.tags
+         WHERE LOWER(TRIM(name)) = 'ai musik'
+           AND id NOT IN (SELECT tag_id FROM personal_data.choreography_tags)`,
+        [],
+        dbName,
+      );
+    },
+  },
 ];
 
 export async function runChoreographyMigrations(): Promise<void> {

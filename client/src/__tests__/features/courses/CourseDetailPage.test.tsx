@@ -382,14 +382,16 @@ describe("CourseDetail", () => {
     }
 
     it("offers no song choice for a dance with a single song", async () => {
-      await openSessionWithSongs([{ id: 1, title: "Only", is_favorite: false }]);
+      await openSessionWithSongs([
+        { id: 1, title: "Only", is_favorite: false, is_ai_music: false },
+      ]);
       expect(screen.queryByLabelText("Song for Dance One")).not.toBeInTheDocument();
     });
 
     it("defaults to the favorite song and saves a chosen song and a reset", async () => {
       await openSessionWithSongs([
-        { id: 1, title: "First", artist: "A", is_favorite: false },
-        { id: 2, title: "Second", artist: "B", is_favorite: true },
+        { id: 1, title: "First", artist: "A", is_favorite: false, is_ai_music: false },
+        { id: 2, title: "Second", artist: "B", is_favorite: true, is_ai_music: false },
       ]);
 
       const select = await screen.findByLabelText("Song for Dance One");
@@ -412,8 +414,8 @@ describe("CourseDetail", () => {
     it("shows the default song when the chosen song no longer exists", async () => {
       await openSessionWithSongs(
         [
-          { id: 1, title: "First", is_favorite: false },
-          { id: 2, title: "Second", is_favorite: false },
+          { id: 1, title: "First", is_favorite: false, is_ai_music: false },
+          { id: 2, title: "Second", is_favorite: false, is_ai_music: false },
         ],
         99,
       );

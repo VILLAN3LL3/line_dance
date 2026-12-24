@@ -87,7 +87,8 @@ CREATE TABLE IF NOT EXISTS choreography_songs (
   position INTEGER NOT NULL DEFAULT 0,
   bpm INTEGER,
   length_seconds INTEGER,
-  genre_id INTEGER REFERENCES genres(id)
+  genre_id INTEGER REFERENCES genres(id),
+  is_ai_music INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS choreography_info_categories (

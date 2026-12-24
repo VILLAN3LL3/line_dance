@@ -81,6 +81,7 @@ describe("choreography-table model", () => {
       id,
       title: `Song ${id}`,
       is_favorite: false,
+      is_ai_music: false,
       ...overrides,
     });
     const items = [

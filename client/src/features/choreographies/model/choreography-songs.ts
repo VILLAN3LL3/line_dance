@@ -28,6 +28,7 @@ export function createEmptySong(): ChoreographySongInput {
     length_seconds: "",
     genre: "",
     is_favorite: false,
+    is_ai_music: false,
   };
 }
 
@@ -57,6 +58,7 @@ export function createInitialSongs(songs: ChoreographySongInput[] = []): Choreog
       length_seconds: lengthToFormText(song.length_seconds),
       genre: song.genre ?? "",
       is_favorite: song.is_favorite ?? false,
+      is_ai_music: song.is_ai_music ?? false,
     })),
   );
 }
@@ -88,6 +90,15 @@ export const clearSongRowErrors = (
 ): Record<string, string> =>
   Object.fromEntries(
     Object.entries(errors).filter(([field]) => !field.startsWith(`choreography_songs.${rowId}.`)),
+  );
+
+export const setSongAIMusic = (
+  songs: ChoreographySongInput[],
+  index: number,
+  isAIMusic: boolean,
+): ChoreographySongInput[] =>
+  songs.map((song, songIndex) =>
+    songIndex === index ? { ...song, is_ai_music: isAIMusic } : song,
   );
 
 /** At most one song is the favorite. */

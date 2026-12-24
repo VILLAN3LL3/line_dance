@@ -80,6 +80,7 @@ describe("ChoreographyTable", () => {
       genre,
       length_seconds,
       is_favorite: false,
+      is_ai_music: false,
     });
     render(
       <ChoreographyTable

@@ -152,6 +152,7 @@ export const ChoreographyForm: React.FC<ChoreographyFormProps> = ({
             errors={fieldErrors}
             onChange={actions.changeSong}
             onFavorite={actions.chooseFavoriteSong}
+            onAIMusic={actions.changeSongAIMusic}
             onRemove={actions.removeSong}
           />
         )}
