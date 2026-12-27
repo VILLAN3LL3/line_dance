@@ -16,7 +16,8 @@ export const useChoreographyCreateViewModel = () => {
     save: async (data: ChoreographyFormData) => {
       await createChoreography(data);
       await queryClient.invalidateQueries({ queryKey: choreographyKeys.all });
-      await navigate("/");
+      const filters = new URLSearchParams({ filters: JSON.stringify({ search: data.name }) });
+      await navigate(`/?${filters.toString()}`);
     },
     failureMessage: () => "Failed to create choreography",
   });

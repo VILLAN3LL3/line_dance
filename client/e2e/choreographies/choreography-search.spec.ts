@@ -183,7 +183,7 @@ test.describe("Choreography Search", () => {
   });
 
   test("create, filter, and edit a choreography", async ({ page }) => {
-    const name = `E2E Choreo ${Date.now()}`;
+    const name = `E2E Choreo & More ${Date.now()}`;
 
     await page.goto("/");
     await page.getByRole("button", { name: /Add New Choreography/i }).click();
@@ -212,11 +212,17 @@ test.describe("Choreography Search", () => {
     await expect(page.getByRole("heading", { name: /Choreography Search/i })).toBeVisible();
     await expect(page.getByText(/Failed to create choreography/i)).toHaveCount(0);
 
-    await page.getByPlaceholder(/Search choreographies by name/i).fill(name);
-    await page.getByPlaceholder(/Search choreographies by name/i).press("Enter");
+    const search = page.getByPlaceholder(/Search choreographies by name/i);
+    await expect(search).toHaveValue(name);
+    expect(JSON.parse(new URL(page.url()).searchParams.get("filters") ?? "{}")).toEqual({
+      search: name,
+    });
 
     const resultCard = page.locator(".choreography-card", { hasText: name }).first();
     await expect(resultCard).toBeVisible({ timeout: 30_000 });
+    await page.reload();
+    await expect(search).toHaveValue(name);
+    await expect(resultCard).toBeVisible();
 
     const [editor] = await Promise.all([
       page.waitForEvent("popup"),

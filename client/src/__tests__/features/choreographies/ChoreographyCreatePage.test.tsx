@@ -69,7 +69,7 @@ describe("ChoreographyCreatePage", () => {
     vi.mocked(validateChoreography).mockResolvedValue();
   });
 
-  async function renderAndSubmit() {
+  async function renderAndSubmit(name = "River Dance") {
     render(
       <MemoryRouter initialEntries={["/choreographies/new"]}>
         <Routes>
@@ -82,7 +82,7 @@ describe("ChoreographyCreatePage", () => {
     await screen.findAllByRole("option", { name: "Beginner" });
 
     fireEvent.change(screen.getByLabelText("Choreography Name *"), {
-      target: { value: "River Dance" },
+      target: { value: name },
     });
     fireEvent.change(screen.getByLabelText("Official Level *"), { target: { value: "Beginner" } });
     fireEvent.click(screen.getByRole("button", { name: "Save Choreography" }));
@@ -109,6 +109,11 @@ describe("ChoreographyCreatePage", () => {
     await waitFor(() => {
       expect(createChoreography).toHaveBeenCalledOnce();
     });
+    await waitFor(() =>
+      expect(mockNavigate).toHaveBeenCalledWith(
+        `/?${new URLSearchParams({ filters: JSON.stringify({ search: "River Dance" }) })}`,
+      ),
+    );
   });
 
   it("dismisses the duplicate warning when Cancel is clicked without saving", async () => {
@@ -127,14 +132,20 @@ describe("ChoreographyCreatePage", () => {
     expect(createChoreography).not.toHaveBeenCalled();
   });
 
-  it("calls createChoreography directly when no duplicates are found", async () => {
+  it("searches for the created name after saving, including special characters", async () => {
     vi.mocked(checkChoreographyDuplicates).mockResolvedValue([]);
 
-    await renderAndSubmit();
+    const name = "Tanz & Spaß + #1";
+    await renderAndSubmit(name);
 
     await waitFor(() => {
       expect(createChoreography).toHaveBeenCalledOnce();
     });
+    await waitFor(() =>
+      expect(mockNavigate).toHaveBeenCalledWith(
+        `/?${new URLSearchParams({ filters: JSON.stringify({ search: name }) })}`,
+      ),
+    );
     expect(screen.queryByText(/Possible duplicate found/)).not.toBeInTheDocument();
   });
 
