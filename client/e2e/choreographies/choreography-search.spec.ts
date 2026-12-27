@@ -178,7 +178,7 @@ test.describe("Choreography Search", () => {
       await expect(toggle).toHaveAttribute("aria-expanded", "false");
       await expect(toggle).toHaveAccessibleName("Show all choreographers");
       await expect(text).toHaveClass(/authors-text-collapsed/);
-      await expect(page).toHaveURL(/\/$/);
+      expect(new URL(page.url()).pathname).toBe("/");
     }
   });
 
@@ -237,7 +237,11 @@ test.describe("Choreography Search", () => {
 
     await page.locator("#level-input").fill("BEGINNER");
     await page.locator("#level-input").press("Enter");
+    await expect(page.locator(".filter-tags .level-batch", { hasText: "BEGINNER" })).toBeVisible();
     await page.getByRole("button", { name: /Apply Filters/i }).click();
+    await expect
+      .poll(() => JSON.parse(new URL(page.url()).searchParams.get("filters") ?? "{}").level)
+      .toEqual(["BEGINNER"]);
 
     await page.getByRole("button", { name: /^Table$/i }).click();
     await expect(page.locator(".choreography-table")).toBeVisible();
@@ -249,6 +253,39 @@ test.describe("Choreography Search", () => {
 
     await page.getByRole("button", { name: /Advanced Filters/i }).click();
     await expect(page.locator(".filter-tags .level-batch", { hasText: "BEGINNER" })).toBeVisible();
+  });
+
+  test("keeps searches independent across tabs and reloads", async ({ page, request, context }) => {
+    const firstName = `First tab ${Date.now()}`;
+    const secondName = `Second tab ${Date.now()}`;
+    await createChoreographyViaApi(request, firstName);
+    await createChoreographyViaApi(request, secondName);
+
+    await page.goto("/");
+    await page.evaluate(() => localStorage.setItem("currentFilters", '{"search":"stale"}'));
+    const second = await context.newPage();
+    await second.goto("/");
+
+    for (const [tab, name] of [
+      [page, firstName],
+      [second, secondName],
+    ] as const) {
+      const input = tab.getByPlaceholder(/Search choreographies by name/i);
+      await input.fill(name);
+      await input.press("Enter");
+      await expect(tab.locator(".choreography-card", { hasText: name })).toBeVisible();
+      await expect.poll(() => new URL(tab.url()).searchParams.get("filters")).toContain(name);
+    }
+
+    for (const [tab, name, otherName] of [
+      [page, firstName, secondName],
+      [second, secondName, firstName],
+    ] as const) {
+      await tab.reload();
+      await expect(tab.getByPlaceholder(/Search choreographies by name/i)).toHaveValue(name);
+      await expect(tab.locator(".choreography-card", { hasText: name })).toBeVisible();
+      await expect(tab.locator(".choreography-card", { hasText: otherName })).toHaveCount(0);
+    }
   });
 
   test("filters choreographies by max level mode", async ({ page, request }) => {

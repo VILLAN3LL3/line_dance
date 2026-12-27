@@ -33,16 +33,16 @@ describe("search-session model", () => {
   it("ignores malformed filter params", () => {
     expect(parseFiltersParam('{"search":"a"}')).toEqual({ search: "a" });
     expect(parseFiltersParam("{oops")).toBeUndefined();
+    expect(parseFiltersParam("null")).toBeUndefined();
+    expect(parseFiltersParam("[]")).toBeUndefined();
     expect(parseFiltersParam(null)).toBeUndefined();
   });
 
-  it("prefers router state over the URL param over stored filters", () => {
+  it("prefers router state over the URL param", () => {
     const routeFilters = { search: "route" };
     const urlFilters = { search: "url" };
-    const storedFilters = { search: "stored" };
-    expect(resolveInitialFilters({ routeFilters, urlFilters, storedFilters })).toBe(routeFilters);
-    expect(resolveInitialFilters({ urlFilters, storedFilters })).toBe(urlFilters);
-    expect(resolveInitialFilters({ storedFilters })).toBe(storedFilters);
+    expect(resolveInitialFilters({ routeFilters, urlFilters })).toBe(routeFilters);
+    expect(resolveInitialFilters({ urlFilters })).toBe(urlFilters);
     expect(resolveInitialFilters({})).toEqual({});
   });
 

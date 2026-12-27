@@ -12,7 +12,10 @@ indicates open content. Native selection fields use the browser's own controls.
 - Use `up to max level` instead of selecting individual levels.
 - The toolbar shows the result count after every search.
 - Save, rename, load, update, and delete filter presets.
-- Switch between card and table views; filters and view mode persist in local storage.
+- Applied search filters are kept in the URL, so reloading or sharing it restores the search and
+  different tabs can retain different searches. A URL without filters starts an unfiltered search;
+  previously stored search filters are no longer used.
+- Switch between card and table views; the view mode persists in local storage.
 - Choreographer names in cards are limited to two lines, with a fade-out on overflow; click to expand or collapse the full list.
 - Use the 👁️ action on a compact choreography card to open its full detail view in a new tab. Edit opens the form at `/choreographies/:id/edit`; saving or cancelling returns to the detail view at `/choreographies/:id`. Older `?edit=1` links redirect to the edit route.
 - Create, edit, and delete choreographies with ratings (0–5).

@@ -1,15 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
-import { browserHistory } from "../../../shared/browser/history";
 import { openInNewTab } from "../../../shared/browser/window";
 import { storage } from "../../../shared/storage/storage";
 import type { Choreography, SearchFilters } from "../../../types";
 import { deleteChoreography, searchChoreographies } from "../api";
 import {
   areFiltersEqual,
-  CURRENT_FILTERS_STORAGE_KEY,
   DISPLAY_MODE_STORAGE_KEY,
   parseDisplayMode,
   parseFiltersParam,
@@ -35,7 +33,6 @@ export const useChoreographySearchViewModel = () => {
 
   const routeFilters = (location.state as { initialFilters?: SearchFilters } | null)
     ?.initialFilters;
-  const urlFilters = parseFiltersParam(new URLSearchParams(location.search).get("filters"));
 
   const [view, setView] = useState<View>("list");
   const [displayMode, setDisplayMode] = useState<DisplayMode>(() =>
@@ -44,13 +41,21 @@ export const useChoreographySearchViewModel = () => {
   const [currentFilters, setCurrentFilters] = useState<SearchFilters>(() =>
     resolveInitialFilters({
       routeFilters,
-      urlFilters,
-      storedFilters: storage.getJson<SearchFilters>(CURRENT_FILTERS_STORAGE_KEY),
+      urlFilters: parseFiltersParam(new URLSearchParams(location.search).get("filters")),
     }),
   );
+  const [previousLocationKey, setPreviousLocationKey] = useState(location.key);
   const [selectedChoreography, setSelectedChoreography] = useState<Choreography | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const lastNavigationSignatureRef = useRef<string>(JSON.stringify(currentFilters));
+
+  if (previousLocationKey !== location.key) {
+    setPreviousLocationKey(location.key);
+    const navigationFilters = resolveInitialFilters({
+      routeFilters,
+      urlFilters: parseFiltersParam(new URLSearchParams(location.search).get("filters")),
+    });
+    if (!areFiltersEqual(currentFilters, navigationFilters)) setCurrentFilters(navigationFilters);
+  }
 
   const resultsQuery = useQuery({
     queryKey: choreographyKeys.search(currentFilters),
@@ -62,33 +67,20 @@ export const useChoreographySearchViewModel = () => {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: choreographyKeys.all }),
   });
 
-  // Filters handed over by navigation (router state or ?filters=) replace the current ones,
-  // then get cleared so a browser reload does not apply them twice.
   useEffect(() => {
-    const navigationFilters = routeFilters ?? urlFilters;
-    if (!navigationFilters) return;
-
-    const signature = JSON.stringify(navigationFilters);
-    if (signature !== lastNavigationSignatureRef.current) {
-      lastNavigationSignatureRef.current = signature;
-      setCurrentFilters(navigationFilters);
-    }
-    if (routeFilters) {
-      browserHistory.clearState();
-    } else {
-      browserHistory.clearQueryString();
-    }
-    // Re-run per navigation; the filters themselves are derived from location.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.key, location.search]);
+    // Convert incoming router state to a durable URL before clearing the state.
+    if (!routeFilters) return;
+    const params = new URLSearchParams(location.search);
+    params.set("filters", JSON.stringify(routeFilters));
+    void navigate(
+      { pathname: location.pathname, search: `?${params.toString()}`, hash: location.hash },
+      { replace: true, state: null },
+    );
+  }, [routeFilters, location.pathname, location.search, location.hash, navigate]);
 
   useEffect(() => {
     storage.setString(DISPLAY_MODE_STORAGE_KEY, displayMode);
   }, [displayMode]);
-
-  useEffect(() => {
-    storage.setJson(CURRENT_FILTERS_STORAGE_KEY, currentFilters);
-  }, [currentFilters]);
 
   useEffect(() => {
     if (resultsQuery.error) console.error(resultsQuery.error);
@@ -105,6 +97,17 @@ export const useChoreographySearchViewModel = () => {
       return;
     }
     setCurrentFilters(filters);
+    const params = new URLSearchParams(location.search);
+    if (Object.keys(filters).length === 0) {
+      params.delete("filters");
+    } else {
+      params.set("filters", JSON.stringify(filters));
+    }
+    const query = params.toString();
+    void navigate(
+      { pathname: location.pathname, search: query ? `?${query}` : "", hash: location.hash },
+      { replace: true, state: null },
+    );
   };
 
   const searchBar = useSearchBarViewModel({
