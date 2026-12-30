@@ -67,3 +67,38 @@ test("keeps the form usable without a CopperKnob key", async ({ page }) => {
   await expect(page).toHaveURL(/\?filters=/);
   await expect(page.locator(".choreography-card", { hasText: name })).toBeVisible();
 });
+
+test("opens a popular dance in a prefilled new tab", async ({ page, context }) => {
+  const dance = {
+    ref: "ABC123",
+    title: "Popular dance",
+    choreographer: "Example Dancer (USA) - April 2022",
+    count: "32",
+    wall: "4",
+    level: "Beginner Cha Cha",
+    music: "Example Song - Example Artist",
+    url: "https://www.copperknob.co.uk/stepsheets/ABC123/example",
+  };
+  await context.route("**/api/copperknob/status", (route) =>
+    route.fulfill({ json: { enabled: true } }),
+  );
+  await context.route("**/api/copperknob/most-popular", (route) =>
+    route.fulfill({ json: { data: [{ ...dance, rank: 1, matches: [] }], skipped: 0 } }),
+  );
+  await context.route("**/api/copperknob/stepsheets/ABC123", (route) =>
+    route.fulfill({ json: { data: dance } }),
+  );
+  await page.goto("/personal/dashboard");
+  const card = page.locator(".popular__card", { hasText: dance.title });
+  await expect(card.getByRole("link", { name: "View on CopperKnob" })).toHaveAttribute(
+    "href",
+    dance.url,
+  );
+  const popupPromise = page.waitForEvent("popup");
+  await card.getByRole("link", { name: "Add to collection" }).click();
+  const popup = await popupPromise;
+  await expect(popup.getByLabel("Choreography Name *")).toHaveValue(dance.title);
+  await expect(popup.getByLabel("Official Level *")).toHaveValue("BEGINNER");
+  await expect(popup.getByLabel("Year Created")).toHaveValue("2022");
+  await expect(popup.getByText("Original CopperKnob metadata")).toBeVisible();
+});

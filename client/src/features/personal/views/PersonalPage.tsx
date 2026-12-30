@@ -20,6 +20,7 @@ import {
   isStatusSection,
 } from "../model/personal-sections";
 import { usePersonalViewModel } from "../viewmodels/usePersonalViewModel";
+import { CopperKnobPopular } from "./CopperKnobPopular";
 
 const PersonalPage: React.FC = () => {
   const { state, actions } = usePersonalViewModel();
@@ -48,7 +49,12 @@ const PersonalPage: React.FC = () => {
       </>
     );
   } else if (activeId === "dashboard") {
-    content = <RepertoireDashboard viewModel={state.statistics} />;
+    content = (
+      <>
+        <RepertoireDashboard viewModel={state.statistics} />
+        <CopperKnobPopular viewModel={state.popular} />
+      </>
+    );
   } else if (activeId === "log") {
     content = <PracticeLogList viewModel={state.practice.log} />;
   } else if (isLoading) {

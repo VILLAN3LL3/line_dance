@@ -4,6 +4,8 @@ import type {
   ChoreographyFormData,
   ChoreographyWriteResponse,
   CopperKnobSearchResult,
+  CopperKnobPopularResult,
+  CopperKnobDance,
   DuplicateChoreography,
   LearningStatus,
   PaginatedResponse,
@@ -15,6 +17,18 @@ const api = httpClient;
 export async function fetchCopperKnobStatus(): Promise<{ enabled: boolean }> {
   const response = await api.get<{ enabled: boolean }>("/copperknob/status");
   return response.data;
+}
+
+export async function fetchCopperKnobPopular(): Promise<CopperKnobPopularResult> {
+  const response = await api.get<CopperKnobPopularResult>("/copperknob/most-popular");
+  return response.data;
+}
+
+export async function fetchCopperKnobDance(ref: string): Promise<CopperKnobDance> {
+  const response = await api.get<{ data: CopperKnobDance }>(
+    `/copperknob/stepsheets/${encodeURIComponent(ref)}`,
+  );
+  return response.data.data;
 }
 
 export async function searchCopperKnob(

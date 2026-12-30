@@ -8,10 +8,10 @@ import { fetchCopperKnobStatus, searchCopperKnob } from "../api";
 type SearchType = "all" | "title" | "music" | "choreographer";
 const statusKey = ["copperknob", "status"] as const;
 
-export function useCopperKnobSearch() {
+export function useCopperKnobSearch(initialDance?: CopperKnobDance) {
   const [query, setQuery] = useState("");
   const [type, setType] = useState<SearchType>("all");
-  const [selected, setSelected] = useState<CopperKnobDance | null>(null);
+  const [selected, setSelected] = useState<CopperKnobDance | null>(initialDance ?? null);
   const [resultsOpen, setResultsOpen] = useState(false);
   const queryClient = useQueryClient();
   const status = useQuery({ queryKey: statusKey, queryFn: () => fetchCopperKnobStatus() });

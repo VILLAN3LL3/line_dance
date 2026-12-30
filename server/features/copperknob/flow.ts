@@ -1,6 +1,12 @@
 import { readApiKey, requestApi } from './gateway.ts';
-import { reserveRequest } from './repository.ts';
-import { danceResponseSchema, danceSchema, searchResponseSchema } from './operations.ts';
+import { findChoreographiesByRefs, reserveRequest } from './repository.ts';
+import {
+  danceResponseSchema,
+  parseDanceItems,
+  popularResponseSchema,
+  searchResponseSchema,
+} from './operations.ts';
+import type { CopperKnobPopularResult } from '../../contracts/api.ts';
 import type { CopperKnobDance, SearchInput } from './operations.ts';
 
 type Failure = 'disabled' | 'rate_limited' | 'unavailable' | 'invalid_response' | 'not_found';
@@ -59,15 +65,36 @@ export async function search(
   if ('error' in result) return result;
   const parsed = searchResponseSchema.safeParse(result.value);
   if (!parsed.success) return { error: 'invalid_response' };
-  const data: CopperKnobDance[] = [];
-  let skipped = 0;
-  for (const item of parsed.data.data) {
-    const dance = danceSchema.safeParse(item);
-    if (dance.success) data.push(dance.data);
-    else skipped += 1;
-  }
+  const { data, skipped } = parseDanceItems(parsed.data.data);
   if (skipped) process.stderr.write(`[copperknob] Skipped ${skipped} unidentifiable result(s)\n`);
-  return { value: { data, skipped } };
+  return { value: { data: data.map(({ dance }) => dance), skipped } };
+}
+
+export async function mostPopular(): Promise<Result<CopperKnobPopularResult>> {
+  const result = await request('stepsheets/mostpopular');
+  if ('error' in result) return result;
+  const parsed = popularResponseSchema.safeParse(result.value);
+  if (!parsed.success) return { error: 'invalid_response' };
+  const { data, skipped } = parseDanceItems(parsed.data.data);
+  if (skipped) process.stderr.write(`[copperknob] Skipped ${skipped} unidentifiable result(s)\n`);
+  const refs = [...new Set(data.map(({ dance }) => dance.ref))];
+  const matches = await findChoreographiesByRefs(refs);
+  const byRef = new Map<string, { id: number; name: string }[]>();
+  for (const match of matches) {
+    const entries = byRef.get(match.copperknob_ref) ?? [];
+    entries.push({ id: match.id, name: match.name });
+    byRef.set(match.copperknob_ref, entries);
+  }
+  return {
+    value: {
+      data: data.map(({ dance, rank }) => ({
+        ...dance,
+        rank,
+        matches: byRef.get(dance.ref) ?? [],
+      })),
+      skipped,
+    },
+  };
 }
 
 export async function findByRef(ref: string): Promise<Result<CopperKnobDance>> {

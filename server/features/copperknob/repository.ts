@@ -1,4 +1,16 @@
-import { getQuery, runQuery, withTransaction } from '../../scripts/db.ts';
+import { allQuery, getQuery, runQuery, withTransaction } from '../../scripts/db.ts';
+
+export async function findChoreographiesByRefs(
+  refs: string[],
+): Promise<{ id: number; name: string; copperknob_ref: string }[]> {
+  if (!refs.length) return [];
+  const placeholders = refs.map(() => '?').join(', ');
+  return allQuery(
+    `SELECT id, name, copperknob_ref FROM choreographies
+     WHERE copperknob_ref IN (${placeholders}) ORDER BY id`,
+    refs,
+  );
+}
 
 export async function reserveRequest(clock: () => number = Date.now): Promise<boolean> {
   return withTransaction('choreography', async () => {

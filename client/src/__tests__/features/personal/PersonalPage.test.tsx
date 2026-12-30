@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 import {
   deleteChoreography,
   deleteChoreographyLearningStatus,
+  fetchCopperKnobPopular,
+  fetchCopperKnobStatus,
   searchChoreographies,
   setChoreographyLearningStatus,
 } from "../../../features/choreographies/api";
@@ -33,6 +35,8 @@ vi.mock("../../../features/choreographies/api", () => ({
   deleteChoreographyLearningStatus: vi.fn().mockResolvedValue(undefined),
   deleteChoreographyRating: vi.fn().mockResolvedValue(undefined),
   setChoreographyRating: vi.fn().mockResolvedValue(undefined),
+  fetchCopperKnobStatus: vi.fn(),
+  fetchCopperKnobPopular: vi.fn(),
 }));
 vi.mock("../../../features/statistics/api", () => ({ fetchRepertoireStatistics: vi.fn() }));
 vi.mock("../../../features/practice/api", () => ({
@@ -101,6 +105,8 @@ function renderSection(section: string) {
 describe("PersonalPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(fetchCopperKnobStatus).mockResolvedValue({ enabled: false });
+    vi.mocked(fetchCopperKnobPopular).mockResolvedValue({ data: [], skipped: 0 });
     vi.mocked(deleteChoreography).mockResolvedValue({ message: "Deleted" });
     vi.mocked(fetchPracticeSuggestions).mockResolvedValue([]);
     vi.mocked(fetchPracticeSettings).mockResolvedValue({ min_level_value: 0 });
@@ -711,6 +717,85 @@ describe("PersonalPage", () => {
   });
 
   describe("dashboard", () => {
+    it("shows popular dances without learned dances and loads more on intersection", async () => {
+      let intersect: IntersectionObserverCallback | undefined;
+      vi.stubGlobal(
+        "IntersectionObserver",
+        class {
+          constructor(callback: IntersectionObserverCallback) {
+            intersect = callback;
+          }
+          observe() {}
+          disconnect() {}
+        },
+      );
+      try {
+        mockLists([], []);
+        vi.mocked(fetchRepertoireStatistics).mockResolvedValue({ ...statistics, total: 0 });
+        vi.mocked(fetchCopperKnobStatus).mockResolvedValue({ enabled: true });
+        vi.mocked(fetchCopperKnobPopular).mockResolvedValue({
+          skipped: 1,
+          data: Array.from({ length: 14 }, (_, index) => ({
+            rank: index + 1,
+            ref: `REF${index}`,
+            title: `Popular ${index + 1}`,
+            choreographer: "A choreographer",
+            level: "Beginner",
+            music: "Song - Artist",
+            count: "32",
+            wall: "4",
+            url: `https://www.copperknob.co.uk/stepsheets/REF${index}/dance`,
+            matches: index === 0 ? [{ id: 8, name: "Existing dance" }] : [],
+          })),
+        });
+        renderSection("dashboard");
+        expect(await screen.findByText(/No learned dances yet/)).toBeInTheDocument();
+        expect(
+          await screen.findByRole("heading", { name: "Most popular on CopperKnob" }),
+        ).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "View Existing dance" })).toHaveAttribute(
+          "href",
+          "/choreographies/8",
+        );
+        const add = screen.getAllByRole("link", { name: "Add to collection" })[0];
+        expect(add).toHaveAttribute("href", "/choreographies/new?copperknobRef=REF1");
+        expect(add).toHaveAttribute("target", "_blank");
+        expect(screen.getAllByRole("link", { name: "View on CopperKnob" })).toHaveLength(12);
+        expect(screen.queryByText("Popular 13")).not.toBeInTheDocument();
+        await waitFor(() => expect(intersect).toBeDefined());
+        act(() =>
+          intersect?.(
+            [{ isIntersecting: true } as IntersectionObserverEntry],
+            {} as IntersectionObserver,
+          ),
+        );
+        expect(screen.getByText("Popular 13")).toBeInTheDocument();
+        expect(fetchCopperKnobPopular).toHaveBeenCalledOnce();
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+
+    it("hides popular dances without a configured key", async () => {
+      mockLists([], []);
+      renderSection("dashboard");
+      await waitFor(() => expect(fetchCopperKnobStatus).toHaveBeenCalled());
+      expect(fetchCopperKnobPopular).not.toHaveBeenCalled();
+      expect(
+        screen.queryByRole("heading", { name: "Most popular on CopperKnob" }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("reports an unavailable popular list", async () => {
+      mockLists([], []);
+      vi.mocked(fetchCopperKnobStatus).mockResolvedValue({ enabled: true });
+      vi.mocked(fetchCopperKnobPopular).mockRejectedValueOnce(new Error("unavailable"));
+      renderSection("dashboard");
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Could not load CopperKnob popular dances",
+      );
+    });
+
     it("shows the repertoire statistics and hides the dance search", async () => {
       mockLists([], []);
       renderSection("dashboard");

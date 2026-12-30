@@ -30,6 +30,7 @@ beforeEach(async () => {
   vi.resetAllMocks();
   vi.mocked(readApiKey).mockResolvedValue(null);
   await runQuery('DELETE FROM copperknob_requests');
+  await runQuery('DELETE FROM choreographies');
 });
 
 describe('CopperKnob API', () => {
@@ -206,6 +207,101 @@ describe('CopperKnob API', () => {
     );
     const invalid = await request(app).get('/api/url-check').query({ url });
     expect(invalid.body).toEqual({ ok: null, status: null, reason: 'invalid_response' });
+  });
+
+  it('returns popular dances with their original ranks and all exact reference matches', async () => {
+    vi.mocked(readApiKey).mockResolvedValue('test-popular-key');
+    const level = '(SELECT id FROM levels WHERE name = ?)';
+    const first = await runQuery(
+      `INSERT INTO choreographies (name, level_id, copperknob_ref) VALUES (?, ${level}, ?)`,
+      ['Existing one', 'BEGINNER', dance.ref],
+    );
+    const second = await runQuery(
+      `INSERT INTO choreographies (name, level_id, copperknob_ref) VALUES (?, ${level}, ?)`,
+      ['Existing two', 'BEGINNER', dance.ref],
+    );
+    await runQuery(`INSERT INTO choreographies (name, level_id) VALUES (?, ${level})`, [
+      dance.title,
+      'BEGINNER',
+    ]);
+    const other = { ...dance, ref: 'OTHER', url: 'https://www.copperknob.co.uk/stepsheets/OTHER' };
+    vi.mocked(requestApi).mockResolvedValue(
+      new Response(JSON.stringify({ data: [dance, null, { ...other, wall: 2 }] })),
+    );
+
+    const response = await request(app).get('/api/copperknob/most-popular');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      data: [
+        {
+          ...dance,
+          rank: 1,
+          matches: [
+            { id: first.id, name: 'Existing one' },
+            { id: second.id, name: 'Existing two' },
+          ],
+        },
+        { ...other, wall: '2', rank: 3, matches: [] },
+      ],
+      skipped: 1,
+    });
+    expect(requestApi).toHaveBeenCalledWith('test-popular-key', 'stepsheets/mostpopular');
+  });
+
+  it('accepts 99 popular results and reports unavailable API responses', async () => {
+    vi.mocked(readApiKey).mockResolvedValue('test-popular-limit-key');
+    vi.mocked(requestApi).mockResolvedValueOnce(
+      new Response(JSON.stringify({ data: Array.from({ length: 99 }, () => dance) })),
+    );
+    const response = await request(app).get('/api/copperknob/most-popular');
+    expect(response.status).toBe(200);
+    expect(response.body.data).toHaveLength(99);
+
+    vi.mocked(requestApi).mockResolvedValueOnce(new Response(null, { status: 429 }));
+    const limited = await request(app).get('/api/copperknob/most-popular');
+    expect(limited.status).toBe(429);
+    expect(limited.body).toEqual({ error: 'rate_limited' });
+  });
+
+  it('handles empty, invalid and disabled popular responses explicitly', async () => {
+    vi.mocked(readApiKey).mockResolvedValue('test-popular-validation-key');
+    vi.mocked(requestApi).mockResolvedValueOnce(new Response(JSON.stringify({ data: [] })));
+    const empty = await request(app).get('/api/copperknob/most-popular');
+    expect(empty.body).toEqual({ data: [], skipped: 0 });
+
+    vi.mocked(requestApi).mockResolvedValueOnce(
+      new Response(JSON.stringify({ data: Array.from({ length: 100 }, () => dance) })),
+    );
+    const invalid = await request(app).get('/api/copperknob/most-popular');
+    expect(invalid.status).toBe(503);
+    expect(invalid.body).toEqual({ error: 'invalid_response' });
+
+    vi.mocked(readApiKey).mockResolvedValue(null);
+    const disabled = await request(app).get('/api/copperknob/most-popular');
+    expect(disabled.status).toBe(503);
+    expect(disabled.body).toEqual({ error: 'disabled' });
+  });
+
+  it('looks up validated references for prefilling without accepting mismatched results', async () => {
+    vi.mocked(readApiKey).mockResolvedValue('test-prefill-key');
+    vi.mocked(requestApi).mockResolvedValueOnce(new Response(JSON.stringify({ data: dance })));
+    const found = await request(app).get('/api/copperknob/stepsheets/ABC123');
+    expect(found.status).toBe(200);
+    expect(found.body).toEqual({ data: dance });
+
+    const invalid = await request(app).get('/api/copperknob/stepsheets/not-valid');
+    expect(invalid.status).toBe(400);
+
+    vi.mocked(requestApi).mockResolvedValueOnce(new Response(null, { status: 404 }));
+    const missing = await request(app).get('/api/copperknob/stepsheets/ABC123');
+    expect(missing.status).toBe(404);
+
+    const other = { ...dance, ref: 'OTHER', url: 'https://www.copperknob.co.uk/stepsheets/OTHER' };
+    vi.mocked(requestApi).mockResolvedValueOnce(new Response(JSON.stringify({ data: other })));
+    const mismatch = await request(app).get('/api/copperknob/stepsheets/ABC123');
+    expect(mismatch.status).toBe(503);
+    expect(mismatch.body).toEqual({ error: 'invalid_response' });
   });
 
   it('enforces a shared rolling limit of 60 requests', async () => {

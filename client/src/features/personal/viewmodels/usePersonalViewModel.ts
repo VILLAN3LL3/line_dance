@@ -7,6 +7,7 @@ import { matchesName } from "../../../shared/utils/search";
 import {
   buildChoreographyEditPath,
   useChoreographyCardViewModel,
+  useCopperKnobPopular,
   useDeleteChoreographyMutation,
   useLearningStatusChoreographiesQuery,
 } from "../../choreographies";
@@ -28,6 +29,7 @@ export const usePersonalViewModel = () => {
   const cardViewModel = useChoreographyCardViewModel();
   const practice = usePracticeViewModel(query);
   const statistics = useRepertoireStatisticsViewModel();
+  const popular = useCopperKnobPopular(activeId === "dashboard");
   const sections = usePersonalSections();
 
   const queries = { wishlist, learned };
@@ -58,6 +60,7 @@ export const usePersonalViewModel = () => {
       cardViewModel,
       practice,
       statistics,
+      popular,
     },
     actions: {
       setQuery,

@@ -7,6 +7,8 @@ export {
   useLearningStatusChoreographiesQuery,
 } from "./viewmodels/useChoreographyQueries";
 export { useChoreographyCardViewModel } from "./viewmodels/useChoreographyCardViewModel";
+export { useCopperKnobPopular } from "./viewmodels/useCopperKnobPopular";
+export type { CopperKnobPopularViewModel } from "./viewmodels/useCopperKnobPopular";
 export type { ChoreographyCardViewModel } from "./viewmodels/useChoreographyCardViewModel";
 export { default as ChoreographyCreatePage } from "./views/ChoreographyCreatePage";
 export { default as ChoreographyDetailPage } from "./views/ChoreographyDetailPage";

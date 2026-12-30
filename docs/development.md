@@ -41,6 +41,10 @@ Raw OpenAPI spec: `http://localhost:3001/api/openapi.json`
 Its `data` array contains results with a verified reference and source URL; individual unavailable
 metadata fields are `null`. The `skipped` count reports results omitted because their identity or
 source could not be verified. Free-text fields are interpreted conservatively by the client.
+`GET /api/copperknob/most-popular` returns up to 99 entries with their original rank and all local
+matches by exact CopperKnob reference, plus a `skipped` count. The dashboard loads this list once
+and reveals it incrementally. `GET /api/copperknob/stepsheets/:ref` retrieves one verified entry
+for the new-choreography form; both endpoints share the integration's request limit.
 For CopperKnob stepsheet links, `GET /api/url-check` uses the API reference and returns
 `ok: null` with a `reason` when the check is disabled or temporarily unavailable.
 

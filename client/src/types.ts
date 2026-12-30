@@ -9,6 +9,8 @@ export type {
   ChoreographyWriteResponse,
   CopperKnobDance,
   CopperKnobSearchResult,
+  CopperKnobPopularResult,
+  CopperKnobPopularDance,
   DanceCourse,
   DanceGroup,
   DuplicateChoreography,

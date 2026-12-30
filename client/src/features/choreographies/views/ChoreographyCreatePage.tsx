@@ -1,12 +1,20 @@
 import React from "react";
 
-import { ErrorMessage } from "../../../shared/ui";
+import { ErrorMessage, LoadingState } from "../../../shared/ui";
+import type { ChoreographyFormData, CopperKnobDance } from "../../../types";
+import { useChoreographyCreatePrefill } from "../viewmodels/useChoreographyCreatePrefill";
 import { useChoreographyCreateViewModel } from "../viewmodels/useChoreographyCreateViewModel";
 import { DuplicateChoreographyWarning } from "./DuplicateChoreographyWarning";
 import { ChoreographyFormView } from "./form/ChoreographyFormView";
 
-const ChoreographyCreatePage: React.FC = () => {
-  const { state, actions } = useChoreographyCreateViewModel();
+function CreateForm({
+  initialData,
+  dance,
+}: {
+  initialData?: ChoreographyFormData;
+  dance?: CopperKnobDance;
+}) {
+  const { state, actions } = useChoreographyCreateViewModel({ initialData, dance });
 
   return (
     <>
@@ -24,6 +32,17 @@ const ChoreographyCreatePage: React.FC = () => {
         isLoading={state.isSaving}
         onCancel={actions.cancel}
       />
+    </>
+  );
+}
+
+const ChoreographyCreatePage: React.FC = () => {
+  const { state } = useChoreographyCreatePrefill();
+  if (state.loading) return <LoadingState message="Loading CopperKnob metadata..." />;
+  return (
+    <>
+      {state.error && <ErrorMessage message={state.error} />}
+      <CreateForm initialData={state.initialData} dance={state.dance} />
     </>
   );
 };

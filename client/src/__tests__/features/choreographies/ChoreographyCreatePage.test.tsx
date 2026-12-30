@@ -6,6 +6,8 @@ import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import {
   checkChoreographyDuplicates,
   createChoreography,
+  fetchCopperKnobDance,
+  fetchCopperKnobStatus,
   validateChoreography,
 } from "../../../features/choreographies/api";
 import ChoreographyCreatePage from "../../../features/choreographies/views/ChoreographyCreatePage";
@@ -33,6 +35,9 @@ vi.mock("../../../features/choreographies/api", () => ({
   checkChoreographyDuplicates: vi.fn(),
   createChoreography: vi.fn(),
   validateChoreography: vi.fn(),
+  fetchCopperKnobDance: vi.fn(),
+  fetchCopperKnobStatus: vi.fn(),
+  searchCopperKnob: vi.fn(),
 }));
 vi.mock("../../../features/metadata/api", () => ({
   getAuthors: vi.fn(),
@@ -52,6 +57,7 @@ function validationFailure(issues: { field: string; key: string }[]) {
 describe("ChoreographyCreatePage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(fetchCopperKnobStatus).mockResolvedValue({ enabled: true });
     vi.mocked(getLevels).mockResolvedValue([{ id: 1, name: "Beginner", value: 30 }]);
     vi.mocked(getAuthors).mockResolvedValue([]);
     vi.mocked(getChoreographyInfoCategories).mockResolvedValue([
@@ -67,6 +73,55 @@ describe("ChoreographyCreatePage", () => {
     vi.mocked(getStepFigures).mockResolvedValue([]);
     vi.mocked(createChoreography).mockResolvedValue({ id: 99, message: "created" });
     vi.mocked(validateChoreography).mockResolvedValue();
+  });
+
+  it("waits for CopperKnob data and levels before prefilling the new form", async () => {
+    let resolveDance!: (dance: Awaited<ReturnType<typeof fetchCopperKnobDance>>) => void;
+    vi.mocked(fetchCopperKnobDance).mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveDance = resolve;
+      }),
+    );
+    render(
+      <MemoryRouter initialEntries={["/choreographies/new?copperknobRef=ABC123"]}>
+        <ChoreographyCreatePage />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText("Loading CopperKnob metadata...")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Choreography Name *")).not.toBeInTheDocument();
+    await act(async () =>
+      resolveDance({
+        ref: "ABC123",
+        title: "Test dance",
+        choreographer: "Jane (USA) - April 2022",
+        count: "32",
+        wall: "4",
+        level: "Beginner Cha Cha",
+        music: "Song - Artist",
+        url: "https://www.copperknob.co.uk/stepsheets/ABC123/test",
+      }),
+    );
+    expect(await screen.findByLabelText("Choreography Name *")).toHaveValue("Test dance");
+    expect(screen.getByLabelText("Official Level *")).toHaveValue("Beginner");
+    expect(screen.getByText("Original CopperKnob metadata")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Choreography Name *"), {
+      target: { value: "My edited dance" },
+    });
+    expect(screen.getByLabelText("Choreography Name *")).toHaveValue("My edited dance");
+  });
+
+  it("allows manual entry when the CopperKnob lookup fails", async () => {
+    vi.mocked(fetchCopperKnobDance).mockRejectedValueOnce(new Error("unavailable"));
+    render(
+      <MemoryRouter initialEntries={["/choreographies/new?copperknobRef=ABC123"]}>
+        <ChoreographyCreatePage />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText(/Could not load CopperKnob metadata/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Choreography Name *"), {
+      target: { value: "Manual dance" },
+    });
+    expect(screen.getByLabelText("Choreography Name *")).toHaveValue("Manual dance");
   });
 
   async function renderAndSubmit(name = "River Dance") {

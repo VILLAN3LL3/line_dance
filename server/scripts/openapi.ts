@@ -165,6 +165,60 @@ export const openApiSpec = {
         },
       },
     },
+    '/api/copperknob/most-popular': {
+      get: {
+        tags: ['Metadata'],
+        summary: 'Get popular CopperKnob dances and exact local reference matches',
+        responses: {
+          200: {
+            description: 'Popular dances in their original rank order',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['data', 'skipped'],
+                  properties: {
+                    data: {
+                      type: 'array',
+                      maxItems: 99,
+                      items: { $ref: '#/components/schemas/CopperKnobPopularDance' },
+                    },
+                    skipped: { type: 'integer', minimum: 0 },
+                  },
+                },
+              },
+            },
+          },
+          429: { description: 'CopperKnob rate limit reached' },
+          503: { description: 'Integration disabled or temporarily unavailable' },
+        },
+      },
+    },
+    '/api/copperknob/stepsheets/{ref}': {
+      get: {
+        tags: ['Metadata'],
+        summary: 'Get CopperKnob metadata by reference',
+        parameters: [{ name: 'ref', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: {
+          200: {
+            description: 'Dance metadata',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['data'],
+                  properties: { data: { $ref: '#/components/schemas/CopperKnobDance' } },
+                },
+              },
+            },
+          },
+          400: { $ref: '#/components/responses/BadRequest' },
+          404: { description: 'Dance not found' },
+          429: { description: 'CopperKnob rate limit reached' },
+          503: { description: 'Integration disabled or temporarily unavailable' },
+        },
+      },
+    },
     '/api/choreographies/validate': {
       post: {
         tags: ['Choreographies'],
@@ -2182,6 +2236,26 @@ export const openApiSpec = {
           url: { type: 'string', format: 'uri' },
         },
         required: ['ref', 'title', 'choreographer', 'count', 'wall', 'level', 'music', 'url'],
+      },
+      CopperKnobPopularDance: {
+        allOf: [
+          { $ref: '#/components/schemas/CopperKnobDance' },
+          {
+            type: 'object',
+            required: ['rank', 'matches'],
+            properties: {
+              rank: { type: 'integer', minimum: 1 },
+              matches: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  required: ['id', 'name'],
+                  properties: { id: { type: 'integer' }, name: { type: 'string' } },
+                },
+              },
+            },
+          },
+        ],
       },
       ChoreographyValidationError: {
         type: 'object',

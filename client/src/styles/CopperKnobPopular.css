@@ -1,0 +1,119 @@
+.popular {
+  margin-top: 32px;
+}
+
+.popular__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.popular__header h3 {
+  margin: 4px 0 6px;
+  font-size: 24px;
+}
+
+.popular__header p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.popular__header .popular__eyebrow {
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.popular__source,
+.popular__level {
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-soft);
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.popular__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.popular__card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
+  overflow-wrap: anywhere;
+}
+
+.popular__card-heading,
+.popular__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.popular__rank {
+  color: var(--color-primary);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.popular__card h4,
+.popular__card p {
+  margin: 0;
+}
+
+.popular__card h4 {
+  font-size: 17px;
+}
+
+.popular__detail,
+.popular__meta {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.popular__music {
+  font-size: 14px;
+}
+
+.popular__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 13px;
+}
+
+.popular__primary {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.popular__more {
+  padding: 20px 0;
+  text-align: center;
+}

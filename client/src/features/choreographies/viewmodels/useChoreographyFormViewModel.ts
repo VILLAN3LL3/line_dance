@@ -48,6 +48,7 @@ import { useCopperKnobSearch } from "./useCopperKnobSearch";
 interface UseChoreographyFormViewModelOptions {
   initialData?: ChoreographyFormData;
   initialDataKey?: number;
+  initialCopperKnobDance?: CopperKnobDance;
   onSubmit: (data: ChoreographyFormData) => Promise<void>;
 }
 
@@ -58,6 +59,7 @@ const FORM_CHANGED_MESSAGE = "The form changed during validation. Please save ag
 export const useChoreographyFormViewModel = ({
   initialData,
   initialDataKey,
+  initialCopperKnobDance,
   onSubmit,
 }: UseChoreographyFormViewModelOptions) => {
   const [formData, setFormData] = useState<ChoreographyFormData>(() =>
@@ -89,7 +91,7 @@ export const useChoreographyFormViewModel = ({
   const stepSheetUrlCheck = useUrlCheck();
   const demoVideoUrlCheck = useUrlCheck();
   const tutorialVideoUrlCheck = useUrlCheck();
-  const copperKnob = useCopperKnobSearch();
+  const copperKnob = useCopperKnobSearch(initialCopperKnobDance);
 
   const reset = useCallback(
     (data?: ChoreographyFormData) => {
