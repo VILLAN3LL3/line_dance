@@ -10,6 +10,7 @@ import { openApiSpec } from './scripts/openapi.ts';
 import { createChoreographyRouter } from './routes/choreography-router.ts';
 import { createDanceGroupsRouter } from './routes/dance-groups-router.ts';
 import { prepareUrl, checkUrl } from './routes/url-check.ts';
+import { createCopperKnobRouter } from './routes/copperknob.ts';
 import { serverRoot } from './utils/server-paths.ts';
 
 const clientDistPath = path.resolve(serverRoot, '../client/dist');
@@ -37,6 +38,7 @@ export function createApp(): Express {
 
   app.use(createChoreographyRouter());
   app.use(createDanceGroupsRouter());
+  app.use('/api/copperknob', rateLimit({ windowMs: 60_000, limit: 120 }), createCopperKnobRouter());
 
   // Health check
   app.get('/api/health', (req, res) => {

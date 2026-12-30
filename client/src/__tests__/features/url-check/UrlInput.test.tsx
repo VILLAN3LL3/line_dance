@@ -118,6 +118,24 @@ describe("UrlInput — reachability check success", () => {
 // ---------------------------------------------------------------------------
 
 describe("UrlInput — reachability check failure", () => {
+  it("does not mark a skipped CopperKnob check as reachable or invalid", async () => {
+    mockCheckUrl.mockResolvedValueOnce({ ok: null, status: null, reason: "disabled" });
+    renderUrlInput("https://www.copperknob.co.uk/stepsheets/ABC123/dance");
+    fireEvent.blur(getInput());
+    await waitFor(() => expect(mockCheckUrl).toHaveBeenCalledOnce());
+    await waitFor(() => expect(screen.queryByLabelText("Checking URL")).toBeNull());
+    expect(screen.queryByLabelText("URL reachable")).toBeNull();
+    expect(screen.queryByLabelText("URL not reachable")).toBeNull();
+  });
+
+  it("reports a temporarily unavailable CopperKnob check without marking the link invalid", async () => {
+    mockCheckUrl.mockResolvedValueOnce({ ok: null, status: null, reason: "rate_limited" });
+    renderUrlInput("https://www.copperknob.co.uk/stepsheets/ABC123/dance");
+    fireEvent.blur(getInput());
+    expect(await screen.findByText("URL check temporarily unavailable")).toBeInTheDocument();
+    expect(screen.queryByLabelText("URL not reachable")).toBeNull();
+  });
+
   it("shows error indicator when the server responds with a non-ok status (e.g. 404)", async () => {
     mockCheckUrl.mockResolvedValueOnce({ ok: false, status: 404 });
     renderUrlInput("https://example.com/missing");

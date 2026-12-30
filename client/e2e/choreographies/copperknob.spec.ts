@@ -1,0 +1,51 @@
+import { expect, test } from "@playwright/test";
+
+test("imports a selected CopperKnob dance and preserves attribution", async ({ page }) => {
+  const name = `CopperKnob E2E ${Date.now()}`;
+  const url = "https://www.copperknob.co.uk/stepsheets/ABC123/example";
+  await page.route("**/api/copperknob/status", (route) =>
+    route.fulfill({ json: { enabled: true } }),
+  );
+  await page.route("**/api/copperknob/search?*", (route) =>
+    route.fulfill({
+      json: {
+        data: [
+          {
+            ref: "ABC123",
+            title: name,
+            choreographer: "Example Choreographer",
+            count: "32",
+            wall: "4",
+            level: "BEGINNER",
+            music: "Example Music",
+            url,
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto("/choreographies/new");
+  await page.getByLabel("Find a dance on CopperKnob").fill("Example");
+  await page.getByRole("button", { name: "Search CopperKnob" }).click();
+  await page.getByRole("button", { name: "Use dance" }).click();
+  await expect(page.getByLabel("Choreography Name *")).toHaveValue(name);
+  await expect(page.getByLabel("Official Level *")).toHaveValue("BEGINNER");
+  await page.getByRole("button", { name: "Save Choreography" }).click();
+  await expect(page).toHaveURL(/\?filters=/);
+  const card = page.locator(".choreography-card", { hasText: name });
+  await expect(card.getByRole("link", { name: "CopperKnob", exact: true })).toHaveAttribute(
+    "href",
+    url,
+  );
+});
+
+test("keeps the form usable without a CopperKnob key", async ({ page }) => {
+  const name = `Manual E2E ${Date.now()}`;
+  await page.goto("/choreographies/new");
+  await expect(page.getByLabel("Find a dance on CopperKnob")).toHaveCount(0);
+  await page.getByLabel("Choreography Name *").fill(name);
+  await page.getByLabel("Official Level *").selectOption({ label: "BEGINNER" });
+  await page.getByRole("button", { name: "Save Choreography" }).click();
+  await expect(page).toHaveURL(/\?filters=/);
+  await expect(page.locator(".choreography-card", { hasText: name })).toBeVisible();
+});

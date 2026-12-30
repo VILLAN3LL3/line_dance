@@ -5,6 +5,7 @@ import { normalizeLearningStatusChange } from '../learning-status/operations.ts'
 import type { LearningStatusChange } from '../learning-status/operations.ts';
 import { informationEntry } from './validation.ts';
 import type { ChoreographyWriteInput } from './validation.ts';
+import { stepSheetRefFromText } from '../copperknob/operations.ts';
 
 export type Information = { category: string; description: string };
 /** `undefined` keeps the stored personal level, `null` removes it, a name sets it. */
@@ -36,6 +37,8 @@ export function normalizeChoreographyInformation(
 export function prepareChoreography(input: ChoreographyWriteInput): {
   name: JsonValue | undefined;
   step_sheet_link: JsonValue;
+  copperknob_source_url: JsonValue;
+  copperknob_ref: string | null;
   demo_video_url: JsonValue;
   tutorial_video_url: JsonValue;
   count: JsonValue;
@@ -53,6 +56,7 @@ export function prepareChoreography(input: ChoreographyWriteInput): {
   const {
     name,
     step_sheet_link,
+    copperknob_source_url,
     demo_video_url,
     tutorial_video_url,
     count,
@@ -66,6 +70,8 @@ export function prepareChoreography(input: ChoreographyWriteInput): {
   return {
     name,
     step_sheet_link: step_sheet_link || null,
+    copperknob_source_url: copperknob_source_url || null,
+    copperknob_ref: stepSheetRefFromText(copperknob_source_url || step_sheet_link),
     demo_video_url: demo_video_url || null,
     tutorial_video_url: tutorial_video_url || null,
     count: count === '' ? null : (count ?? null),

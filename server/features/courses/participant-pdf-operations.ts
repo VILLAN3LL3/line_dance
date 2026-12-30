@@ -7,6 +7,7 @@ export type ParticipantPdfDanceRecord = {
   count: number | string | null;
   wall_count: number | string | null;
   step_sheet_link: string | null;
+  copperknob_source_url?: string | null;
   demo_video_url: string | null;
 };
 export type ParticipantPdfDanceInfo = ParticipantPdfDanceRecord & { authors: string[] };

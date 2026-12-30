@@ -11,8 +11,10 @@ A full-stack line dance management app. The frontend is React + TypeScript; the 
 - Search and manage choreographies, choreographers, and step figures.
 - Manage dance groups, courses, and sessions, including automatic repetitions.
 - Track learned dances and step figures, get 1-2-figure learning-path suggestions, and export course PDFs.
+- Optionally search CopperKnob to prefill choreography metadata and link to the original stepsheet.
 
 See the [user guide](docs/user-guide.md) for the available features and their behavior.
+For optional CopperKnob API key setup, see the [operations guide](docs/operations.md#optional-copperknob-integration).
 
 ## Quick start
 

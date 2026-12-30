@@ -3,6 +3,7 @@ import type {
   Choreography,
   ChoreographyFormData,
   ChoreographyWriteResponse,
+  CopperKnobDance,
   DuplicateChoreography,
   LearningStatus,
   PaginatedResponse,
@@ -10,6 +11,21 @@ import type {
 } from "../../types";
 
 const api = httpClient;
+
+export async function fetchCopperKnobStatus(): Promise<{ enabled: boolean }> {
+  const response = await api.get<{ enabled: boolean }>("/copperknob/status");
+  return response.data;
+}
+
+export async function searchCopperKnob(
+  query: string,
+  type: "all" | "title" | "music" | "choreographer",
+): Promise<CopperKnobDance[]> {
+  const response = await api.get<{ data: CopperKnobDance[] }>("/copperknob/search", {
+    params: { q: query, type },
+  });
+  return response.data.data;
+}
 
 export async function searchChoreographies(
   filters: SearchFilters,

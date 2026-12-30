@@ -23,7 +23,11 @@ export const useUrlCheck = () => {
     setStatus("checking");
     try {
       const result = await checkUrl(trimmed);
-      setStatus(result.ok ? "ok" : "error");
+      if (result.ok === null) {
+        setStatus(result.reason === "disabled" ? "idle" : "unavailable");
+      } else {
+        setStatus(result.ok ? "ok" : "error");
+      }
     } catch {
       setStatus("error");
     }

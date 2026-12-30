@@ -40,6 +40,44 @@ async function createChoreo(overrides: object = {}): Promise<{ id: number }> {
 // ---------------------------------------------------------------------------
 
 describe('GET /api/choreographies', () => {
+  it('retains the CopperKnob source when a choreography is edited', async () => {
+    const source = 'https://www.copperknob.co.uk/stepsheets/ABC123/example';
+    const { id } = await createChoreo({ copperknob_source_url: source });
+    const edit = await request(app)
+      .put(`/api/choreographies/${id}`)
+      .send({ name: 'Updated', level: 'Beginner' });
+    expect(edit.status).toBe(200);
+    const result = await request(app).get(`/api/choreographies/${id}`);
+    expect(result.body.copperknob_source_url).toBe(source);
+    expect(result.body.copperknob_ref).toBe('ABC123');
+  });
+
+  it('updates the stored reference when a manually entered step sheet changes', async () => {
+    const { id } = await createChoreo({
+      step_sheet_link: 'https://www.copperknob.co.uk/stepsheets/abc123/example',
+    });
+    expect((await request(app).get(`/api/choreographies/${id}`)).body.copperknob_ref).toBe(
+      'ABC123',
+    );
+    await request(app)
+      .put(`/api/choreographies/${id}`)
+      .send({ name: 'Updated', level: 'Beginner', step_sheet_link: 'https://example.com/sheet' });
+    expect(
+      (await request(app).get(`/api/choreographies/${id}`)).body.copperknob_ref,
+    ).toBeUndefined();
+  });
+
+  it('rejects a CopperKnob source pointing at a different site', async () => {
+    const result = await request(app)
+      .post('/api/choreographies')
+      .send({ name: 'Dance', level: 'Beginner', copperknob_source_url: 'https://example.com/' });
+    expect(result.status).toBe(400);
+    expect(result.body.issues).toContainEqual({
+      field: 'copperknob_source_url',
+      key: 'invalid_url',
+    });
+  });
+
   it('returns empty data array when no choreographies exist', async () => {
     const res = await request(app).get('/api/choreographies');
     expect(res.status).toBe(200);

@@ -2,6 +2,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import request from 'supertest';
 import express from 'express';
 import { checkUrl, prepareUrl } from '../../routes/url-check.ts';
+import { findByRef } from '../../features/copperknob/flow.ts';
+
+vi.mock('../../features/copperknob/flow.ts', () => ({ findByRef: vi.fn() }));
 
 // ---------------------------------------------------------------------------
 // Minimal test app
@@ -19,7 +22,7 @@ const mockFetch = vi.fn();
 vi.stubGlobal('fetch', mockFetch);
 
 beforeEach(() => {
-  vi.clearAllMocks();
+  vi.resetAllMocks();
 });
 
 // ---------------------------------------------------------------------------
@@ -94,14 +97,14 @@ describe('GET /api/url-check — HEAD 405 falls back to GET', () => {
 
     const res = await request(app)
       .get('/api/url-check')
-      .query({ url: 'https://www.copperknob.co.uk/stepsheets/CJ5VSPX/afire-with-desire' });
+      .query({ url: 'https://example.com/sheet' });
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ ok: true, status: 200 });
     expect(mockFetch).toHaveBeenCalledTimes(2);
     expect(mockFetch).toHaveBeenNthCalledWith(
       2,
-      'https://www.copperknob.co.uk/stepsheets/CJ5VSPX/afire-with-desire',
+      'https://example.com/sheet',
       expect.objectContaining({ method: 'GET' }),
     );
   });
@@ -112,9 +115,46 @@ describe('GET /api/url-check — HEAD 405 falls back to GET', () => {
 
     const res = await request(app)
       .get('/api/url-check')
-      .query({ url: 'https://www.copperknob.co.uk/stepsheets/INVALID' });
+      .query({ url: 'https://example.com/missing' });
 
     expect(res.body).toEqual({ ok: false, status: 404 });
+  });
+});
+
+describe('GET /api/url-check — CopperKnob', () => {
+  it('uses the API reference instead of requesting the website', async () => {
+    vi.mocked(findByRef).mockResolvedValueOnce({
+      value: {
+        ref: 'CJ5VSPX',
+        title: 'Dance',
+        choreographer: 'Author',
+        count: '32',
+        wall: '4',
+        level: 'Beginner',
+        music: 'Song',
+        url: 'https://www.copperknob.co.uk/stepsheets/CJ5VSPX/dance',
+      },
+    });
+    const res = await request(app)
+      .get('/api/url-check')
+      .query({ url: 'https://www.copperknob.co.uk/stepsheets/CJ5VSPX/dance' });
+    expect(res.body).toEqual({ ok: true, status: 200 });
+    expect(findByRef).toHaveBeenCalledWith('CJ5VSPX');
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['not_found', { ok: false, status: 404 }],
+    ['disabled', { ok: null, status: null, reason: 'disabled' }],
+    ['rate_limited', { ok: null, status: null, reason: 'rate_limited' }],
+    ['unavailable', { ok: null, status: null, reason: 'unavailable' }],
+  ] as const)('handles %s without contacting the website', async (error, expected) => {
+    vi.mocked(findByRef).mockResolvedValueOnce({ error });
+    const res = await request(app)
+      .get('/api/url-check')
+      .query({ url: 'https://www.copperknob.co.uk/stepsheets/INVALID' });
+    expect(res.body).toEqual(expected);
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 });
 

@@ -1,4 +1,5 @@
 import { allQuery, getQuery, runQuery, withTransaction } from '../scripts/db.ts';
+import { stepSheetRefFromText } from '../features/copperknob/operations.ts';
 
 type Migration = { id: string; up: () => Promise<void> };
 type NamedRow = { name: string };
@@ -1209,6 +1210,36 @@ const migrations: Migration[] = [
         `DELETE FROM personal_data.tags
          WHERE LOWER(TRIM(name)) = 'ai musik'
            AND id NOT IN (SELECT tag_id FROM personal_data.choreography_tags)`,
+        [],
+        dbName,
+      );
+    },
+  },
+  {
+    id: '026_add_copperknob_integration',
+    up: async () => {
+      await runQuery(
+        'ALTER TABLE choreographies ADD COLUMN copperknob_source_url TEXT',
+        [],
+        dbName,
+      );
+      await runQuery('ALTER TABLE choreographies ADD COLUMN copperknob_ref TEXT', [], dbName);
+      const dances = await allQuery<{ id: number; step_sheet_link: string | null }>(
+        'SELECT id, step_sheet_link FROM choreographies WHERE step_sheet_link IS NOT NULL',
+        [],
+        dbName,
+      );
+      await runSequential(dances, async (dance) => {
+        const ref = stepSheetRefFromText(dance.step_sheet_link);
+        if (ref) {
+          await runQuery('UPDATE choreographies SET copperknob_ref = ? WHERE id = ?', [
+            ref,
+            dance.id,
+          ]);
+        }
+      });
+      await runQuery(
+        'CREATE TABLE copperknob_requests (requested_at INTEGER NOT NULL)',
         [],
         dbName,
       );

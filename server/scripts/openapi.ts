@@ -88,8 +88,9 @@ export const openApiSpec = {
                 schema: {
                   type: 'object',
                   properties: {
-                    ok: { type: 'boolean' },
+                    ok: { type: 'boolean', nullable: true },
                     status: { type: 'integer', nullable: true },
+                    reason: { type: 'string', description: 'Why a CopperKnob check was skipped' },
                   },
                   required: ['ok', 'status'],
                 },
@@ -97,6 +98,64 @@ export const openApiSpec = {
             },
           },
           400: { $ref: '#/components/responses/BadRequest' },
+        },
+      },
+    },
+    '/api/copperknob/status': {
+      get: {
+        tags: ['Metadata'],
+        summary: 'Check whether CopperKnob integration is enabled',
+        responses: {
+          200: {
+            description: 'Integration status',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: { enabled: { type: 'boolean' } },
+                  required: ['enabled'],
+                },
+              },
+            },
+          },
+          429: { description: 'CopperKnob rate limit reached' },
+          503: { description: 'CopperKnob is temporarily unavailable' },
+        },
+      },
+    },
+    '/api/copperknob/search': {
+      get: {
+        tags: ['Metadata'],
+        summary: 'Search CopperKnob dance metadata',
+        parameters: [
+          { name: 'q', in: 'query', required: true, schema: { type: 'string', minLength: 1 } },
+          {
+            name: 'type',
+            in: 'query',
+            schema: { type: 'string', enum: ['all', 'title', 'music', 'choreographer'] },
+          },
+        ],
+        responses: {
+          200: {
+            description: 'Matching dances',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    data: {
+                      type: 'array',
+                      items: { $ref: '#/components/schemas/CopperKnobDance' },
+                    },
+                  },
+                  required: ['data'],
+                },
+              },
+            },
+          },
+          400: { $ref: '#/components/responses/BadRequest' },
+          429: { description: 'CopperKnob rate limit reached' },
+          503: { description: 'Integration disabled or temporarily unavailable' },
         },
       },
     },
@@ -2104,6 +2163,20 @@ export const openApiSpec = {
       },
     },
     schemas: {
+      CopperKnobDance: {
+        type: 'object',
+        properties: {
+          ref: { type: 'string' },
+          title: { type: 'string' },
+          choreographer: { type: 'string' },
+          count: { type: 'string' },
+          wall: { type: 'string' },
+          level: { type: 'string' },
+          music: { type: 'string' },
+          url: { type: 'string', format: 'uri' },
+        },
+        required: ['ref', 'title', 'choreographer', 'count', 'wall', 'level', 'music', 'url'],
+      },
       ChoreographyValidationError: {
         type: 'object',
         required: ['error', 'issues'],
@@ -2269,6 +2342,11 @@ export const openApiSpec = {
           id: { type: 'integer' },
           name: { type: 'string' },
           step_sheet_link: { type: 'string' },
+          copperknob_source_url: { type: 'string', format: 'uri' },
+          copperknob_ref: {
+            type: 'string',
+            description: 'CopperKnob reference derived from the URL',
+          },
           demo_video_url: { type: 'string' },
           tutorial_video_url: { type: 'string' },
           count: { type: 'integer' },
@@ -2344,6 +2422,7 @@ export const openApiSpec = {
         properties: {
           name: { type: 'string' },
           step_sheet_link: { type: 'string' },
+          copperknob_source_url: { type: 'string', format: 'uri' },
           demo_video_url: { type: 'string' },
           tutorial_video_url: { type: 'string' },
           count: { type: 'integer' },

@@ -3,6 +3,7 @@ import type { ChoreographyIssue } from '../../contracts/api.ts';
 import { jsonInput } from '../../utils/json-input.ts';
 import { isValidLearningStatusChange } from '../learning-status/operations.ts';
 import { getSongIssues } from './song-operations.ts';
+import { stepSheetRef } from '../copperknob/operations.ts';
 
 const value = jsonInput.optional();
 const writeInput = z
@@ -12,6 +13,7 @@ const writeInput = z
     personal_level: value,
     learning_status: value,
     step_sheet_link: value,
+    copperknob_source_url: value,
     demo_video_url: value,
     tutorial_video_url: value,
     count: value,
@@ -37,6 +39,16 @@ export type PreparedWriteRequest = WriteRequest<true> | { exception: TypeError |
 
 function getChoreographyLinkIssues(data: ChoreographyWriteInput): ChoreographyIssue[] {
   const issues: ChoreographyIssue[] = [];
+  const source = data.copperknob_source_url;
+  if (source !== undefined && source !== null && source !== '') {
+    try {
+      if (typeof source !== 'string') throw new TypeError('Invalid source');
+      const url = new URL(source);
+      if (url.protocol !== 'https:' || !stepSheetRef(url)) throw new TypeError('Invalid source');
+    } catch {
+      issues.push({ field: 'copperknob_source_url', key: 'invalid_url' });
+    }
+  }
   for (const field of ['step_sheet_link', 'demo_video_url', 'tutorial_video_url'] as const) {
     const value = data[field];
     if (value === undefined || value === null || value === '') continue;

@@ -54,6 +54,14 @@ export const ChoreographyCardContent: React.FC<ChoreographyCardContentProps> = (
   return (
     <>
       <ChoreographerNames key={choreography.id} authors={choreography.authors} />
+      {choreography.copperknob_source_url && (
+        <p>
+          Data from{" "}
+          <ExternalLink href={choreography.copperknob_source_url} onClick={onLinkClick}>
+            CopperKnob
+          </ExternalLink>
+        </p>
+      )}
 
       {isDetailMode && <ChoreographySongs songs={choreography.choreography_songs} />}
 

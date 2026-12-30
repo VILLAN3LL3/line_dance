@@ -10,7 +10,8 @@ const errors: Record<UrlValidationError, string> = {
   invalid_url: 'Invalid URL',
   url_not_allowed: 'URL not allowed',
 };
-type UrlCheckResponse = { ok: boolean; status: number | null } | { error: string };
+type UrlCheckResponse =
+  { ok: boolean | null; status: number | null; reason?: string } | { error: string };
 
 export const prepareUrl = prepareInput((req) => req.query.url, validateUrl);
 

@@ -107,6 +107,9 @@ export function buildChoreographyClipboardText(
 
   const sections: string[] = [
     title,
+    ...(choreography.copperknob_source_url
+      ? [`Source: CopperKnob — ${choreography.copperknob_source_url}`]
+      : []),
     "",
     `Level: ${choreography.official_level}`,
     ...(countWall ? [`Count / Wall: ${countWall}`] : []),

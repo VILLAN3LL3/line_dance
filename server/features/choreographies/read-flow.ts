@@ -32,6 +32,8 @@ const choreographyResponse = z.looseObject({
   learning_status: z.enum(learningStatuses).nullable(),
   learning_status_date: z.string().nullable(),
   step_sheet_link: optionalText,
+  copperknob_source_url: optionalText,
+  copperknob_ref: optionalText,
   demo_video_url: optionalText,
   tutorial_video_url: optionalText,
   count: optionalInteger,

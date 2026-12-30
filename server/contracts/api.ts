@@ -1,9 +1,22 @@
 export type LearningStatus = 'wishlist' | 'learned';
 
+export interface CopperKnobDance {
+  ref: string;
+  title: string;
+  choreographer: string;
+  count: string;
+  wall: string;
+  level: string;
+  music: string;
+  url: string;
+}
+
 export interface Choreography {
   id: number;
   name: string;
   step_sheet_link?: string;
+  copperknob_source_url?: string;
+  copperknob_ref?: string;
   demo_video_url?: string;
   tutorial_video_url?: string;
   count?: number;
@@ -30,6 +43,7 @@ export interface Choreography {
 export interface ChoreographyFormData {
   name: string;
   step_sheet_link?: string;
+  copperknob_source_url?: string;
   demo_video_url?: string;
   tutorial_video_url?: string;
   count?: number;

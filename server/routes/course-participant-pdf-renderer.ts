@@ -53,6 +53,7 @@ function danceDetails(dance: ParticipantPdfDance): string[] {
     dance.level,
     formatCountWall(dance.count, dance.wall_count),
     dance.authors.length > 0 ? dance.authors.join(', ') : null,
+    dance.copperknob_source_url ? 'Quelle: CopperKnob' : null,
   ].filter((line): line is string => Boolean(line));
 }
 
@@ -113,7 +114,11 @@ function renderDance(layout: Layout, dance: ParticipantPdfDance): void {
   doc.text(dance.name, left + cardPadding, top + cardPadding, { width: textWidth });
   doc.font('Helvetica').fontSize(10).fillColor(colors.muted);
   for (const line of danceDetails(dance)) {
-    doc.text(line, left + cardPadding, doc.y + 3, { width: textWidth });
+    const source = line === 'Quelle: CopperKnob' ? dance.copperknob_source_url : null;
+    doc.text(line, left + cardPadding, doc.y + 3, {
+      width: textWidth,
+      ...(source ? { link: source, underline: true } : {}),
+    });
   }
 
   const slotsX = left + width - cardPadding - 2 * qrSlotWidth;

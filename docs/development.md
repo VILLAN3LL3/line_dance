@@ -24,6 +24,8 @@ cd server && npm run dev
 cd client && npm run dev
 ```
 
+For optional CopperKnob setup, see the [operations guide](operations.md#optional-copperknob-integration).
+
 ### Git Hooks
 
 The pre-commit hook runs `prettier` on both packages. It is activated automatically after `npm install` in the root. The post-commit and post-merge hooks also deploy the local PM2 service; see the [operations guide](operations.md#auto-deploy-on-commit-and-pull).
@@ -33,6 +35,11 @@ The pre-commit hook runs `prettier` on both packages. It is activated automatica
 Interactive docs (Swagger UI): **`http://localhost:3001/api/docs`**
 
 Raw OpenAPI spec: `http://localhost:3001/api/openapi.json`
+
+`GET /api/copperknob/status` reports whether a valid key is available;
+`GET /api/copperknob/search?q=...&type=all|title|music|choreographer` searches dance metadata.
+For CopperKnob stepsheet links, `GET /api/url-check` uses the API reference and returns
+`ok: null` with a `reason` when the check is disabled or temporarily unavailable.
 
 `POST /api/choreographies/validate` validates choreography data without saving. It shares the
 create/update field rules and returns HTTP 400 with `issues` containing `{ field, key }` entries;

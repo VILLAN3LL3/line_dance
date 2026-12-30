@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { getFieldIssues } from "../../../shared/http/apiErrors";
-import type { ChoreographyFormData } from "../../../types";
+import type { ChoreographyFormData, CopperKnobDance } from "../../../types";
 import {
   useAuthorsQuery,
   useGenresQuery,
@@ -42,6 +42,8 @@ import {
   type SongField,
 } from "../model/choreography-songs";
 import { isDatalistInputType } from "../model/search-filters";
+import { applyCopperKnobDance } from "../model/copperknob";
+import { useCopperKnobSearch } from "./useCopperKnobSearch";
 
 interface UseChoreographyFormViewModelOptions {
   initialData?: ChoreographyFormData;
@@ -87,6 +89,7 @@ export const useChoreographyFormViewModel = ({
   const stepSheetUrlCheck = useUrlCheck();
   const demoVideoUrlCheck = useUrlCheck();
   const tutorialVideoUrlCheck = useUrlCheck();
+  const copperKnob = useCopperKnobSearch();
 
   const reset = useCallback(
     (data?: ChoreographyFormData) => {
@@ -225,6 +228,28 @@ export const useChoreographyFormViewModel = ({
     }));
   };
 
+  const applyCopperKnob = (dance: CopperKnobDance) => {
+    const updated = applyCopperKnobDance(formData, dance, levelsQuery.data ?? []);
+    const changedFields = new Set<string>(
+      (["name", "level", "count", "wall_count", "step_sheet_link"] as const).filter(
+        (field) => formData[field] !== updated[field],
+      ),
+    );
+    setFieldErrors((previous) =>
+      Object.fromEntries(
+        Object.entries(previous).filter(
+          ([field]) =>
+            !changedFields.has(field) &&
+            !(
+              formData.choreography_songs !== updated.choreography_songs &&
+              field.startsWith("choreography_songs.")
+            ),
+        ),
+      ),
+    );
+    edit((current) => applyCopperKnobDance(current, dance, levelsQuery.data ?? []));
+  };
+
   const submit = async () => {
     if (isValidating) return;
     const submittedVersion = editVersion.current;
@@ -284,6 +309,7 @@ export const useChoreographyFormViewModel = ({
         demoVideo: demoVideoUrlCheck,
         tutorialVideo: tutorialVideoUrlCheck,
       },
+      copperKnob,
     },
     actions: {
       selectTab: setActiveTab,
@@ -301,6 +327,7 @@ export const useChoreographyFormViewModel = ({
       removeSong,
       chooseFavoriteSong,
       changeSongAIMusic,
+      applyCopperKnob,
       reset,
       submit,
     },

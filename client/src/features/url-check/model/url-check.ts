@@ -1,4 +1,4 @@
-export type UrlCheckStatus = "idle" | "checking" | "ok" | "error";
+export type UrlCheckStatus = "idle" | "checking" | "ok" | "error" | "unavailable";
 
 export function isValidUrl(value: string): boolean {
   try {

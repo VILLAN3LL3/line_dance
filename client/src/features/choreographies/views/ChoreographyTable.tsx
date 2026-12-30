@@ -110,6 +110,19 @@ export const ChoreographyTable: React.FC<ChoreographyTableProps> = ({
                 >
                   <td className="name-cell">
                     <strong>{choreo.name}</strong>
+                    {choreo.copperknob_source_url && (
+                      <>
+                        {" "}
+                        <a
+                          href={choreo.copperknob_source_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(event) => event.stopPropagation()}
+                        >
+                          CopperKnob
+                        </a>
+                      </>
+                    )}
                   </td>
                   <td className="level-cell">
                     <ChoreographyLevelBadge choreography={choreo} />

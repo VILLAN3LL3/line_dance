@@ -146,6 +146,15 @@ const CourseDetailChoreographiesSection: React.FC<CourseDetailChoreographiesSect
                     <LevelBatch level="UNKNOWN" />
                   </div>
                 )}
+                {choreography?.copperknob_source_url && (
+                  <a
+                    href={choreography.copperknob_source_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Source: CopperKnob
+                  </a>
+                )}
                 <span
                   className="session-dance-status"
                   aria-label={

@@ -54,6 +54,9 @@ export const UrlInput: React.FC<UrlInputProps> = ({
           <AppIcon name="close" />
         </span>
       )}
+      {viewModel.state.status === "unavailable" && (
+        <span role="status">URL check temporarily unavailable</span>
+      )}
     </div>
   );
 };

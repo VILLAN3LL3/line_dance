@@ -60,6 +60,8 @@ CREATE TABLE IF NOT EXISTS choreographies (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL,
   step_sheet_link TEXT,
+  copperknob_source_url TEXT,
+  copperknob_ref TEXT,
   demo_video_url TEXT,
   tutorial_video_url TEXT,
   count INTEGER,
@@ -69,6 +71,10 @@ CREATE TABLE IF NOT EXISTS choreographies (
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (level_id) REFERENCES levels(id)
+);
+
+CREATE TABLE IF NOT EXISTS copperknob_requests (
+  requested_at INTEGER NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS genres (

@@ -40,6 +40,7 @@ export default defineConfig({
             CHOREOGRAPHY_DB_PATH: ":memory:",
             DANCE_GROUPS_DB_PATH: ":memory:",
             TAGS_DB_PATH: ":memory:",
+            COPPERKNOB_API_KEY_FILE: "../client/e2e/no-copperknob-api-key",
           },
           reuseExistingServer: false,
           timeout: 120_000,

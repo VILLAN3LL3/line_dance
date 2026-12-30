@@ -61,6 +61,14 @@ export const PracticeCardBack: React.FC<PracticeCardBackProps> = ({
 
   const content = (
     <>
+      {choreography.copperknob_source_url && (
+        <p>
+          Data from{" "}
+          <a href={choreography.copperknob_source_url} target="_blank" rel="noopener noreferrer">
+            CopperKnob
+          </a>
+        </p>
+      )}
       <p>
         <strong>Music:</strong> {defaultSong ? formatSongLabel(defaultSong) : "No song"}
       </p>

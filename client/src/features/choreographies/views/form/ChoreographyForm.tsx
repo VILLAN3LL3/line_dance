@@ -8,6 +8,7 @@ import { FORM_TABS, type ListField } from "../../model/choreography-form";
 import { ChoreographyLevelBadge } from "../ChoreographyLevelBadge";
 import { AdditionalInformationTab } from "./ChoreographyFormAdditionalInformationTab";
 import { SongsTab } from "./ChoreographyFormSongsTab";
+import { CopperKnobSearch } from "./CopperKnobSearch";
 import {
   BasicInformationTab,
   ChoreographersTab,
@@ -126,12 +127,19 @@ export const ChoreographyForm: React.FC<ChoreographyFormProps> = ({
         tabIndex={0}
       >
         {activeTab === "basic-information" && (
-          <BasicInformationTab
-            formData={formData}
-            levels={state.levels}
-            errors={fieldErrors}
-            onChange={handleFieldChange}
-          />
+          <>
+            <CopperKnobSearch
+              viewModel={state.copperKnob}
+              sourceUrl={formData.copperknob_source_url}
+              onSelect={actions.applyCopperKnob}
+            />
+            <BasicInformationTab
+              formData={formData}
+              levels={state.levels}
+              errors={fieldErrors}
+              onChange={handleFieldChange}
+            />
+          </>
         )}
 
         {activeTab === "choreographers" && <ChoreographersTab {...listFieldProps("authors")} />}

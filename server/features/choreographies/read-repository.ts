@@ -12,6 +12,8 @@ export type ChoreographyRow = {
   id: number;
   name: string;
   step_sheet_link: string | null;
+  copperknob_source_url: string | null;
+  copperknob_ref: string | null;
   demo_video_url: string | null;
   tutorial_video_url: string | null;
   count: number | string | null;

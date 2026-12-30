@@ -38,7 +38,7 @@ function placeholders(ids: number[]): string {
 export async function listDancesForPdf(ids: number[]): Promise<ParticipantPdfDanceRecord[]> {
   if (ids.length === 0) return [];
   return allQuery<ParticipantPdfDanceRecord>(
-    `SELECT c.id, c.name, l.name AS level, c.count, c.wall_count, c.step_sheet_link, c.demo_video_url
+    `SELECT c.id, c.name, l.name AS level, c.count, c.wall_count, c.step_sheet_link, c.copperknob_source_url, c.demo_video_url
      FROM choreographies c
      LEFT JOIN levels l ON l.id = c.level_id
      WHERE c.id IN (${placeholders(ids)})`,
