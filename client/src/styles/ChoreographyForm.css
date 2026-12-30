@@ -342,12 +342,7 @@ button.choreography-form-tab:focus-visible {
 
 .copperknob-search__result-level {
   margin-top: 2px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--color-surface-soft);
-  color: var(--color-primary);
-  font-size: 12px;
-  font-weight: 600;
+  white-space: normal;
 }
 
 .copperknob-search__hint {

@@ -29,14 +29,17 @@
   text-transform: uppercase;
 }
 
-.popular__source,
-.popular__level {
+.popular__source {
   padding: 4px 10px;
   border-radius: var(--radius-sm);
   background: var(--color-surface-soft);
   color: var(--color-primary);
   font-size: 12px;
   font-weight: 600;
+}
+
+.popular__level {
+  white-space: normal;
 }
 
 .popular__grid {
@@ -104,13 +107,24 @@
   font-size: 13px;
 }
 
+.popular__primary,
+.popular__source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .popular__primary {
-  padding: 8px 12px;
+  padding: 10px 16px;
   border-radius: var(--radius-sm);
-  background: var(--color-primary);
-  color: var(--color-surface);
+  font-size: 14px;
   font-weight: 600;
+  line-height: normal;
   text-decoration: none;
+  transition:
+    filter 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .popular__more {

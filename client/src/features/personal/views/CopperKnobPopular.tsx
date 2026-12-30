@@ -3,6 +3,7 @@ import "../../../styles/CopperKnobPopular.css";
 import { useEffect, useRef } from "react";
 
 import { observeIntersection } from "../../../shared/browser/intersection";
+import { AppIcon, LevelBatch } from "../../../shared/ui";
 import type { CopperKnobPopularViewModel } from "../../choreographies";
 
 function MoreDances({ onShowMore }: { onShowMore: () => void }) {
@@ -45,7 +46,7 @@ export function CopperKnobPopular({ viewModel }: { viewModel: CopperKnobPopularV
           <li className="popular__card" key={`${dance.rank}-${dance.ref}`}>
             <div className="popular__card-heading">
               <span className="popular__rank">#{dance.rank}</span>
-              {dance.level && <span className="popular__level">{dance.level}</span>}
+              {dance.level && <LevelBatch level={dance.level} className="popular__level" />}
             </div>
             <h4>{dance.title || "Untitled dance"}</h4>
             {dance.choreographer && <p className="popular__detail">{dance.choreographer}</p>}
@@ -58,26 +59,35 @@ export function CopperKnobPopular({ viewModel }: { viewModel: CopperKnobPopularV
               {dance.matches.length ? (
                 dance.matches.map((match) => (
                   <a
-                    className="popular__primary"
+                    className="btn-primary popular__primary"
                     key={match.id}
                     href={`/choreographies/${match.id}`}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`View dance: ${match.name} (ID ${match.id})`}
                   >
-                    View {match.name}
+                    <AppIcon name="view" />
+                    View dance{dance.matches.length > 1 ? ` #${match.id}` : ""}
                   </a>
                 ))
               ) : (
                 <a
-                  className="popular__primary"
+                  className="btn-primary popular__primary"
                   href={`/choreographies/new?copperknobRef=${encodeURIComponent(dance.ref)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
+                  <AppIcon name="plus" />
                   Add to collection
                 </a>
               )}
-              <a href={dance.url} target="_blank" rel="noopener noreferrer">
+              <a
+                className="popular__source-link"
+                href={dance.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <AppIcon name="step" />
                 View on CopperKnob
               </a>
             </div>

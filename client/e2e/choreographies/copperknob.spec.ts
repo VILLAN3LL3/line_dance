@@ -30,6 +30,8 @@ test("imports a selected CopperKnob dance and preserves attribution", async ({ p
   await page.getByRole("button", { name: "Search CopperKnob" }).click();
   const results = page.getByRole("list", { name: "CopperKnob search results" });
   await expect(results).toBeVisible();
+  await expect(results.locator(".level-badge")).toHaveClass(/level-color-beginner-base/);
+  await expect(results.locator(".level-badge")).toHaveCSS("background-color", "rgb(207, 227, 247)");
   await page.getByLabel("Find a dance on CopperKnob").press("Escape");
   await expect(results).not.toBeVisible();
   await page.getByLabel("Find a dance on CopperKnob").click();
@@ -83,17 +85,46 @@ test("opens a popular dance in a prefilled new tab", async ({ page, context }) =
     route.fulfill({ json: { enabled: true } }),
   );
   await context.route("**/api/copperknob/most-popular", (route) =>
-    route.fulfill({ json: { data: [{ ...dance, rank: 1, matches: [] }], skipped: 0 } }),
+    route.fulfill({
+      json: {
+        data: [
+          { ...dance, rank: 1, matches: [] },
+          {
+            ...dance,
+            ref: "EXISTING",
+            title: "Existing dance",
+            rank: 2,
+            matches: [{ id: 8, name: "A very long dance name" }],
+          },
+        ],
+        skipped: 0,
+      },
+    }),
   );
   await context.route("**/api/copperknob/stepsheets/ABC123", (route) =>
     route.fulfill({ json: { data: dance } }),
   );
   await page.goto("/personal/dashboard");
   const card = page.locator(".popular__card", { hasText: dance.title });
+  await expect(card.locator(".level-badge")).toHaveClass(/level-color-beginner-base/);
+  await expect(card.locator(".level-badge")).toHaveCSS("background-color", "rgb(207, 227, 247)");
+  await expect(card.getByRole("link", { name: "Add to collection" })).toHaveCSS(
+    "background-image",
+    /linear-gradient/,
+  );
   await expect(card.getByRole("link", { name: "View on CopperKnob" })).toHaveAttribute(
     "href",
     dance.url,
   );
+  await expect(card.getByRole("link", { name: "View on CopperKnob" }).locator("svg")).toHaveClass(
+    /lucide-footprints/,
+  );
+  const existing = page.locator(".popular__card", { hasText: "Existing dance" });
+  const internalLink = existing.getByRole("link", {
+    name: "View dance: A very long dance name (ID 8)",
+  });
+  await expect(internalLink).toHaveText("View dance");
+  await expect(internalLink.locator("svg")).toHaveClass(/lucide-eye/);
   const popupPromise = page.waitForEvent("popup");
   await card.getByRole("link", { name: "Add to collection" }).click();
   const popup = await popupPromise;

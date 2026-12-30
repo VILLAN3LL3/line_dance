@@ -745,7 +745,15 @@ describe("PersonalPage", () => {
             count: "32",
             wall: "4",
             url: `https://www.copperknob.co.uk/stepsheets/REF${index}/dance`,
-            matches: index === 0 ? [{ id: 8, name: "Existing dance" }] : [],
+            matches:
+              index === 0
+                ? [
+                    { id: 8, name: "A very long existing choreography name" },
+                    { id: 9, name: "Another existing choreography" },
+                  ]
+                : index === 1
+                  ? [{ id: 10, name: "Single match" }]
+                  : [],
           })),
         });
         renderSection("dashboard");
@@ -753,13 +761,28 @@ describe("PersonalPage", () => {
         expect(
           await screen.findByRole("heading", { name: "Most popular on CopperKnob" }),
         ).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: "View Existing dance" })).toHaveAttribute(
-          "href",
-          "/choreographies/8",
+        const firstMatch = screen.getByRole("link", {
+          name: "View dance: A very long existing choreography name (ID 8)",
+        });
+        const secondMatch = screen.getByRole("link", {
+          name: "View dance: Another existing choreography (ID 9)",
+        });
+        expect(firstMatch).toHaveAttribute("href", "/choreographies/8");
+        expect(firstMatch).toHaveTextContent("View dance #8");
+        expect(firstMatch).not.toHaveTextContent("A very long existing choreography name");
+        expect(firstMatch).toHaveClass("btn-primary");
+        expect(secondMatch).toHaveAttribute("href", "/choreographies/9");
+        expect(secondMatch).toHaveTextContent("View dance #9");
+        expect(
+          screen.getByRole("link", { name: "View dance: Single match (ID 10)" }),
+        ).toHaveTextContent("View dance");
+        expect(screen.getAllByText("Beginner")[0].closest(".level-badge")).toHaveClass(
+          "level-color-beginner-base",
         );
         const add = screen.getAllByRole("link", { name: "Add to collection" })[0];
-        expect(add).toHaveAttribute("href", "/choreographies/new?copperknobRef=REF1");
+        expect(add).toHaveAttribute("href", "/choreographies/new?copperknobRef=REF2");
         expect(add).toHaveAttribute("target", "_blank");
+        expect(add).toHaveClass("btn-primary");
         expect(screen.getAllByRole("link", { name: "View on CopperKnob" })).toHaveLength(12);
         expect(screen.queryByText("Popular 13")).not.toBeInTheDocument();
         await waitFor(() => expect(intersect).toBeDefined());

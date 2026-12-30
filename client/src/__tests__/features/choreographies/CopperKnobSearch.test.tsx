@@ -90,6 +90,9 @@ describe("CopperKnob search", () => {
     render(<CopperKnobSearch viewModel={viewModel} onSelect={onSelect} />);
     expect(screen.getByRole("list", { name: "CopperKnob search results" })).toBeVisible();
     expect(screen.getByRole("button", { name: /Example.*Jane/ })).toBeVisible();
+    expect(screen.getByText("Beginner").closest(".level-badge")).toHaveClass(
+      "level-color-beginner-base",
+    );
     expect(screen.getByRole("status")).toHaveTextContent("1 result(s)");
     fireEvent.keyDown(screen.getByLabelText("Find a dance on CopperKnob"), { key: "Enter" });
     expect(viewModel.actions.search).toHaveBeenCalledOnce();

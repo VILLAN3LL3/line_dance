@@ -1,6 +1,6 @@
 import React from "react";
 
-import { AppIcon } from "../../../../shared/ui";
+import { AppIcon, LevelBatch } from "../../../../shared/ui";
 import type { CopperKnobDance } from "../../../../types";
 import type { CopperKnobSearchViewModel } from "../../viewmodels/useCopperKnobSearch";
 
@@ -147,7 +147,10 @@ export const CopperKnobSearch: React.FC<CopperKnobSearchProps> = ({
                         </span>
                       )}
                       {dance.level && (
-                        <span className="copperknob-search__result-level">{dance.level}</span>
+                        <LevelBatch
+                          level={dance.level}
+                          className="copperknob-search__result-level"
+                        />
                       )}
                     </button>
                   </li>
