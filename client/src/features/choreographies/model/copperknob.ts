@@ -31,15 +31,25 @@ function musicFields(value: string | null): { title: string; artist: string } | 
   return { title, artist };
 }
 
+function matchingLevel(value: string | null, levels: { name: string }[]): string | undefined {
+  const words = value?.trim().split(/\s+/).filter(Boolean).slice(0, 2) ?? [];
+  if (!words.length) return undefined;
+  for (const candidate of [words.join(" "), words[0]]) {
+    const level = levels.find(
+      (item) => item.name.trim().replace(/\s+/g, " ").toLowerCase() === candidate.toLowerCase(),
+    );
+    if (level) return level.name;
+  }
+  return undefined;
+}
+
 export function applyCopperKnobDance(
   form: ChoreographyFormData,
   dance: CopperKnobDance,
   levels: { name: string }[],
 ): ChoreographyFormData {
   if (form.copperknob_source_url && form.copperknob_source_url !== dance.url) return form;
-  const level = levels.find(
-    (item) => item.name.toLowerCase() === dance.level?.trim().toLowerCase(),
-  );
+  const level = matchingLevel(dance.level, levels);
   const songs = form.choreography_songs ?? [];
   const music = musicFields(dance.music);
   const canAddSong = !songs.some(songHasContent) && music;
@@ -50,7 +60,7 @@ export function applyCopperKnobDance(
   return {
     ...form,
     name: form.name.trim() ? form.name : dance.title?.trim() || form.name,
-    level: form.level || level?.name || "",
+    level: form.level || level || "",
     count: form.count ?? positiveInteger(dance.count),
     wall_count: form.wall_count ?? positiveInteger(dance.wall),
     creation_year: form.creation_year ?? (date ? Number(date[1]) : undefined),

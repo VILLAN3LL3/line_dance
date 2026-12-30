@@ -38,7 +38,14 @@ describe("CopperKnob search", () => {
     act(() => result.current.actions.search());
     await waitFor(() => expect(result.current.state.results).toEqual([dance]));
     expect(result.current.state.skipped).toBe(2);
+    expect(result.current.state.resultsOpen).toBe(true);
     expect(searchCopperKnob).toHaveBeenCalledWith("Example", "all");
+    act(() => result.current.actions.closeResults());
+    expect(result.current.state.resultsOpen).toBe(false);
+    act(() => result.current.actions.openResults());
+    expect(result.current.state.resultsOpen).toBe(true);
+    act(() => result.current.actions.setQuery("new query"));
+    expect(result.current.state.resultsOpen).toBe(false);
   });
 
   it("reports failed searches and hides the feature when disabled", async () => {
@@ -55,7 +62,7 @@ describe("CopperKnob search", () => {
     expect(disabled.result.current.state.enabled).toBe(false);
   });
 
-  it("lets a user select a result and shows its original link", () => {
+  it("shows a selectable result in the dropdown and handles keyboard controls", () => {
     const onSelect = vi.fn();
     const viewModel = {
       state: {
@@ -66,16 +73,29 @@ describe("CopperKnob search", () => {
         results: [dance],
         skipped: 1,
         selected: null,
+        resultsOpen: true,
         searched: true,
         isSearching: false,
         error: false,
       },
-      actions: { setQuery: vi.fn(), setType: vi.fn(), search: vi.fn(), select: vi.fn() },
+      actions: {
+        setQuery: vi.fn(),
+        setType: vi.fn(),
+        search: vi.fn(),
+        select: vi.fn(),
+        openResults: vi.fn(),
+        closeResults: vi.fn(),
+      },
     };
     render(<CopperKnobSearch viewModel={viewModel} onSelect={onSelect} />);
-    expect(screen.getByRole("link", { name: /CopperKnob/ })).toHaveAttribute("href", dance.url);
+    expect(screen.getByRole("list", { name: "CopperKnob search results" })).toBeVisible();
+    expect(screen.getByRole("button", { name: /Example.*Jane/ })).toBeVisible();
     expect(screen.getByRole("status")).toHaveTextContent("1 result(s)");
-    fireEvent.click(screen.getByRole("button", { name: "Use dance" }));
+    fireEvent.keyDown(screen.getByLabelText("Find a dance on CopperKnob"), { key: "Enter" });
+    expect(viewModel.actions.search).toHaveBeenCalledOnce();
+    fireEvent.keyDown(screen.getByLabelText("Find a dance on CopperKnob"), { key: "Escape" });
+    expect(viewModel.actions.closeResults).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole("button", { name: /Example.*Jane/ }));
     expect(viewModel.actions.select).toHaveBeenCalledWith(dance);
     expect(onSelect).toHaveBeenCalledWith(dance);
   });
@@ -90,15 +110,26 @@ describe("CopperKnob search", () => {
         results: [dance],
         skipped: 0,
         selected: { ...dance, wall: null },
+        resultsOpen: false,
         searched: true,
         isSearching: false,
         error: false,
       },
-      actions: { setQuery: vi.fn(), setType: vi.fn(), search: vi.fn(), select: vi.fn() },
+      actions: {
+        setQuery: vi.fn(),
+        setType: vi.fn(),
+        search: vi.fn(),
+        select: vi.fn(),
+        openResults: vi.fn(),
+        closeResults: vi.fn(),
+      },
     };
     render(<CopperKnobSearch viewModel={viewModel} sourceUrl={dance.url} onSelect={vi.fn()} />);
     expect(screen.getByText(/fields that could not be recognized/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "CopperKnob" })).toHaveAttribute("href", dance.url);
+    expect(screen.getByText("Jane")).not.toBeVisible();
+    fireEvent.click(screen.getByText("Original CopperKnob metadata"));
     expect(screen.getByText("Unavailable")).toBeInTheDocument();
-    expect(screen.getByText("Jane")).toBeInTheDocument();
+    expect(screen.getByText("Jane")).toBeVisible();
   });
 });

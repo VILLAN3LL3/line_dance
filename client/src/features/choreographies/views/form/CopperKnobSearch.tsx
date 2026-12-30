@@ -1,5 +1,6 @@
 import React from "react";
 
+import { AppIcon } from "../../../../shared/ui";
 import type { CopperKnobDance } from "../../../../types";
 import type { CopperKnobSearchViewModel } from "../../viewmodels/useCopperKnobSearch";
 
@@ -15,54 +16,158 @@ export const CopperKnobSearch: React.FC<CopperKnobSearchProps> = ({
   onSelect,
 }) => {
   const { state, actions } = viewModel;
+  const searchInputRef = React.useRef<HTMLInputElement>(null);
   if (sourceUrl) {
     const selected = state.selected?.url === sourceUrl ? state.selected : null;
     return (
-      <>
-        <p>
-          Data from <a href={sourceUrl}>CopperKnob</a>. Review imported values; fields that could
-          not be recognized were left unchanged.
-        </p>
+      <section className="copperknob-import" aria-label="CopperKnob import">
+        <div className="copperknob-import__header">
+          <span className="copperknob-import__icon">
+            <AppIcon name="info" />
+          </span>
+          <div>
+            <p className="copperknob-import__title">
+              Data from <a href={sourceUrl}>CopperKnob</a>
+            </p>
+            <p className="copperknob-import__hint">
+              Review imported values; fields that could not be recognized were left unchanged.
+            </p>
+          </div>
+        </div>
         {selected && (
-          <details>
-            <summary>Original CopperKnob metadata</summary>
-            <dl>
-              <dt>Title</dt>
-              <dd>{selected.title ?? "Unavailable"}</dd>
-              <dt>Choreographers and date</dt>
-              <dd>{selected.choreographer ?? "Unavailable"}</dd>
-              <dt>Count</dt>
-              <dd>{selected.count ?? "Unavailable"}</dd>
-              <dt>Walls</dt>
-              <dd>{selected.wall ?? "Unavailable"}</dd>
-              <dt>Level</dt>
-              <dd>{selected.level ?? "Unavailable"}</dd>
-              <dt>Music</dt>
-              <dd>{selected.music ?? "Unavailable"}</dd>
+          <details className="copperknob-import__details">
+            <summary>
+              Original CopperKnob metadata
+              <AppIcon name="down" />
+            </summary>
+            <dl className="copperknob-import__metadata">
+              <div className="copperknob-import__metadata-wide">
+                <dt>Title</dt>
+                <dd>{selected.title ?? "Unavailable"}</dd>
+              </div>
+              <div className="copperknob-import__metadata-wide">
+                <dt>Choreographers and date</dt>
+                <dd>{selected.choreographer ?? "Unavailable"}</dd>
+              </div>
+              <div>
+                <dt>Count</dt>
+                <dd>{selected.count ?? "Unavailable"}</dd>
+              </div>
+              <div>
+                <dt>Walls</dt>
+                <dd>{selected.wall ?? "Unavailable"}</dd>
+              </div>
+              <div>
+                <dt>Level</dt>
+                <dd>{selected.level ?? "Unavailable"}</dd>
+              </div>
+              <div className="copperknob-import__metadata-wide">
+                <dt>Music</dt>
+                <dd>{selected.music ?? "Unavailable"}</dd>
+              </div>
             </dl>
           </details>
         )}
-      </>
+      </section>
     );
   }
   if (state.statusError) return <p role="status">CopperKnob is temporarily unavailable.</p>;
   if (!state.enabled) return null;
+  const showResults = state.resultsOpen && state.results.length > 0;
   return (
-    <section aria-label="CopperKnob search">
-      <label htmlFor="copperknob-search">Find a dance on CopperKnob</label>
-      <input
-        id="copperknob-search"
-        value={state.query}
-        onChange={(event) => actions.setQuery(event.target.value)}
-        placeholder="Title, choreographer or music"
-      />
-      <button
-        type="button"
-        onClick={actions.search}
-        disabled={!state.query.trim() || state.isSearching}
-      >
-        {state.isSearching ? "Searching..." : "Search CopperKnob"}
-      </button>
+    <section
+      className="copperknob-search"
+      aria-label="CopperKnob search"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) actions.closeResults();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && showResults) {
+          event.preventDefault();
+          event.stopPropagation();
+          searchInputRef.current?.focus();
+          actions.closeResults();
+        }
+      }}
+    >
+      <label className="copperknob-search__label" htmlFor="copperknob-search">
+        Find a dance on CopperKnob
+      </label>
+      <div className="copperknob-search__controls">
+        <div className="copperknob-search__field">
+          <div className="copperknob-search__input-wrap">
+            <AppIcon name="search" />
+            <input
+              id="copperknob-search"
+              ref={searchInputRef}
+              type="search"
+              value={state.query}
+              onChange={(event) => actions.setQuery(event.target.value)}
+              onFocus={actions.openResults}
+              onClick={actions.openResults}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  if (state.query.trim() && !state.isSearching) actions.search();
+                }
+              }}
+              placeholder="Title, choreographer or music"
+              autoComplete="off"
+            />
+          </div>
+          {showResults && (
+            <div className="copperknob-search__dropdown">
+              <div className="copperknob-search__dropdown-heading" aria-live="polite">
+                {state.results.length} {state.results.length === 1 ? "result" : "results"}
+                <span>Select a dance to import</span>
+              </div>
+              <ul className="copperknob-search__results" aria-label="CopperKnob search results">
+                {state.results.map((dance) => (
+                  <li key={dance.ref}>
+                    <button
+                      type="button"
+                      className="copperknob-search__result"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => {
+                        actions.select(dance);
+                        onSelect(dance);
+                      }}
+                    >
+                      <span className="copperknob-search__result-title">
+                        {dance.title || `Untitled (${dance.ref})`}
+                      </span>
+                      {dance.choreographer && (
+                        <span className="copperknob-search__result-detail">
+                          <AppIcon name="choreographers" /> {dance.choreographer}
+                        </span>
+                      )}
+                      {dance.music && (
+                        <span className="copperknob-search__result-detail">
+                          <AppIcon name="music" /> {dance.music}
+                        </span>
+                      )}
+                      {dance.level && (
+                        <span className="copperknob-search__result-level">{dance.level}</span>
+                      )}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+        <button
+          type="button"
+          className="btn-primary copperknob-search__submit"
+          onClick={() => {
+            searchInputRef.current?.focus();
+            actions.search();
+          }}
+          disabled={!state.query.trim() || state.isSearching}
+        >
+          {state.isSearching ? "Searching..." : "Search CopperKnob"}
+        </button>
+      </div>
       {state.error && <p role="alert">CopperKnob search is temporarily unavailable.</p>}
       {state.skipped > 0 && (
         <p role="status">
@@ -72,33 +177,7 @@ export const CopperKnobSearch: React.FC<CopperKnobSearchProps> = ({
       {state.searched && state.results.length === 0 && (
         <p>{state.skipped ? "No usable dances found." : "No dances found."}</p>
       )}
-      {state.results.length > 0 && (
-        <ul>
-          {state.results.map((dance) => (
-            <li key={dance.ref}>
-              <a href={dance.url} target="_blank" rel="noopener noreferrer">
-                {dance.title || `Untitled (${dance.ref})`} — CopperKnob
-              </a>
-              {" · "}
-              {dance.choreographer}
-              {" · "}
-              {dance.level}
-              {" · "}
-              {dance.music}{" "}
-              <button
-                type="button"
-                onClick={() => {
-                  actions.select(dance);
-                  onSelect(dance);
-                }}
-              >
-                Use dance
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <p>
+      <p className="copperknob-search__hint">
         Existing values are kept. Unrecognized or ambiguous fields must be entered manually; review
         imported values before saving.
       </p>

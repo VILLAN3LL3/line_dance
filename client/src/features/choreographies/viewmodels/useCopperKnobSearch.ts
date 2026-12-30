@@ -12,6 +12,7 @@ export function useCopperKnobSearch() {
   const [query, setQuery] = useState("");
   const [type, setType] = useState<SearchType>("all");
   const [selected, setSelected] = useState<CopperKnobDance | null>(null);
+  const [resultsOpen, setResultsOpen] = useState(false);
   const queryClient = useQueryClient();
   const status = useQuery({ queryKey: statusKey, queryFn: () => fetchCopperKnobStatus() });
   const search = useMutation({
@@ -32,14 +33,18 @@ export function useCopperKnobSearch() {
       results: search.data?.data ?? [],
       skipped: search.data?.skipped ?? 0,
       selected,
+      resultsOpen,
       searched: search.isSuccess,
       isSearching: search.isPending,
       error: search.isError && getApiErrorMessage(search.error) !== "disabled",
     },
     actions: {
       select: setSelected,
+      openResults: () => setResultsOpen(true),
+      closeResults: () => setResultsOpen(false),
       setQuery: (value: string) => {
         setQuery(value);
+        setResultsOpen(false);
         search.reset();
       },
       setType: (value: SearchType) => {
@@ -47,7 +52,10 @@ export function useCopperKnobSearch() {
         search.reset();
       },
       search: () => {
-        if (query.trim()) search.mutate({ query: query.trim(), type });
+        if (query.trim()) {
+          setResultsOpen(true);
+          search.mutate({ query: query.trim(), type });
+        }
       },
     },
   };

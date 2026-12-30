@@ -17,7 +17,7 @@ test("imports a selected CopperKnob dance and preserves attribution", async ({ p
             choreographer: "Example Choreographer (USA) & Another Dancer (DK) - Juin 2022",
             count: "32",
             wall: "4",
-            level: "BEGINNER",
+            level: "Beginner Cha Cha",
             music: "Example Music - Example Artist : (iTunes)",
             url,
           },
@@ -28,10 +28,23 @@ test("imports a selected CopperKnob dance and preserves attribution", async ({ p
   await page.goto("/choreographies/new");
   await page.getByLabel("Find a dance on CopperKnob").fill("Example");
   await page.getByRole("button", { name: "Search CopperKnob" }).click();
-  await page.getByRole("button", { name: "Use dance" }).click();
+  const results = page.getByRole("list", { name: "CopperKnob search results" });
+  await expect(results).toBeVisible();
+  await page.getByLabel("Find a dance on CopperKnob").press("Escape");
+  await expect(results).not.toBeVisible();
+  await page.getByLabel("Find a dance on CopperKnob").click();
+  const result = results.getByRole("button", { name: new RegExp(name) });
+  await page.getByLabel("Find a dance on CopperKnob").press("Tab");
+  await expect(result).toBeFocused();
+  await result.press("Escape");
+  await expect(page.getByLabel("Find a dance on CopperKnob")).toBeFocused();
+  await page.getByLabel("Find a dance on CopperKnob").click();
+  await result.click();
   await expect(page.getByLabel("Choreography Name *")).toHaveValue(name);
   await expect(page.getByLabel("Official Level *")).toHaveValue("BEGINNER");
   await expect(page.getByLabel("Year Created")).toHaveValue("2022");
+  await page.getByText("Original CopperKnob metadata").click();
+  await expect(page.getByText("Beginner Cha Cha", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Save Choreography" }).click();
   await expect(page).toHaveURL(/\?filters=/);
   const card = page.locator(".choreography-card", { hasText: name });

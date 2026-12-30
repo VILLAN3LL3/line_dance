@@ -60,6 +60,35 @@ describe("CopperKnob import", () => {
     expect(result.choreography_songs).toEqual(form.choreography_songs);
   });
 
+  it("matches the first two level words before falling back to the first", () => {
+    const levels = [{ name: "HIGH" }, { name: "HIGH INTERMEDIATE" }, { name: "INTERMEDIATE" }];
+    expect(
+      applyCopperKnobDance(empty, { ...dance, level: "  High   Intermediate Cha Cha" }, levels)
+        .level,
+    ).toBe("HIGH INTERMEDIATE");
+    expect(applyCopperKnobDance(empty, { ...dance, level: "High Unknown" }, levels).level).toBe(
+      "HIGH",
+    );
+    expect(
+      applyCopperKnobDance(empty, { ...dance, level: "Intermediate Cha Cha" }, levels).level,
+    ).toBe("INTERMEDIATE");
+  });
+
+  it("leaves unrecognized or existing levels unchanged", () => {
+    const levels = [{ name: "HIGH INTERMEDIATE" }];
+    expect(
+      applyCopperKnobDance(empty, { ...dance, level: "Intermédiaire Confirmé Cha Cha" }, levels)
+        .level,
+    ).toBe("");
+    expect(
+      applyCopperKnobDance(
+        { ...empty, level: "Existing" },
+        { ...dance, level: "High Intermediate Cha Cha" },
+        levels,
+      ).level,
+    ).toBe("Existing");
+  });
+
   it("removes a trailing creation date without changing the choreographer name", () => {
     const result = applyCopperKnobDance(
       empty,
