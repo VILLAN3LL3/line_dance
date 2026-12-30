@@ -27,8 +27,10 @@ export async function findLevel(name: JsonValue | undefined): Promise<{ id: numb
   return getQuery<{ id: number }>('SELECT id FROM levels WHERE UPPER(name) = UPPER(?)', [name]);
 }
 
-export async function findChoreography(id: ChoreographyId): Promise<{ id: number } | undefined> {
-  return getQuery<{ id: number }>('SELECT id FROM choreographies WHERE id = ?', [id]);
+export async function findChoreography(
+  id: ChoreographyId,
+): Promise<{ id: number; copperknob_source_url: string | null } | undefined> {
+  return getQuery('SELECT id, copperknob_source_url FROM choreographies WHERE id = ?', [id]);
 }
 
 export async function savePersonalLevel(id: ChoreographyId, levelId: number): Promise<WriteResult> {
@@ -86,8 +88,8 @@ export async function updateChoreography(
     input.copperknob_ref,
   ];
   const query = levelId
-    ? `UPDATE choreographies SET name = ?, step_sheet_link = ?, demo_video_url = ?, tutorial_video_url = ?, count = ?, wall_count = ?, level_id = ?, creation_year = ?, copperknob_source_url = COALESCE(copperknob_source_url, ?), copperknob_ref = CASE WHEN copperknob_source_url IS NOT NULL THEN copperknob_ref ELSE ? END, updated_at = CURRENT_TIMESTAMP WHERE id = ?`
-    : `UPDATE choreographies SET name = ?, step_sheet_link = ?, demo_video_url = ?, tutorial_video_url = ?, count = ?, wall_count = ?, creation_year = ?, copperknob_source_url = COALESCE(copperknob_source_url, ?), copperknob_ref = CASE WHEN copperknob_source_url IS NOT NULL THEN copperknob_ref ELSE ? END, updated_at = CURRENT_TIMESTAMP WHERE id = ?`;
+    ? `UPDATE choreographies SET name = ?, step_sheet_link = ?, demo_video_url = ?, tutorial_video_url = ?, count = ?, wall_count = ?, level_id = ?, creation_year = ?, copperknob_source_url = COALESCE(copperknob_source_url, ?), copperknob_ref = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`
+    : `UPDATE choreographies SET name = ?, step_sheet_link = ?, demo_video_url = ?, tutorial_video_url = ?, count = ?, wall_count = ?, creation_year = ?, copperknob_source_url = COALESCE(copperknob_source_url, ?), copperknob_ref = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`;
   const params = levelId
     ? [...fields.slice(0, 6), levelId, ...fields.slice(6), id]
     : [...fields, id];

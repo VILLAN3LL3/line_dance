@@ -67,6 +67,48 @@ describe('GET /api/choreographies', () => {
     ).toBeUndefined();
   });
 
+  it('updates an imported dance reference from its step sheet while preserving the original source', async () => {
+    const source = 'https://www.copperknob.co.uk/stepsheets/ABC123/original';
+    const replacement = 'https://www.copperknob.co.uk/stepsheets/xyz987/replacement';
+    const { id } = await createChoreo({ copperknob_source_url: source, step_sheet_link: source });
+
+    const edit = await request(app).put(`/api/choreographies/${id}`).send({
+      name: 'Updated',
+      level: 'Beginner',
+      step_sheet_link: replacement,
+      copperknob_source_url: source,
+    });
+    expect(edit.status).toBe(200);
+    let result = await request(app).get(`/api/choreographies/${id}`);
+    expect(result.body).toMatchObject({
+      step_sheet_link: replacement,
+      copperknob_source_url: source,
+      copperknob_ref: 'XYZ987',
+    });
+
+    const remove = await request(app)
+      .put(`/api/choreographies/${id}`)
+      .send({ name: 'Updated', level: 'Beginner', step_sheet_link: 'https://example.com/sheet' });
+    expect(remove.status).toBe(200);
+    result = await request(app).get(`/api/choreographies/${id}`);
+    expect(result.body).toMatchObject({ copperknob_source_url: source, copperknob_ref: 'ABC123' });
+  });
+
+  it('derives the reference from the retained source when the step sheet is removed', async () => {
+    const source = 'https://www.copperknob.co.uk/stepsheets/ABC123/original';
+    const otherSource = 'https://www.copperknob.co.uk/stepsheets/OTHER/different';
+    const { id } = await createChoreo({ copperknob_source_url: source, step_sheet_link: source });
+    const edit = await request(app).put(`/api/choreographies/${id}`).send({
+      name: 'Updated',
+      level: 'Beginner',
+      step_sheet_link: '',
+      copperknob_source_url: otherSource,
+    });
+    expect(edit.status).toBe(200);
+    const result = await request(app).get(`/api/choreographies/${id}`);
+    expect(result.body).toMatchObject({ copperknob_source_url: source, copperknob_ref: 'ABC123' });
+  });
+
   it('rejects a CopperKnob source pointing at a different site', async () => {
     const result = await request(app)
       .post('/api/choreographies')

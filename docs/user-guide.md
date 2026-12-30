@@ -29,6 +29,9 @@ indicates open content. Native selection fields use the browser's own controls.
   and source URL are omitted with a notice.
   Imported metadata includes a link to the original CopperKnob page. Without a valid key the
   search is hidden and CopperKnob stepsheet link checks are skipped.
+  Changing the stepsheet to another CopperKnob link updates the dance's reference used for
+  matching. If the stepsheet is removed or points elsewhere, the original source reference is
+  used when available; the original attribution link is kept.
 - After creating a choreography, the search opens with its name as the search term.
 - Set a personal level in the choreography form (create and edit, next to the official level) to override the official level; choose "Same as official" to reset it. The effective level (personal level when set, otherwise the official one) is shown in the badge, which marks a personal level and names the official level in its tooltip. Choreography search, step figure suggestions, the group max level, and choreographer statistics use the effective level; the search option "Use official level (ignore personal levels)" filters on the official level instead. Editing a choreography and the copied details use the official level.
 - Track dances on a personal list: a heart means the dance is on your wishlist, a circled check means you have learned it. The card shows the marker before the title. Click the marker to open a small editor (like the rating) and choose Wishlist, Learned or No status (the close button or Escape closes the editor without a change); a dance without a marker opens the editor when you click its title. The choreography form has a "Learning Status" field. The status date ("Learned since 2026-11-24") is set automatically when the status changes; entries migrated from the old "Gelernt" and "will lernen" hashtags have no date.

@@ -4,6 +4,7 @@ import {
   prepareWriteRequest,
 } from '../../features/choreographies/validation.ts';
 import {
+  choreographyCopperKnobRef,
   normalizeChoreographyInformation,
   prepareChoreography,
 } from '../../features/choreographies/write-operations.ts';
@@ -29,6 +30,20 @@ import {
 import { buildFilterConditions } from '../../features/choreographies/search-query.ts';
 
 describe('choreography operations', () => {
+  it('uses the step sheet reference first and falls back to the source', () => {
+    const source = 'https://www.copperknob.co.uk/stepsheets/OLD123/source';
+    const sheet = 'https://www.copperknob.co.uk/stepsheets/new456/sheet';
+    expect(choreographyCopperKnobRef(sheet, source)).toBe('NEW456');
+    expect(choreographyCopperKnobRef('https://example.com/sheet', source)).toBe('OLD123');
+    expect(choreographyCopperKnobRef(null, source)).toBe('OLD123');
+    expect(choreographyCopperKnobRef('https://example.com/sheet', null)).toBeNull();
+    expect(
+      prepareChoreography(
+        prepareWriteRequest({ step_sheet_link: sheet, copperknob_source_url: source }).input,
+      ).copperknob_ref,
+    ).toBe('NEW456');
+  });
+
   it('collects field issues in their existing order and supports partial updates', () => {
     expect(
       prepareWriteRequest({

@@ -14,6 +14,7 @@ import {
   prepareSearchQuery,
 } from '../../features/choreographies/read-validation.ts';
 import * as figures from '../../features/step-figures/flow.ts';
+import { findChoreographiesByRefs } from '../../features/copperknob/repository.ts';
 import { validateFigure } from '../../features/step-figures/operations.ts';
 import type { HierarchyFigure } from '../../features/step-figures/operations.ts';
 
@@ -42,6 +43,32 @@ beforeEach(async () => {
 });
 
 describe('choreography integration flows', () => {
+  it('matches an imported dance by the updated step sheet reference', async () => {
+    const source = 'https://www.copperknob.co.uk/stepsheets/OLD123/source';
+    const created = createdChoreographyId(
+      await choreography.createChoreography(
+        prepareWriteRequest({
+          name: 'Dance',
+          level: 'BEGINNER',
+          copperknob_source_url: source,
+          step_sheet_link: source,
+        }),
+      ),
+    );
+    expect(
+      await choreography.updateChoreography(
+        created,
+        preparePartialWriteRequest({
+          name: 'Dance',
+          step_sheet_link: 'https://www.copperknob.co.uk/stepsheets/NEW456/updated',
+        }),
+      ),
+    ).toEqual({ value: created });
+    expect(await findChoreographiesByRefs(['OLD123', 'NEW456'])).toEqual([
+      { id: created, name: 'Dance', copperknob_ref: 'NEW456' },
+    ]);
+  });
+
   it('creates, searches, updates and removes related records', async () => {
     const created = createdChoreographyId(
       await choreography.createChoreography(

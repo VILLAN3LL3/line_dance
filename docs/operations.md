@@ -14,7 +14,10 @@ key. Temporary service failures and rate limits are reported separately from inv
 
 The app stores CopperKnob metadata and a source link, not stepsheet instructions. It derives and
 stores a reference from recognized stepsheet links, including existing links during migration;
-the extracted reference has not necessarily been verified by the API.
+the extracted reference has not necessarily been verified by the API. On save, a recognized
+CopperKnob stepsheet link determines the reference. If that link is removed or points elsewhere,
+the reference falls back to the original CopperKnob source when one exists. The original source
+link is retained as attribution.
 
 CopperKnob permits 60 requests per minute. Searches and link checks share a rolling limit stored
 in the choreography database, so server processes using the same key must share that database.

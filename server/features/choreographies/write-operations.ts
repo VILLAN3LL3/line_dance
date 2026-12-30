@@ -11,6 +11,10 @@ export type Information = { category: string; description: string };
 /** `undefined` keeps the stored personal level, `null` removes it, a name sets it. */
 export type PersonalLevelChange = string | null | undefined;
 
+export function choreographyCopperKnobRef(stepSheet: JsonValue, source: JsonValue): string | null {
+  return stepSheetRefFromText(stepSheet) ?? stepSheetRefFromText(source);
+}
+
 export function normalizePersonalLevel(value: JsonValue | undefined): PersonalLevelChange {
   if (value === undefined) return undefined;
   if (typeof value === 'string') return value.trim() || null;
@@ -71,7 +75,10 @@ export function prepareChoreography(input: ChoreographyWriteInput): {
     name,
     step_sheet_link: step_sheet_link || null,
     copperknob_source_url: copperknob_source_url || null,
-    copperknob_ref: stepSheetRefFromText(copperknob_source_url || step_sheet_link),
+    copperknob_ref: choreographyCopperKnobRef(
+      step_sheet_link ?? null,
+      copperknob_source_url ?? null,
+    ),
     demo_video_url: demo_video_url || null,
     tutorial_video_url: tutorial_video_url || null,
     count: count === '' ? null : (count ?? null),

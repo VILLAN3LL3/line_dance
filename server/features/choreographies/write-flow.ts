@@ -1,6 +1,10 @@
 import type { JsonValue } from '../../utils/json-input.ts';
 import type { ChoreographyIssue, PreparedWriteRequest, WriteRequest } from './validation.ts';
-import { normalizePersonalLevel, prepareChoreography } from './write-operations.ts';
+import {
+  choreographyCopperKnobRef,
+  normalizePersonalLevel,
+  prepareChoreography,
+} from './write-operations.ts';
 import type { Information, PersonalLevelChange } from './write-operations.ts';
 import type { SongChanges } from './song-operations.ts';
 import { replaceSongs } from './song-flow.ts';
@@ -180,14 +184,23 @@ export async function updateChoreography(
   const information = prepared.information;
   if (information === null) throw new Error('Invalid choreography information');
   return repository.withChoreographyTransaction(async () => {
-    if (!(await repository.findChoreography(id))) return { error: 'not_found' };
+    const stored = await repository.findChoreography(id);
+    if (!stored) return { error: 'not_found' };
     let levelId = null;
     if (prepared.level) {
       const level = await repository.findLevel(prepared.level);
       if (!level) return invalidLevel();
       levelId = level.id;
     }
-    await repository.updateChoreography(id, prepared, levelId);
+    const source = stored.copperknob_source_url ?? prepared.copperknob_source_url;
+    await repository.updateChoreography(
+      id,
+      {
+        ...prepared,
+        copperknob_ref: choreographyCopperKnobRef(prepared.step_sheet_link, source),
+      },
+      levelId,
+    );
     await replaceRelationships(id, 'authors', prepared.authors);
     await replaceRelationships(id, 'figures', prepared.step_figures);
     await replaceRelationships(id, 'tags', prepared.tags);
