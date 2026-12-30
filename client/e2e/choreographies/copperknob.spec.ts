@@ -116,6 +116,13 @@ test("opens a popular dance in a prefilled new tab", async ({ page, context }) =
     "href",
     dance.url,
   );
+  const primaryColor = await card.locator(".popular__rank").evaluate((element) => {
+    return getComputedStyle(element).color;
+  });
+  await expect(card.getByRole("link", { name: "View on CopperKnob" })).toHaveCSS(
+    "color",
+    primaryColor,
+  );
   await expect(card.getByRole("link", { name: "View on CopperKnob" }).locator("svg")).toHaveClass(
     /lucide-footprints/,
   );

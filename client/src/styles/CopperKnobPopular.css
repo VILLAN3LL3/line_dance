@@ -114,6 +114,10 @@
   gap: 6px;
 }
 
+.popular__source-link {
+  color: var(--color-primary);
+}
+
 .popular__primary {
   padding: 10px 16px;
   border-radius: var(--radius-sm);
