@@ -2,13 +2,18 @@ export type LearningStatus = 'wishlist' | 'learned';
 
 export interface CopperKnobDance {
   ref: string;
-  title: string;
-  choreographer: string;
-  count: string;
-  wall: string;
-  level: string;
-  music: string;
+  title: string | null;
+  choreographer: string | null;
+  count: string | null;
+  wall: string | null;
+  level: string | null;
+  music: string | null;
   url: string;
+}
+
+export interface CopperKnobSearchResult {
+  data: CopperKnobDance[];
+  skipped: number;
 }
 
 export interface Choreography {

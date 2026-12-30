@@ -25,17 +25,19 @@ const dance = {
 beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(fetchCopperKnobStatus).mockResolvedValue({ enabled: true });
-  vi.mocked(searchCopperKnob).mockResolvedValue([dance]);
+  vi.mocked(searchCopperKnob).mockResolvedValue({ data: [dance], skipped: 0 });
 });
 
 describe("CopperKnob search", () => {
   it("searches on demand and returns results", async () => {
+    vi.mocked(searchCopperKnob).mockResolvedValue({ data: [dance], skipped: 2 });
     const { wrapper } = createQueryWrapper();
     const { result } = renderHook(() => useCopperKnobSearch(), { wrapper });
     await waitFor(() => expect(result.current.state.enabled).toBe(true));
     act(() => result.current.actions.setQuery(" Example "));
     act(() => result.current.actions.search());
     await waitFor(() => expect(result.current.state.results).toEqual([dance]));
+    expect(result.current.state.skipped).toBe(2);
     expect(searchCopperKnob).toHaveBeenCalledWith("Example", "all");
   });
 
@@ -62,15 +64,41 @@ describe("CopperKnob search", () => {
         query: "Example",
         type: "all" as const,
         results: [dance],
+        skipped: 1,
+        selected: null,
         searched: true,
         isSearching: false,
         error: false,
       },
-      actions: { setQuery: vi.fn(), setType: vi.fn(), search: vi.fn() },
+      actions: { setQuery: vi.fn(), setType: vi.fn(), search: vi.fn(), select: vi.fn() },
     };
     render(<CopperKnobSearch viewModel={viewModel} onSelect={onSelect} />);
     expect(screen.getByRole("link", { name: /CopperKnob/ })).toHaveAttribute("href", dance.url);
+    expect(screen.getByRole("status")).toHaveTextContent("1 result(s)");
     fireEvent.click(screen.getByRole("button", { name: "Use dance" }));
+    expect(viewModel.actions.select).toHaveBeenCalledWith(dance);
     expect(onSelect).toHaveBeenCalledWith(dance);
+  });
+
+  it("keeps the original source metadata available for review after selection", () => {
+    const viewModel = {
+      state: {
+        enabled: true,
+        statusError: false,
+        query: "Example",
+        type: "all" as const,
+        results: [dance],
+        skipped: 0,
+        selected: { ...dance, wall: null },
+        searched: true,
+        isSearching: false,
+        error: false,
+      },
+      actions: { setQuery: vi.fn(), setType: vi.fn(), search: vi.fn(), select: vi.fn() },
+    };
+    render(<CopperKnobSearch viewModel={viewModel} sourceUrl={dance.url} onSelect={vi.fn()} />);
+    expect(screen.getByText(/fields that could not be recognized/)).toBeInTheDocument();
+    expect(screen.getByText("Unavailable")).toBeInTheDocument();
+    expect(screen.getByText("Jane")).toBeInTheDocument();
   });
 });

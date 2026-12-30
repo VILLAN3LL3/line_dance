@@ -34,7 +34,7 @@ export function createCopperKnobRouter(): Router {
       res.status(status).json({ error: result.error });
       return;
     }
-    res.json({ data: result.value });
+    res.json(result.value);
   });
   return router;
 }

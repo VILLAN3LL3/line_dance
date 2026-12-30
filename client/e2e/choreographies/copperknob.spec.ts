@@ -9,15 +9,16 @@ test("imports a selected CopperKnob dance and preserves attribution", async ({ p
   await page.route("**/api/copperknob/search?*", (route) =>
     route.fulfill({
       json: {
+        skipped: 0,
         data: [
           {
             ref: "ABC123",
             title: name,
-            choreographer: "Example Choreographer",
+            choreographer: "Example Choreographer (USA) & Another Dancer (DK) - Juin 2022",
             count: "32",
             wall: "4",
             level: "BEGINNER",
-            music: "Example Music",
+            music: "Example Music - Example Artist : (iTunes)",
             url,
           },
         ],
@@ -30,9 +31,13 @@ test("imports a selected CopperKnob dance and preserves attribution", async ({ p
   await page.getByRole("button", { name: "Use dance" }).click();
   await expect(page.getByLabel("Choreography Name *")).toHaveValue(name);
   await expect(page.getByLabel("Official Level *")).toHaveValue("BEGINNER");
+  await expect(page.getByLabel("Year Created")).toHaveValue("2022");
   await page.getByRole("button", { name: "Save Choreography" }).click();
   await expect(page).toHaveURL(/\?filters=/);
   const card = page.locator(".choreography-card", { hasText: name });
+  await expect(card).toContainText(`${name} (2022)`);
+  await expect(card).toContainText("Example Choreographer (USA)");
+  await expect(card).toContainText("Another Dancer (DK)");
   await expect(card.getByRole("link", { name: "CopperKnob", exact: true })).toHaveAttribute(
     "href",
     url,

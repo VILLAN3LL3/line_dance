@@ -38,6 +38,9 @@ Raw OpenAPI spec: `http://localhost:3001/api/openapi.json`
 
 `GET /api/copperknob/status` reports whether a valid key is available;
 `GET /api/copperknob/search?q=...&type=all|title|music|choreographer` searches dance metadata.
+Its `data` array contains results with a verified reference and source URL; individual unavailable
+metadata fields are `null`. The `skipped` count reports results omitted because their identity or
+source could not be verified. Free-text fields are interpreted conservatively by the client.
 For CopperKnob stepsheet links, `GET /api/url-check` uses the API reference and returns
 `ok: null` with a `reason` when the check is disabled or temporarily unavailable.
 

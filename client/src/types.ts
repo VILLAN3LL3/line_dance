@@ -8,6 +8,7 @@ export type {
   ChoreographySongInput,
   ChoreographyWriteResponse,
   CopperKnobDance,
+  CopperKnobSearchResult,
   DanceCourse,
   DanceGroup,
   DuplicateChoreography,

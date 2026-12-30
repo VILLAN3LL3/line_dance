@@ -20,7 +20,11 @@ indicates open content. Native selection fields use the browser's own controls.
 - Use the 👁️ action on a compact choreography card to open its full detail view in a new tab. Edit opens the form at `/choreographies/:id/edit`; saving or cancelling returns to the detail view at `/choreographies/:id`. Older `?edit=1` links redirect to the edit route.
 - Create, edit, and delete choreographies with ratings (0–5).
 - With a configured CopperKnob API key, search CopperKnob from the choreography form and select
-  a result to fill empty fields. Existing values are kept; review the music and choreographers.
+  a result to fill empty fields. Existing values are kept. Recognized English or French dates supply
+  the creation year; clearly separated choreographers and music in the form `title - artist`, with
+  optional `: extra information`, are split into fields. Unrecognized or ambiguous fields are left
+  unchanged. Review imported values and the original metadata before saving; enter missing values
+  manually. Results without a verifiable reference and source URL are omitted with a notice.
   Imported metadata includes a link to the original CopperKnob page. Without a valid key the
   search is hidden and CopperKnob stepsheet link checks are skipped.
 - After creating a choreography, the search opens with its name as the search term.

@@ -1,6 +1,6 @@
 import { readApiKey, requestApi } from './gateway.ts';
 import { reserveRequest } from './repository.ts';
-import { danceResponseSchema, searchResponseSchema } from './operations.ts';
+import { danceResponseSchema, danceSchema, searchResponseSchema } from './operations.ts';
 import type { CopperKnobDance, SearchInput } from './operations.ts';
 
 type Failure = 'disabled' | 'rate_limited' | 'unavailable' | 'invalid_response' | 'not_found';
@@ -51,12 +51,23 @@ async function request(endpoint: string): Promise<Result<unknown>> {
   }
 }
 
-export async function search(input: SearchInput): Promise<Result<CopperKnobDance[]>> {
+export async function search(
+  input: SearchInput,
+): Promise<Result<{ data: CopperKnobDance[]; skipped: number }>> {
   const params = new URLSearchParams(input);
   const result = await request(`stepsheets/search?${params}`);
   if ('error' in result) return result;
   const parsed = searchResponseSchema.safeParse(result.value);
-  return parsed.success ? { value: parsed.data.data } : { error: 'invalid_response' };
+  if (!parsed.success) return { error: 'invalid_response' };
+  const data: CopperKnobDance[] = [];
+  let skipped = 0;
+  for (const item of parsed.data.data) {
+    const dance = danceSchema.safeParse(item);
+    if (dance.success) data.push(dance.data);
+    else skipped += 1;
+  }
+  if (skipped) process.stderr.write(`[copperknob] Skipped ${skipped} unidentifiable result(s)\n`);
+  return { value: { data, skipped } };
 }
 
 export async function findByRef(ref: string): Promise<Result<CopperKnobDance>> {

@@ -1,22 +1,35 @@
 import { z } from 'zod';
 
+const textField = z
+  .unknown()
+  .optional()
+  .transform((value) => (typeof value === 'string' ? value : null));
+const countOrWall = z
+  .unknown()
+  .optional()
+  .transform((value) => {
+    if (typeof value === 'string') return value;
+    return typeof value === 'number' && Number.isFinite(value) ? String(value) : null;
+  });
+
 export const danceSchema = z
   .object({
     ref: z.string().regex(/^[A-Z0-9]+$/),
-    title: z.string(),
-    choreographer: z.string(),
-    count: z.string(),
-    wall: z.string(),
-    level: z.string(),
-    music: z.string(),
+    title: textField,
+    choreographer: textField,
+    count: countOrWall,
+    wall: countOrWall,
+    level: textField,
+    music: textField,
     url: z.url().refine((value) => {
+      if (!URL.canParse(value)) return false;
       const url = new URL(value);
       return url.protocol === 'https:' && url.hostname === 'www.copperknob.co.uk';
     }),
   })
   .refine((dance) => stepSheetRefFromText(dance.url) === dance.ref);
 
-export const searchResponseSchema = z.object({ data: z.array(danceSchema).max(50) });
+export const searchResponseSchema = z.object({ data: z.array(z.unknown()).max(50) });
 export const danceResponseSchema = z.object({ data: danceSchema });
 export const searchInputSchema = z.object({
   q: z.string().trim().min(1).max(200),

@@ -231,9 +231,9 @@ export const useChoreographyFormViewModel = ({
   const applyCopperKnob = (dance: CopperKnobDance) => {
     const updated = applyCopperKnobDance(formData, dance, levelsQuery.data ?? []);
     const changedFields = new Set<string>(
-      (["name", "level", "count", "wall_count", "step_sheet_link"] as const).filter(
-        (field) => formData[field] !== updated[field],
-      ),
+      (
+        ["name", "level", "count", "wall_count", "creation_year", "step_sheet_link"] as const
+      ).filter((field) => formData[field] !== updated[field]),
     );
     setFieldErrors((previous) =>
       Object.fromEntries(
