@@ -36,22 +36,24 @@ export const RepertoireDashboard: React.FC<RepertoireDashboardProps> = ({ viewMo
         <strong>{total}</strong> learned {total === 1 ? "dance" : "dances"}
       </p>
       <div className="dashboard-grid">
-        <StatDonut title="By level" items={statistics.levels} />
+        <div className="dashboard-column">
+          <StatDonut title="By level" items={statistics.levels} />
+          <StatBarList
+            title="By choreographer"
+            items={statistics.choreographers}
+            total={total}
+            note={
+              moreChoreographers > 0
+                ? `${moreChoreographers} more ${moreChoreographers === 1 ? "choreographer" : "choreographers"} with fewer dances. A dance counts for each of its choreographers.`
+                : "A dance counts for each of its choreographers."
+            }
+          />
+        </div>
         <StatBarList
           title="By creation year"
           items={statistics.years}
           total={total}
           note="The year the choreography was created, not the year you learned it."
-        />
-        <StatBarList
-          title="By choreographer"
-          items={statistics.choreographers}
-          total={total}
-          note={
-            moreChoreographers > 0
-              ? `${moreChoreographers} more ${moreChoreographers === 1 ? "choreographer" : "choreographers"} with fewer dances. A dance counts for each of its choreographers.`
-              : "A dance counts for each of its choreographers."
-          }
         />
       </div>
       <TimelineChart months={statistics.timeline.months} undated={statistics.timeline.undated} />

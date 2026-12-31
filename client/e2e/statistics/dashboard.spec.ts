@@ -97,10 +97,21 @@ test.describe("Repertoire dashboard", () => {
     if (!dashboardBox || !popularBox) throw new Error("Dashboard columns are not visible");
     expect(Math.abs(dashboardBox.y - popularBox.y)).toBeLessThan(2);
     expect(dashboardBox.x + dashboardBox.width).toBeLessThan(popularBox.x);
-    const levelHeight = await dashboard
-      .getByRole("region", { name: "By level" })
-      .evaluate((element) => element.getBoundingClientRect().height);
-    expect(levelHeight).toBeLessThan(350);
+    const level = dashboard.getByRole("region", { name: "By level" });
+    const choreographers = dashboard.getByRole("region", { name: "By choreographer" });
+    const years = dashboard.getByRole("region", { name: "By creation year" });
+    const levelBox = await level.boundingBox();
+    const choreographersBox = await choreographers.boundingBox();
+    const yearsBox = await years.boundingBox();
+    if (!levelBox || !choreographersBox || !yearsBox) {
+      throw new Error("Dashboard statistics are not visible");
+    }
+    expect(levelBox.height).toBeLessThan(350);
+    expect(choreographersBox.x).toBeCloseTo(levelBox.x, 0);
+    expect(choreographersBox.y - levelBox.y - levelBox.height).toBeCloseTo(20, 0);
+    expect(yearsBox.x).toBeGreaterThan(levelBox.x + levelBox.width);
+    expect(yearsBox.y).toBeCloseTo(levelBox.y, 0);
+    expect(choreographersBox.y).toBeLessThan(yearsBox.y + yearsBox.height);
 
     const dimensions = (element: HTMLElement) => ({
       height: element.clientHeight,
@@ -130,6 +141,13 @@ test.describe("Repertoire dashboard", () => {
     const mobilePopular = await popular.boundingBox();
     if (!mobileDashboard || !mobilePopular) throw new Error("Dashboard panels are not visible");
     expect(mobilePopular.y).toBeGreaterThanOrEqual(mobileDashboard.y + mobileDashboard.height);
+    const mobileChoreographers = await choreographers.boundingBox();
+    const mobileYears = await years.boundingBox();
+    if (!mobileChoreographers || !mobileYears)
+      throw new Error("Dashboard statistics are not visible");
+    expect(mobileYears.y).toBeGreaterThanOrEqual(
+      mobileChoreographers.y + mobileChoreographers.height,
+    );
     expect(await page.locator(".router-content").evaluate((element) => element.scrollWidth)).toBe(
       await page.locator(".router-content").evaluate((element) => element.clientWidth),
     );
