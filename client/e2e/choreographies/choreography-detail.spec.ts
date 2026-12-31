@@ -28,7 +28,13 @@ test.describe("Choreography Detail", () => {
     await expect(level).not.toHaveAttribute("aria-invalid", "true");
     await expect(page.getByText("Select a level.")).toBeHidden();
     await page.getByRole("button", { name: "Save Choreography" }).click();
-    await expect(page).toHaveURL("/");
+    await expect(page).toHaveURL(
+      (url) =>
+        url.pathname === "/" &&
+        url.searchParams.get("filters") === JSON.stringify({ search: name }),
+    );
+    await expect(page.getByPlaceholder(/Search choreographies by name/i)).toHaveValue(name);
+    await expect(page.locator(".choreography-card", { hasText: name })).toBeVisible();
   });
 
   test("supports edit action", async ({ page, request }) => {
@@ -123,7 +129,13 @@ test.describe("Choreography Detail", () => {
     await page.getByLabel("YouTube link 2 (optional)").fill("https://youtu.be/alternative");
     await page.getByRole("radio", { name: /Favorite song 2/ }).check();
     await page.getByRole("button", { name: "Save Choreography" }).click();
-    await expect(page).toHaveURL("/");
+    await expect(page).toHaveURL(
+      (url) =>
+        url.pathname === "/" &&
+        url.searchParams.get("filters") === JSON.stringify({ search: name }),
+    );
+    await expect(page.getByPlaceholder(/Search choreographies by name/i)).toHaveValue(name);
+    await expect(page.locator(".choreography-card", { hasText: name })).toBeVisible();
 
     const search = await request.get(`${API_BASE}/choreographies/search`, {
       params: { search: name },

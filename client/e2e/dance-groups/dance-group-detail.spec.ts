@@ -75,10 +75,14 @@ test.describe("Dance Group Detail", () => {
     await expect(page.getByRole("button", { name: /Search Choreographies/i })).toBeVisible();
     await page.getByRole("button", { name: /Search Choreographies/i }).click();
 
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL((url) => url.pathname === "/" && url.searchParams.has("filters"));
+    const filters = JSON.parse(new URL(page.url()).searchParams.get("filters") ?? "{}");
+    expect(filters).toMatchObject({ step_figures_match_mode: "exact", max_level_value: 30 });
+    expect(filters.step_figures).toContain("Vine");
+    await page.reload();
     await page.getByRole("button", { name: /Advanced Filters/i }).click();
     await expect(page.getByRole("radio", { name: /Up to max level/i })).toBeChecked();
-    await expect(page.locator("#max-level-select")).toHaveValue(/^\d+$/);
+    await expect(page.locator("#max-level-select")).toHaveValue("30");
     await expect(page.locator(".filter-tag", { hasText: "Vine" })).toBeVisible();
   });
 
