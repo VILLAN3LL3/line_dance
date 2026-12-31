@@ -3,7 +3,7 @@
   border-radius: var(--radius-md);
   box-shadow: var(--shadow);
   border: 1px solid var(--color-border);
-  overflow: hidden;
+  overflow: visible;
   transition:
     transform 0.3s ease,
     box-shadow 0.3s ease;
@@ -23,7 +23,9 @@
 }
 
 .card-header {
+  position: relative;
   background: var(--gradient-brand);
+  border-radius: calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px) 0 0;
   color: white;
   padding: 20px;
   display: flex;
@@ -209,6 +211,10 @@
 
 .card-content p strong {
   color: var(--color-primary);
+}
+
+.choreography-card:has(.copperknob-source-flag) .card-content > :first-child {
+  margin-right: 56px;
 }
 
 .phrased-badge {

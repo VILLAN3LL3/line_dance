@@ -81,6 +81,25 @@ test("imports a selected CopperKnob dance and preserves attribution", async ({ p
   await expect
     .poll(() => sourceFlag.locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBeGreaterThan(0);
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const position = await sourceFlag.evaluate((flag) => {
+      const card = flag.closest(".choreography-card")!;
+      const header = card.querySelector(".card-header")!;
+      const flagRect = flag.getBoundingClientRect();
+      const cardRect = card.getBoundingClientRect();
+      const headerRect = header.getBoundingClientRect();
+      return {
+        belowHeader: flagRect.top > headerRect.bottom,
+        overhang: flagRect.right - cardRect.right,
+        right: flagRect.right,
+        viewport: window.innerWidth,
+      };
+    });
+    expect(position.belowHeader).toBe(true);
+    expect(position.overhang).toBeGreaterThan(0);
+    expect(position.right).toBeLessThanOrEqual(position.viewport);
+  }
   await sourceFlag.focus();
   await expect(sourceFlag).toBeFocused();
   await expect(card.getByRole("link", { name: "Open step sheet in a new tab" })).toHaveCSS(

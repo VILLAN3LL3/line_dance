@@ -8,6 +8,60 @@ import {
 } from "../helpers/api";
 
 test.describe("Practice flash cards", () => {
+  test("keeps the CopperKnob bookmark accessible on both sides", async ({ page, request }) => {
+    const name = `Practice Source ${Date.now()}`;
+    const url = "https://www.copperknob.co.uk/stepsheets/ABC123/example";
+    const created = await request.post(`${API_BASE}/choreographies`, {
+      data: { name, level: "Beginner", copperknob_source_url: url },
+    });
+    expect(created.ok()).toBeTruthy();
+    const { id } = (await created.json()) as { id: number };
+    const status = await request.put(`${API_BASE}/choreographies/${id}/learning-status`, {
+      data: { status: "learned" },
+    });
+    expect(status.ok()).toBeTruthy();
+    const log = await request.get(`${API_BASE}/practice-log`, { params: { q: name } });
+    expect(log.ok()).toBeTruthy();
+    const { data } = (await log.json()) as { data: { id: number }[] };
+    for (const entry of data) {
+      expect((await request.delete(`${API_BASE}/practice-log/${entry.id}`)).ok()).toBeTruthy();
+    }
+
+    await page
+      .context()
+      .route("https://www.copperknob.co.uk/**", (route) =>
+        route.fulfill({ contentType: "text/html", body: "CopperKnob" }),
+      );
+    await page.goto("/personal/practice");
+    const card = page.locator(".flip-card", { hasText: name });
+    for (const side of ["front", "back"]) {
+      const face = card.locator(`.flip-card-${side}`);
+      const flag = face.getByRole("link", { name: "Data from CopperKnob" });
+      await expect
+        .poll(() =>
+          flag.evaluate((element) => {
+            const header = element.closest(".card-header")!.getBoundingClientRect();
+            const card = element.closest(".choreography-card")!.getBoundingClientRect();
+            const flag = element.getBoundingClientRect();
+            return flag.top > header.bottom && flag.right > card.right;
+          }),
+        )
+        .toBe(true);
+      const [popup] = await Promise.all([
+        page.waitForEvent("popup", { timeout: 10_000 }),
+        flag.click({ timeout: 8_000 }),
+      ]);
+      await expect(popup).toHaveURL(url);
+      await popup.close();
+      await expect(card).toHaveAttribute("data-flipped", side === "front" ? "false" : "true");
+      if (side === "front") {
+        const flip = card.getByRole("button", { name: `Show back of ${name}` });
+        await flip.focus();
+        await flip.press("Enter");
+      }
+    }
+  });
+
   test("logs Unsure as a two-day review without resetting the interval", async ({
     page,
     request,
