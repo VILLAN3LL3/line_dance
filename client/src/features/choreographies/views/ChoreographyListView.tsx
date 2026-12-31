@@ -6,8 +6,10 @@ import type { ChoreographyCardViewModel } from "../viewmodels/useChoreographyCar
 import type { DisplayMode } from "../model/search-session";
 import type { useChoreographyTableViewModel } from "../viewmodels/useChoreographyTableViewModel";
 import type { SearchBarViewModel } from "../viewmodels/useSearchBarViewModel";
+import type { CopperKnobFallback } from "../viewmodels/useCopperKnobFallback";
 import { ChoreographyCard } from "./ChoreographyCard";
 import { ChoreographyTable } from "./ChoreographyTable";
+import { CopperKnobFallbackResults } from "./CopperKnobFallbackResults";
 import { SearchBar } from "./search-bar/SearchBar";
 
 interface ChoreographyListViewProps {
@@ -17,6 +19,7 @@ interface ChoreographyListViewProps {
   searchBar: SearchBarViewModel;
   table: ReturnType<typeof useChoreographyTableViewModel>;
   cardViewModel: ChoreographyCardViewModel;
+  copperKnobFallback: CopperKnobFallback;
   onDisplayModeChange: (mode: DisplayMode) => void;
   onEdit: (id: number) => void;
   onDelete: (id: number) => Promise<void>;
@@ -30,6 +33,7 @@ export const ChoreographyListView: React.FC<ChoreographyListViewProps> = ({
   searchBar,
   table,
   cardViewModel,
+  copperKnobFallback,
   onDisplayModeChange,
   onEdit,
   onDelete,
@@ -40,7 +44,11 @@ export const ChoreographyListView: React.FC<ChoreographyListViewProps> = ({
   if (isLoading) {
     content = <LoadingState message="Loading choreographies..." />;
   } else if (choreographies.length === 0) {
-    content = <EmptyState>No choreographies found. Start by adding one!</EmptyState>;
+    content =
+      copperKnobFallback.visible &&
+      (copperKnobFallback.loading || copperKnobFallback.dances.length > 0) ? null : (
+        <EmptyState>No choreographies found. Start by adding one!</EmptyState>
+      );
   } else if (displayMode === "card") {
     content = (
       <div className="choreographies-grid">
@@ -96,6 +104,7 @@ export const ChoreographyListView: React.FC<ChoreographyListViewProps> = ({
       </div>
 
       {content}
+      <CopperKnobFallbackResults results={copperKnobFallback} />
     </div>
   );
 };

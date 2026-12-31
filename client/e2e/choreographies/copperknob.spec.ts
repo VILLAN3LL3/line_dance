@@ -52,8 +52,23 @@ test("suggests CopperKnob dances when a local text search has no matches", async
   await search.press("Enter");
 
   const card = page.locator(".popular__card", { hasText: dance.title });
-  await expect(page.getByText("No choreographies found. Start by adding one!")).toBeVisible();
   await expect(card).toBeVisible();
+  await expect(page.getByText("No choreographies found. Start by adding one!")).toHaveCount(0);
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const closeMenu = page.getByRole("button", { name: "Close menu" });
+    if (await closeMenu.isVisible()) await closeMenu.click();
+    const searchBar = await page.locator(".search-bar").boundingBox();
+    const suggestions = await page
+      .getByRole("region", { name: "Possible dances on CopperKnob" })
+      .boundingBox();
+    expect(searchBar).not.toBeNull();
+    expect(suggestions).not.toBeNull();
+    expect(Math.abs(searchBar!.x - suggestions!.x)).toBeLessThan(1);
+    expect(
+      Math.abs(searchBar!.x + searchBar!.width - suggestions!.x - suggestions!.width),
+    ).toBeLessThan(1);
+  }
   await expect(card.getByRole("link", { name: "View on CopperKnob" })).toHaveAttribute(
     "href",
     dance.url,
@@ -61,6 +76,21 @@ test("suggests CopperKnob dances when a local text search has no matches", async
   const newPage = page.waitForEvent("popup");
   await card.getByRole("link", { name: "Add to collection" }).click();
   await expect((await newPage).getByLabel("Choreography Name *")).toHaveValue(dance.title);
+});
+
+test("keeps the local empty message when CopperKnob finds no dances", async ({ page }) => {
+  await page.route("**/api/copperknob/status", (route) =>
+    route.fulfill({ json: { enabled: true } }),
+  );
+  await page.route("**/api/copperknob/search?*", (route) =>
+    route.fulfill({ json: { data: [], skipped: 0 } }),
+  );
+  await page.goto("/");
+  const search = page.getByPlaceholder("Search choreographies by name...");
+  await search.fill("No matching choreography");
+  await search.press("Enter");
+  await expect(page.getByText("No dances found on CopperKnob.")).toBeVisible();
+  await expect(page.getByText("No choreographies found. Start by adding one!")).toBeVisible();
 });
 
 test("imports a selected CopperKnob dance and preserves attribution", async ({ page }) => {

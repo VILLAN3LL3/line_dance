@@ -6,7 +6,6 @@ import { confirmAction, ErrorMessage } from "../../../shared/ui";
 import { useChoreographySearchViewModel } from "../viewmodels/useChoreographySearchViewModel";
 import { ChoreographyDetailView } from "./ChoreographyDetailView";
 import { ChoreographyListView } from "./ChoreographyListView";
-import { CopperKnobFallbackResults } from "./CopperKnobFallbackResults";
 
 export const ChoreographySearchPage: React.FC = () => {
   const { state, actions } = useChoreographySearchViewModel();
@@ -29,21 +28,19 @@ export const ChoreographySearchPage: React.FC = () => {
       {error && <ErrorMessage message={error} />}
 
       {view === "list" && (
-        <>
-          <ChoreographyListView
-            choreographies={state.choreographies}
-            displayMode={state.displayMode}
-            isLoading={isLoading}
-            searchBar={state.searchBar}
-            table={state.table}
-            cardViewModel={state.cardViewModel}
-            onDisplayModeChange={actions.changeDisplayMode}
-            onEdit={actions.editChoreography}
-            onDelete={handleDelete}
-            onSelect={actions.selectChoreography}
-          />
-          <CopperKnobFallbackResults results={state.copperKnobFallback} />
-        </>
+        <ChoreographyListView
+          choreographies={state.choreographies}
+          displayMode={state.displayMode}
+          isLoading={isLoading}
+          searchBar={state.searchBar}
+          table={state.table}
+          cardViewModel={state.cardViewModel}
+          copperKnobFallback={state.copperKnobFallback}
+          onDisplayModeChange={actions.changeDisplayMode}
+          onEdit={actions.editChoreography}
+          onDelete={handleDelete}
+          onSelect={actions.selectChoreography}
+        />
       )}
 
       {view === "detail" && selectedChoreography && (
