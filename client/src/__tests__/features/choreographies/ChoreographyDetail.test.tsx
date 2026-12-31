@@ -219,6 +219,8 @@ describe("ChoreographyDetail", () => {
         "Intermediate",
         ["Alice"],
         1,
+        "https://example.com/step-sheet",
+        undefined,
       );
     });
   });

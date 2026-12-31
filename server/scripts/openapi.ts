@@ -364,17 +364,25 @@ export const openApiSpec = {
     '/api/choreographies/duplicates': {
       get: {
         tags: ['Choreographies'],
-        summary: 'Check for duplicate choreographies by name, level, and authors',
+        summary:
+          'Check for duplicate choreographies by name, level, and authors or CopperKnob reference',
         parameters: [
-          { name: 'name', in: 'query', required: true, schema: { type: 'string' } },
-          { name: 'level', in: 'query', required: true, schema: { type: 'string' } },
+          { name: 'name', in: 'query', required: false, schema: { type: 'string' } },
+          { name: 'level', in: 'query', required: false, schema: { type: 'string' } },
           {
             name: 'authors',
             in: 'query',
-            required: true,
+            required: false,
             schema: { oneOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' } }] },
           },
           { name: 'exclude_id', in: 'query', required: false, schema: { type: 'integer' } },
+          { name: 'step_sheet_link', in: 'query', required: false, schema: { type: 'string' } },
+          {
+            name: 'copperknob_source_url',
+            in: 'query',
+            required: false,
+            schema: { type: 'string' },
+          },
         ],
         responses: {
           200: {

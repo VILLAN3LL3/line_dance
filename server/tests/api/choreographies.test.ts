@@ -1122,4 +1122,83 @@ describe('GET /api/choreographies/duplicates', () => {
     expect(res.status).toBe(200);
     expect(res.body).toHaveLength(1);
   });
+
+  it('finds the same CopperKnob reference independently of title, level and authors', async () => {
+    const created = await createChoreo({
+      name: 'Existing Dance',
+      level: 'Beginner',
+      step_sheet_link: 'https://www.copperknob.co.uk/stepsheets/ABC123/original',
+    });
+    const res = await request(app)
+      .get('/api/choreographies/duplicates')
+      .query({
+        name: 'Different title',
+        level: 'Intermediate',
+        authors: ['Someone else'],
+        step_sheet_link: 'https://copperknob.co.uk/stepsheets/abc123/other-slug',
+      });
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([
+      expect.objectContaining({ id: created.id, name: 'Existing Dance', authors: [] }),
+    ]);
+
+    const bySource = await request(app).get('/api/choreographies/duplicates').query({
+      copperknob_source_url: 'https://www.copperknob.co.uk/stepsheets/abc123/source',
+    });
+    expect(bySource.body).toHaveLength(1);
+    expect(bySource.body[0].id).toBe(created.id);
+  });
+
+  it('unions both duplicate criteria without duplicates and excludes the edited dance', async () => {
+    const source = 'https://www.copperknob.co.uk/stepsheets/ABC123/dance';
+    const sameBoth = await createChoreo({
+      name: 'River Dance',
+      level: 'Beginner',
+      authors: ['Alice'],
+      step_sheet_link: source,
+    });
+    const sameRef = await createChoreo({
+      name: 'Different',
+      level: 'Intermediate',
+      step_sheet_link: source,
+    });
+    const sameName = await createChoreo({
+      name: 'River Dance',
+      level: 'Beginner',
+      authors: ['Alice'],
+    });
+    const query = {
+      name: 'River Dance',
+      level: 'Beginner',
+      authors: ['Alice'],
+      step_sheet_link: source,
+    };
+    const all = await request(app).get('/api/choreographies/duplicates').query(query);
+    expect(all.body.map((dance: { id: number }) => dance.id).sort()).toEqual(
+      [sameBoth.id, sameRef.id, sameName.id].sort(),
+    );
+    const excluded = await request(app)
+      .get('/api/choreographies/duplicates')
+      .query({
+        ...query,
+        exclude_id: sameBoth.id,
+      });
+    expect(excluded.body.map((dance: { id: number }) => dance.id).sort()).toEqual(
+      [sameRef.id, sameName.id].sort(),
+    );
+  });
+
+  it('does not match another reference or a non-CopperKnob URL', async () => {
+    await createChoreo({ step_sheet_link: 'https://www.copperknob.co.uk/stepsheets/ABC123/dance' });
+    for (const step_sheet_link of [
+      'https://www.copperknob.co.uk/stepsheets/OTHER/dance',
+      'https://example.com/stepsheets/ABC123/dance',
+    ]) {
+      const res = await request(app)
+        .get('/api/choreographies/duplicates')
+        .query({ step_sheet_link });
+      expect(res.status).toBe(200);
+      expect(res.body).toEqual([]);
+    }
+  });
 });

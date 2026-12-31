@@ -1,4 +1,5 @@
 import { normalizeStringArray } from '../../utils/choreographyNormalization.ts';
+import { choreographyCopperKnobRef } from './write-operations.ts';
 import { stringifyQueryValue } from './search-operations.ts';
 
 import type { JsonValue } from '../../utils/json-input.ts';
@@ -6,10 +7,11 @@ import type { QueryValue } from './search-operations.ts';
 
 export type Pagination = { page: number; limit: number; offset: number };
 export type DuplicateCriteria = {
-  name: JsonValue;
-  level: JsonValue;
+  name: JsonValue | undefined;
+  level: JsonValue | undefined;
   excludeId: number | null;
   authors: string[];
+  copperknobRef: string | null;
 };
 export type Page<T> = {
   data: T[];
@@ -20,6 +22,8 @@ type DuplicateQuery = {
   level?: QueryValue;
   authors?: QueryValue;
   exclude_id?: QueryValue;
+  step_sheet_link?: QueryValue;
+  copperknob_source_url?: QueryValue;
 };
 
 export function parsePagination(query: { page?: QueryValue; limit?: QueryValue }): Pagination {
@@ -43,10 +47,14 @@ export function normalizeDuplicateQuery(query: DuplicateQuery): DuplicateCriteri
   if (Array.isArray(rawAuthors)) authorValues = rawAuthors;
   else if (rawAuthors) authorValues = [rawAuthors];
   const authors = normalizeStringArray(authorValues);
-  if (!query.name || !query.level || authors.length === 0) return null;
+  const copperknobRef = choreographyCopperKnobRef(
+    query.step_sheet_link ?? null,
+    query.copperknob_source_url ?? null,
+  );
+  if ((!query.name || !query.level || authors.length === 0) && !copperknobRef) return null;
   const parsed = Number.parseInt(stringifyQueryValue(query.exclude_id), 10);
   const excludeId = Number.isFinite(parsed) && parsed > 0 ? parsed : null;
-  return { name: query.name, level: query.level, excludeId, authors };
+  return { name: query.name, level: query.level, excludeId, authors, copperknobRef };
 }
 
 export function combineChoreography<T extends object, I extends object, S extends object>(

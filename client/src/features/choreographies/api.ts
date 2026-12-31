@@ -92,9 +92,18 @@ export async function checkChoreographyDuplicates(
   level: string,
   authors: string[],
   excludeId?: number,
+  stepSheetLink?: string,
+  copperknobSourceUrl?: string,
 ): Promise<DuplicateChoreography[]> {
   const response = await api.get("/choreographies/duplicates", {
-    params: { name, level, authors, exclude_id: excludeId },
+    params: {
+      name,
+      level,
+      authors,
+      exclude_id: excludeId,
+      step_sheet_link: stepSheetLink,
+      copperknob_source_url: copperknobSourceUrl,
+    },
   });
   return response.data;
 }

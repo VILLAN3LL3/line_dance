@@ -10,6 +10,8 @@ const duplicateQuery = z.object({
   level: queryValue,
   authors: queryValue,
   exclude_id: queryValue,
+  step_sheet_link: queryValue,
+  copperknob_source_url: queryValue,
 });
 const searchQuery = z
   .object({

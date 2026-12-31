@@ -112,22 +112,33 @@ export async function findDuplicates({
   level,
   excludeId,
   authors,
+  copperknobRef,
 }: DuplicateCriteria): Promise<DuplicateRow[]> {
-  const placeholders = authors.map(() => 'UPPER(?)').join(', ');
-  const params = [name, level, ...(excludeId ? [excludeId] : []), ...authors];
+  const conditions: string[] = [];
+  const params: unknown[] = [];
+  if (name && level && authors.length > 0) {
+    const placeholders = authors.map(() => 'UPPER(?)').join(', ');
+    conditions.push(`(UPPER(c.name) = UPPER(?)
+      AND UPPER(l.name) = UPPER(?)
+      AND c.id IN (
+        SELECT ca.choreography_id
+        FROM choreography_authors ca
+        JOIN authors a ON a.id = ca.author_id
+        WHERE UPPER(a.name) IN (${placeholders})
+      ))`);
+    params.push(name, level, ...authors);
+  }
+  if (copperknobRef) {
+    conditions.push('c.copperknob_ref = ?');
+    params.push(copperknobRef);
+  }
+  if (excludeId) params.push(excludeId);
   return allQuery<DuplicateRow>(
     `SELECT c.id, c.name, l.name AS level
      FROM choreographies c
      JOIN levels l ON c.level_id = l.id
-     WHERE UPPER(c.name) = UPPER(?)
-       AND UPPER(l.name) = UPPER(?)
-       ${excludeId ? 'AND c.id != ?' : ''}
-       AND c.id IN (
-         SELECT ca.choreography_id
-         FROM choreography_authors ca
-         JOIN authors a ON a.id = ca.author_id
-         WHERE UPPER(a.name) IN (${placeholders})
-       )`,
+     WHERE (${conditions.join(' OR ')})
+       ${excludeId ? 'AND c.id != ?' : ''}`,
     params,
   );
 }

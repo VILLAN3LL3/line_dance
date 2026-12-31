@@ -52,6 +52,8 @@ export const useSaveWithDuplicateCheck = ({
         data.level,
         data.authors,
         excludeId,
+        data.step_sheet_link,
+        data.copperknob_source_url,
       );
       if (found.length > 0) {
         setDuplicates(found);

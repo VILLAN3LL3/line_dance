@@ -48,6 +48,7 @@ describe("DuplicateChoreographyWarning", () => {
     renderWarning(singleDuplicate);
 
     expect(screen.getByText(/Possible duplicate found/)).toBeInTheDocument();
+    expect(screen.getByText(/same CopperKnob reference/)).toBeInTheDocument();
   });
 
   it("uses plural heading for multiple duplicates", () => {

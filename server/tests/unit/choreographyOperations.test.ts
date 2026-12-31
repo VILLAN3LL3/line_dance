@@ -85,7 +85,13 @@ describe('choreography operations', () => {
         authors: ' Jane ',
         exclude_id: '2',
       }),
-    ).toEqual({ name: 'Dance', level: 'Beginner', authors: ['Jane'], excludeId: 2 });
+    ).toEqual({
+      name: 'Dance',
+      level: 'Beginner',
+      authors: ['Jane'],
+      excludeId: 2,
+      copperknobRef: null,
+    });
     const pagination = parsePagination({ page: '2', limit: '3' });
     expect(pagination).toEqual({ page: 2, limit: 3, offset: 3 });
     expect(formatPage(['x'], pagination, 7).pagination).toEqual({
@@ -100,6 +106,23 @@ describe('choreography operations', () => {
       total: 0,
       totalPages: 0,
     });
+  });
+
+  it('derives duplicate references using the same precedence as choreography writes', () => {
+    const source = 'https://www.copperknob.co.uk/stepsheets/OLD123/source';
+    const sheet = 'https://copperknob.co.uk/stepsheets/new456/sheet';
+    expect(
+      normalizeDuplicateQuery({ step_sheet_link: sheet, copperknob_source_url: source }),
+    ).toMatchObject({ copperknobRef: 'NEW456' });
+    expect(
+      normalizeDuplicateQuery({
+        step_sheet_link: 'https://example.com',
+        copperknob_source_url: source,
+      }),
+    ).toMatchObject({ copperknobRef: 'OLD123' });
+    expect(
+      normalizeDuplicateQuery({ step_sheet_link: 'https://example.com/stepsheets/OLD123' }),
+    ).toBeNull();
   });
 
   it('combines related rows without losing ordering or nullable ratings', () => {

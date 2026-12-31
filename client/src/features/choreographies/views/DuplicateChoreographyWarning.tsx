@@ -24,11 +24,9 @@ export const DuplicateChoreographyWarning: React.FC<DuplicateChoreographyWarning
   return (
     <div className="duplicate-warning" ref={ref}>
       <p>
-        <strong>Possible duplicate{duplicates.length > 1 ? "s" : ""} found</strong> —{" "}
-        {duplicates.length === 1
-          ? "a choreography with the same title, level and an overlapping choreographer already exists"
-          : "choreographies with the same title, level and overlapping choreographers already exist"}
-        :
+        <strong>Possible duplicate{duplicates.length > 1 ? "s" : ""} found</strong> — existing
+        choreographies may have the same CopperKnob reference or the same title, level and an
+        overlapping choreographer :
       </p>
       <ul className="duplicate-warning__list">
         {duplicates.map((d) => (

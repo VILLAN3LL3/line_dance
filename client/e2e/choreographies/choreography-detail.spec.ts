@@ -3,6 +3,35 @@ import { expect, test } from "@playwright/test";
 import { API_BASE, createChoreographyViaApi } from "../helpers/api";
 
 test.describe("Choreography Detail", () => {
+  test("warns before saving a different dance with the same CopperKnob reference", async ({
+    page,
+    request,
+  }) => {
+    const ref = `REF${Date.now()}`;
+    const existing = `Existing reference ${ref}`;
+    const created = await request.post(`${API_BASE}/choreographies`, {
+      data: {
+        name: existing,
+        level: "Beginner",
+        step_sheet_link: `https://www.copperknob.co.uk/stepsheets/${ref}/original`,
+      },
+    });
+    expect(created.ok()).toBeTruthy();
+
+    await page.goto("/choreographies/new");
+    await page.getByLabel("Choreography Name *").fill(`Different title ${ref}`);
+    await page.getByLabel("Official Level *").selectOption({ label: "INTERMEDIATE" });
+    await page.getByRole("tab", { name: "Links" }).click();
+    await page
+      .getByLabel("Step Sheet Link")
+      .fill(`https://copperknob.co.uk/stepsheets/${ref}/other`);
+    await page.getByRole("button", { name: "Save Choreography" }).click();
+
+    await expect(page.getByText("Possible duplicate found")).toBeVisible();
+    await expect(page.getByRole("link", { name: existing })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Save anyway" })).toBeVisible();
+  });
+
   test("shows backend field issues and saves after correcting them", async ({ page }) => {
     const name = `E2E Validation ${Date.now()}`;
     await page.goto("/choreographies/new");

@@ -36,9 +36,39 @@ describe("useSaveWithDuplicateCheck", () => {
     const { result } = setup(save);
 
     await act(() => result.current.actions.submit(data));
-    expect(checkChoreographyDuplicates).toHaveBeenCalledWith("Waltz", "Beginner", ["Alice"], 3);
+    expect(checkChoreographyDuplicates).toHaveBeenCalledWith(
+      "Waltz",
+      "Beginner",
+      ["Alice"],
+      3,
+      undefined,
+      undefined,
+    );
     expect(save).toHaveBeenCalledWith(data);
     expect(result.current.state).toMatchObject({ isSaving: false, error: null, duplicates: [] });
+  });
+
+  it("passes the current step sheet and source for reference matching", async () => {
+    const form = {
+      ...data,
+      step_sheet_link: "https://www.copperknob.co.uk/stepsheets/ABC123/dance",
+      copperknob_source_url: "https://www.copperknob.co.uk/stepsheets/OLD123/source",
+    };
+    vi.mocked(checkChoreographyDuplicates).mockResolvedValue([duplicate]);
+    const save = vi.fn().mockResolvedValue(undefined);
+    const { result } = setup(save);
+
+    await act(() => result.current.actions.submit(form));
+    expect(checkChoreographyDuplicates).toHaveBeenCalledWith(
+      form.name,
+      form.level,
+      form.authors,
+      3,
+      form.step_sheet_link,
+      form.copperknob_source_url,
+    );
+    expect(save).not.toHaveBeenCalled();
+    expect(result.current.state.duplicates).toEqual([duplicate]);
   });
 
   it("asks for confirmation when duplicates exist and saves after confirming", async () => {
