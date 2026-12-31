@@ -81,6 +81,19 @@ test("imports a selected CopperKnob dance and preserves attribution", async ({ p
   await expect
     .poll(() => sourceFlag.locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBeGreaterThan(0);
+  const flagColors = await sourceFlag.evaluate((flag: HTMLElement) => {
+    const colors = () => ({
+      background: getComputedStyle(flag).backgroundColor,
+      fold: getComputedStyle(flag, "::after").borderTopColor,
+    });
+    const original = colors();
+    flag.style.setProperty("--color-secondary", "#2177bc");
+    const changed = colors();
+    flag.style.removeProperty("--color-secondary");
+    return { original, changed };
+  });
+  expect(flagColors.changed.background).not.toBe(flagColors.original.background);
+  expect(flagColors.changed.fold).not.toBe(flagColors.original.fold);
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 });
     const position = await sourceFlag.evaluate((flag) => {

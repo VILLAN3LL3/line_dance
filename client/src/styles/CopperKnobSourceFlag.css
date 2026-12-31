@@ -6,7 +6,7 @@
   display: inline-flex;
   padding: 6px 28px 6px 6px;
   border-radius: var(--radius-sm) 0 0 var(--radius-sm);
-  background: var(--color-surface);
+  background: color-mix(in srgb, var(--color-secondary) 40%, var(--color-surface));
   box-shadow: var(--shadow);
   line-height: 0;
 }
@@ -15,7 +15,7 @@
   position: absolute;
   top: 100%;
   right: 0;
-  border-top: 6px solid var(--color-border);
+  border-top: 6px solid color-mix(in srgb, var(--color-secondary) 75%, var(--color-text));
   border-right: 12px solid transparent;
   content: "";
 }
