@@ -16,9 +16,16 @@ export interface CopperKnobSearchResult {
   skipped: number;
 }
 
-export interface CopperKnobPopularDance extends CopperKnobDance {
-  rank: number;
+export interface CopperKnobMatchedDance extends CopperKnobDance {
   matches: { id: number; name: string }[];
+}
+
+export interface CopperKnobMatchedSearchResult extends CopperKnobSearchResult {
+  data: CopperKnobMatchedDance[];
+}
+
+export interface CopperKnobPopularDance extends CopperKnobMatchedDance {
+  rank: number;
 }
 
 export interface CopperKnobPopularResult {

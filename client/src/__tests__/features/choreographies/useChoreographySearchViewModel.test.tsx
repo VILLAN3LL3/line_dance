@@ -7,8 +7,10 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 
 import {
   deleteChoreography,
+  fetchCopperKnobStatus,
   getMaxChoreographyCount,
   searchChoreographies,
+  searchCopperKnobWithMatches,
 } from "../../../features/choreographies/api";
 import {
   getAuthors,
@@ -27,6 +29,8 @@ vi.mock("../../../features/choreographies/api", () => ({
   searchChoreographies: vi.fn(),
   deleteChoreography: vi.fn(),
   getMaxChoreographyCount: vi.fn(),
+  fetchCopperKnobStatus: vi.fn(),
+  searchCopperKnobWithMatches: vi.fn(),
 }));
 vi.mock("../../../features/metadata/api", () => ({
   getAuthors: vi.fn(),
@@ -68,6 +72,8 @@ describe("useChoreographySearchViewModel", () => {
     localStorage.clear();
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.mocked(searchChoreographies).mockResolvedValue(page([choreography]) as never);
+    vi.mocked(fetchCopperKnobStatus).mockResolvedValue({ enabled: true });
+    vi.mocked(searchCopperKnobWithMatches).mockResolvedValue({ data: [], skipped: 0 });
     vi.mocked(getMaxChoreographyCount).mockResolvedValue(0);
     vi.mocked(getAuthors).mockResolvedValue([]);
     vi.mocked(getLevels).mockResolvedValue([]);
@@ -198,6 +204,23 @@ describe("useChoreographySearchViewModel", () => {
     vi.mocked(searchChoreographies).mockRejectedValue(new Error("down"));
     const { result } = renderViewModel();
     await waitFor(() => expect(result.current.state.error).toBe("Failed to load choreographies"));
+    expect(fetchCopperKnobStatus).not.toHaveBeenCalled();
+  });
+
+  it("only starts the fallback after an empty text search", async () => {
+    const { result } = renderViewModel();
+    await waitFor(() => expect(result.current.state.isLoading).toBe(false));
+    expect(fetchCopperKnobStatus).not.toHaveBeenCalled();
+    vi.mocked(searchChoreographies).mockResolvedValue(page([]) as never);
+    await act(() => result.current.actions.search({ search: "Example" }));
+    await waitFor(() =>
+      expect(searchCopperKnobWithMatches).toHaveBeenCalledWith("Example", "title"),
+    );
+    expect(result.current.state.copperKnobFallback.visible).toBe(true);
+    await act(() => result.current.actions.search({ level: ["Beginner"] }));
+    await waitFor(() => expect(result.current.state.isLoading).toBe(false));
+    expect(result.current.state.copperKnobFallback.visible).toBe(false);
+    expect(searchCopperKnobWithMatches).toHaveBeenCalledTimes(1);
   });
 
   it("shows the detail view for a selected choreography and returns to the list", async () => {

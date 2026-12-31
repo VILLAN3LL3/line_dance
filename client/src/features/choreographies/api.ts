@@ -4,6 +4,7 @@ import type {
   ChoreographyFormData,
   ChoreographyWriteResponse,
   CopperKnobSearchResult,
+  CopperKnobMatchedSearchResult,
   CopperKnobPopularResult,
   CopperKnobDance,
   DuplicateChoreography,
@@ -37,6 +38,16 @@ export async function searchCopperKnob(
 ): Promise<CopperKnobSearchResult> {
   const response = await api.get<CopperKnobSearchResult>("/copperknob/search", {
     params: { q: query, type },
+  });
+  return response.data;
+}
+
+export async function searchCopperKnobWithMatches(
+  query: string,
+  type: "title" | "music",
+): Promise<CopperKnobMatchedSearchResult> {
+  const response = await api.get<CopperKnobMatchedSearchResult>("/copperknob/search", {
+    params: { q: query, type, include_matches: "true" },
   });
   return response.data;
 }

@@ -8,6 +8,8 @@ export type {
   ChoreographySongInput,
   ChoreographyWriteResponse,
   CopperKnobDance,
+  CopperKnobMatchedDance,
+  CopperKnobMatchedSearchResult,
   CopperKnobSearchResult,
   CopperKnobPopularResult,
   CopperKnobPopularDance,

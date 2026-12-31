@@ -6,7 +6,11 @@ import {
   popularResponseSchema,
   searchResponseSchema,
 } from './operations.ts';
-import type { CopperKnobPopularResult } from '../../contracts/api.ts';
+import type {
+  CopperKnobMatchedDance,
+  CopperKnobPopularResult,
+  CopperKnobSearchResult,
+} from '../../contracts/api.ts';
 import type { CopperKnobDance, SearchInput } from './operations.ts';
 
 type Failure = 'disabled' | 'rate_limited' | 'unavailable' | 'invalid_response' | 'not_found';
@@ -57,17 +61,31 @@ async function request(endpoint: string): Promise<Result<unknown>> {
   }
 }
 
-export async function search(
-  input: SearchInput,
-): Promise<Result<{ data: CopperKnobDance[]; skipped: number }>> {
-  const params = new URLSearchParams(input);
+export async function search(input: SearchInput): Promise<Result<CopperKnobSearchResult>> {
+  const { include_matches, ...searchInput } = input;
+  const params = new URLSearchParams(searchInput);
   const result = await request(`stepsheets/search?${params}`);
   if ('error' in result) return result;
   const parsed = searchResponseSchema.safeParse(result.value);
   if (!parsed.success) return { error: 'invalid_response' };
   const { data, skipped } = parseDanceItems(parsed.data.data);
   if (skipped) process.stderr.write(`[copperknob] Skipped ${skipped} unidentifiable result(s)\n`);
-  return { value: { data: data.map(({ dance }) => dance), skipped } };
+  const dances = data.map(({ dance }) => dance);
+  return {
+    value: { data: include_matches === 'true' ? await withLocalMatches(dances) : dances, skipped },
+  };
+}
+
+async function withLocalMatches(dances: CopperKnobDance[]): Promise<CopperKnobMatchedDance[]> {
+  const refs = [...new Set(dances.map((dance) => dance.ref))];
+  const matches = await findChoreographiesByRefs(refs);
+  const byRef = new Map<string, { id: number; name: string }[]>();
+  for (const match of matches) {
+    const entries = byRef.get(match.copperknob_ref) ?? [];
+    entries.push({ id: match.id, name: match.name });
+    byRef.set(match.copperknob_ref, entries);
+  }
+  return dances.map((dance) => ({ ...dance, matches: byRef.get(dance.ref) ?? [] }));
 }
 
 export async function mostPopular(): Promise<Result<CopperKnobPopularResult>> {
@@ -77,20 +95,12 @@ export async function mostPopular(): Promise<Result<CopperKnobPopularResult>> {
   if (!parsed.success) return { error: 'invalid_response' };
   const { data, skipped } = parseDanceItems(parsed.data.data);
   if (skipped) process.stderr.write(`[copperknob] Skipped ${skipped} unidentifiable result(s)\n`);
-  const refs = [...new Set(data.map(({ dance }) => dance.ref))];
-  const matches = await findChoreographiesByRefs(refs);
-  const byRef = new Map<string, { id: number; name: string }[]>();
-  for (const match of matches) {
-    const entries = byRef.get(match.copperknob_ref) ?? [];
-    entries.push({ id: match.id, name: match.name });
-    byRef.set(match.copperknob_ref, entries);
-  }
+  const dances = await withLocalMatches(data.map(({ dance }) => dance));
   return {
     value: {
-      data: data.map(({ dance, rank }) => ({
+      data: dances.map((dance, index) => ({
         ...dance,
-        rank,
-        matches: byRef.get(dance.ref) ?? [],
+        rank: data[index].rank,
       })),
       skipped,
     },

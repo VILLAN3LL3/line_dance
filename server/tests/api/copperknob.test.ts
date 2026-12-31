@@ -55,6 +55,48 @@ describe('CopperKnob API', () => {
     );
   });
 
+  it('optionally adds all exact local reference matches without forwarding the option', async () => {
+    vi.mocked(readApiKey).mockResolvedValue('test-search-matches-key');
+    const level = '(SELECT id FROM levels WHERE name = ?)';
+    const first = await runQuery(
+      `INSERT INTO choreographies (name, level_id, copperknob_ref) VALUES (?, ${level}, ?)`,
+      ['Existing one', 'BEGINNER', dance.ref],
+    );
+    const second = await runQuery(
+      `INSERT INTO choreographies (name, level_id, copperknob_ref) VALUES (?, ${level}, ?)`,
+      ['Existing two', 'BEGINNER', dance.ref],
+    );
+    const other = { ...dance, ref: 'OTHER', url: 'https://www.copperknob.co.uk/stepsheets/OTHER' };
+    vi.mocked(requestApi).mockResolvedValue(new Response(JSON.stringify({ data: [dance, other] })));
+
+    const response = await request(app)
+      .get('/api/copperknob/search')
+      .query({ q: 'Example', type: 'title', include_matches: 'true' });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      data: [
+        {
+          ...dance,
+          matches: [
+            { id: first.id, name: 'Existing one' },
+            { id: second.id, name: 'Existing two' },
+          ],
+        },
+        { ...other, matches: [] },
+      ],
+      skipped: 0,
+    });
+    expect(requestApi).toHaveBeenCalledWith(
+      'test-search-matches-key',
+      'stepsheets/search?q=Example&type=title',
+    );
+    const invalid = await request(app)
+      .get('/api/copperknob/search')
+      .query({ q: 'Example', include_matches: 'invalid' });
+    expect(invalid.status).toBe(400);
+  });
+
   it('accepts numeric and string counts and walls in the same search response', async () => {
     vi.mocked(readApiKey).mockResolvedValue('test-numeric-key');
     const numericDance = {

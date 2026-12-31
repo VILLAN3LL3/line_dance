@@ -18,6 +18,7 @@ import { buildChoreographyEditPath } from "../model/choreography-paths";
 import { choreographyKeys } from "../queryKeys";
 import { useChoreographyCardViewModel } from "./useChoreographyCardViewModel";
 import { useChoreographyTableViewModel } from "./useChoreographyTableViewModel";
+import { useCopperKnobFallback } from "./useCopperKnobFallback";
 import { useSearchBarViewModel } from "./useSearchBarViewModel";
 
 type View = "list" | "detail";
@@ -89,6 +90,10 @@ export const useChoreographySearchViewModel = () => {
   const choreographies = resultsQuery.data?.data ?? [];
   const error = actionError ?? (resultsQuery.isError ? "Failed to load choreographies" : null);
   const isLoading = resultsQuery.isFetching || deleteMutation.isPending;
+  const copperKnobFallback = useCopperKnobFallback(
+    currentFilters,
+    view === "list" && resultsQuery.isSuccess && !isLoading && choreographies.length === 0,
+  );
 
   const search = async (filters: SearchFilters) => {
     setActionError(null);
@@ -149,6 +154,7 @@ export const useChoreographySearchViewModel = () => {
       searchBar,
       table,
       cardViewModel,
+      copperKnobFallback,
     },
     actions: {
       search,

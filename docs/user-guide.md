@@ -8,6 +8,11 @@ indicates open content. Native selection fields use the browser's own controls.
 ## Choreography Search & Catalog
 
 - Search and filter by name, level, step figures, tags (include/exclude), authors, and max count.
+- When a name or song/artist search finds no local choreographies and CopperKnob is enabled, the
+  app automatically shows possible CopperKnob dances in the same card format as the popular dances.
+  If both fields are filled, both are searched separately and duplicate references are combined.
+  Other local filters do not apply to these suggestions; a matching reference already in the
+  collection links to the existing dance instead of offering to add it.
 - Step figure matching modes: `all`, `any`, `exact` — all three are hierarchy-aware.
 - Use `up to max level` instead of selecting individual levels.
 - The toolbar shows the result count after every search.

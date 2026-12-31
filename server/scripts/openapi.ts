@@ -134,6 +134,12 @@ export const openApiSpec = {
             in: 'query',
             schema: { type: 'string', enum: ['all', 'title', 'music', 'choreographer'] },
           },
+          {
+            name: 'include_matches',
+            in: 'query',
+            description: 'Include exact local CopperKnob reference matches for each result',
+            schema: { type: 'string', enum: ['true', 'false'], default: 'false' },
+          },
         ],
         responses: {
           200: {
@@ -145,7 +151,12 @@ export const openApiSpec = {
                   properties: {
                     data: {
                       type: 'array',
-                      items: { $ref: '#/components/schemas/CopperKnobDance' },
+                      items: {
+                        anyOf: [
+                          { $ref: '#/components/schemas/CopperKnobDance' },
+                          { $ref: '#/components/schemas/CopperKnobMatchedDance' },
+                        ],
+                      },
                     },
                     skipped: {
                       type: 'integer',
@@ -2245,14 +2256,13 @@ export const openApiSpec = {
         },
         required: ['ref', 'title', 'choreographer', 'count', 'wall', 'level', 'music', 'url'],
       },
-      CopperKnobPopularDance: {
+      CopperKnobMatchedDance: {
         allOf: [
           { $ref: '#/components/schemas/CopperKnobDance' },
           {
             type: 'object',
-            required: ['rank', 'matches'],
+            required: ['matches'],
             properties: {
-              rank: { type: 'integer', minimum: 1 },
               matches: {
                 type: 'array',
                 items: {
@@ -2262,6 +2272,16 @@ export const openApiSpec = {
                 },
               },
             },
+          },
+        ],
+      },
+      CopperKnobPopularDance: {
+        allOf: [
+          { $ref: '#/components/schemas/CopperKnobMatchedDance' },
+          {
+            type: 'object',
+            required: ['rank'],
+            properties: { rank: { type: 'integer', minimum: 1 } },
           },
         ],
       },

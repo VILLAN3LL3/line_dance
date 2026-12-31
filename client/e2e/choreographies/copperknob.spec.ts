@@ -19,6 +19,50 @@ async function primaryColor(page: Page) {
   });
 }
 
+test("suggests CopperKnob dances when a local text search has no matches", async ({
+  page,
+  context,
+}) => {
+  const dance = {
+    ref: "FALLBACK",
+    title: "Suggested dance",
+    choreographer: "Example Dancer",
+    count: "32",
+    wall: "4",
+    level: "Beginner",
+    music: "Example Song - Example Artist",
+    url: "https://www.copperknob.co.uk/stepsheets/FALLBACK/example",
+  };
+  await context.route("**/api/copperknob/status", (route) =>
+    route.fulfill({ json: { enabled: true } }),
+  );
+  await context.route("**/api/copperknob/search?*", (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    expect(params.get("q")).toBe("No matching choreography");
+    expect(params.get("type")).toBe("title");
+    expect(params.get("include_matches")).toBe("true");
+    return route.fulfill({ json: { data: [{ ...dance, matches: [] }], skipped: 0 } });
+  });
+  await context.route("**/api/copperknob/stepsheets/FALLBACK", (route) =>
+    route.fulfill({ json: { data: dance } }),
+  );
+  await page.goto("/");
+  const search = page.getByPlaceholder("Search choreographies by name...");
+  await search.fill("No matching choreography");
+  await search.press("Enter");
+
+  const card = page.locator(".popular__card", { hasText: dance.title });
+  await expect(page.getByText("No choreographies found. Start by adding one!")).toBeVisible();
+  await expect(card).toBeVisible();
+  await expect(card.getByRole("link", { name: "View on CopperKnob" })).toHaveAttribute(
+    "href",
+    dance.url,
+  );
+  const newPage = page.waitForEvent("popup");
+  await card.getByRole("link", { name: "Add to collection" }).click();
+  await expect((await newPage).getByLabel("Choreography Name *")).toHaveValue(dance.title);
+});
+
 test("imports a selected CopperKnob dance and preserves attribution", async ({ page }) => {
   const name = `CopperKnob E2E ${Date.now()}`;
   const url = "https://www.copperknob.co.uk/stepsheets/ABC123/example";

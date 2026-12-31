@@ -3,8 +3,7 @@ import "../../../styles/CopperKnobPopular.css";
 import { useEffect, useRef } from "react";
 
 import { observeIntersection } from "../../../shared/browser/intersection";
-import { AppIcon, LevelBatch } from "../../../shared/ui";
-import type { CopperKnobPopularViewModel } from "../../choreographies";
+import { CopperKnobDanceCard, type CopperKnobPopularViewModel } from "../../choreographies";
 
 function MoreDances({ onShowMore }: { onShowMore: () => void }) {
   const sentinel = useRef<HTMLDivElement>(null);
@@ -43,58 +42,7 @@ export function CopperKnobPopular({ viewModel }: { viewModel: CopperKnobPopularV
       )}
       <ol className="popular__grid">
         {state.dances.map((dance) => (
-          <li
-            className={`popular__card${dance.matches.length === 0 ? " popular__card--not-in-collection" : ""}`}
-            key={`${dance.rank}-${dance.ref}`}
-          >
-            <div className="popular__card-heading">
-              <span className="popular__rank">#{dance.rank}</span>
-              {dance.level && <LevelBatch level={dance.level} className="popular__level" />}
-            </div>
-            <h4>{dance.title || "Untitled dance"}</h4>
-            {dance.choreographer && <p className="popular__detail">{dance.choreographer}</p>}
-            {dance.music && <p className="popular__music">{dance.music}</p>}
-            <div className="popular__meta">
-              {dance.count && <span>{dance.count} counts</span>}
-              {dance.wall && <span>{dance.wall} walls</span>}
-            </div>
-            <div className="popular__actions">
-              {dance.matches.length ? (
-                dance.matches.map((match) => (
-                  <a
-                    className="btn-primary popular__primary"
-                    key={match.id}
-                    href={`/choreographies/${match.id}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`View dance: ${match.name} (ID ${match.id})`}
-                  >
-                    <AppIcon name="view" />
-                    View dance{dance.matches.length > 1 ? ` #${match.id}` : ""}
-                  </a>
-                ))
-              ) : (
-                <a
-                  className="btn-primary popular__primary"
-                  href={`/choreographies/new?copperknobRef=${encodeURIComponent(dance.ref)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <AppIcon name="plus" />
-                  Add to collection
-                </a>
-              )}
-              <a
-                className="popular__source-link"
-                href={dance.url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <AppIcon name="step" />
-                View on CopperKnob
-              </a>
-            </div>
-          </li>
+          <CopperKnobDanceCard key={`${dance.rank}-${dance.ref}`} dance={dance} rank={dance.rank} />
         ))}
       </ol>
       {state.hasMore && <MoreDances onShowMore={actions.showMore} />}

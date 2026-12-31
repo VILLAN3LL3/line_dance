@@ -39,6 +39,7 @@ export const refSchema = z
 export const searchInputSchema = z.object({
   q: z.string().trim().min(1).max(200),
   type: z.enum(['all', 'title', 'music', 'choreographer']).default('all'),
+  include_matches: z.enum(['true', 'false']).optional(),
 });
 
 export type CopperKnobDance = z.output<typeof danceSchema>;
