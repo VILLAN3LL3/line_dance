@@ -12,6 +12,7 @@ import { ChoreographyCardActions } from "./card/ChoreographyCardActions";
 import { ChoreographyCardContent } from "./card/ChoreographyCardContent";
 import { ChoreographyCardTitle } from "./card/ChoreographyCardTitle";
 import { ChoreographyLevelBadge } from "./ChoreographyLevelBadge";
+import { CopperKnobSourceFlag } from "./CopperKnobSourceFlag";
 import { StarRating } from "./StarRating";
 
 interface ChoreographyCardProps {
@@ -72,6 +73,9 @@ export const ChoreographyCard: React.FC<ChoreographyCardProps> = ({
         />
         {learningStatus.date && learningStatusText && (
           <span className="learning-status-date">{learningStatusText}</span>
+        )}
+        {choreography.copperknob_source_url && (
+          <CopperKnobSourceFlag href={choreography.copperknob_source_url} />
         )}
       </div>
     </>

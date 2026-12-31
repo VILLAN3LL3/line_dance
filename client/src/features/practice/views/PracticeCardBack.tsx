@@ -5,6 +5,7 @@ import React, { useState } from "react";
 import { ActionButton, AppIcon, Card } from "../../../shared/ui";
 import type { Choreography, PracticeConfidence, PracticeSummary } from "../../../types";
 import {
+  CopperKnobSourceFlag,
   formatSongLabel,
   getDefaultSong,
   InformationCategoryIcon,
@@ -55,20 +56,15 @@ export const PracticeCardBack: React.FC<PracticeCardBackProps> = ({
         <span className={`practice-due-badge${summary.is_due ? " is-due" : ""}`}>
           {describeNextDue(summary)}
         </span>
+        {choreography.copperknob_source_url && (
+          <CopperKnobSourceFlag href={choreography.copperknob_source_url} />
+        )}
       </div>
     </>
   );
 
   const content = (
     <>
-      {choreography.copperknob_source_url && (
-        <p>
-          Data from{" "}
-          <a href={choreography.copperknob_source_url} target="_blank" rel="noopener noreferrer">
-            CopperKnob
-          </a>
-        </p>
-      )}
       <p>
         <strong>Music:</strong> {defaultSong ? formatSongLabel(defaultSong) : "No song"}
       </p>

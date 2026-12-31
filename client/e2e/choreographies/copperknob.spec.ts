@@ -74,14 +74,15 @@ test("imports a selected CopperKnob dance and preserves attribution", async ({ p
   await expect(card).toContainText(`${name} (2022)`);
   await expect(card).toContainText("Example Choreographer (USA)");
   await expect(card).toContainText("Another Dancer (DK)");
-  await expect(card.getByRole("link", { name: "CopperKnob", exact: true })).toHaveAttribute(
-    "href",
-    url,
-  );
-  await expect(card.getByRole("link", { name: "CopperKnob", exact: true })).toHaveCSS(
-    "color",
-    expectedColor,
-  );
+  const sourceFlag = card.getByRole("link", { name: "Data from CopperKnob" });
+  await expect(sourceFlag).toHaveAttribute("href", url);
+  await expect(sourceFlag).toHaveAttribute("title", "Data from CopperKnob");
+  await expect(sourceFlag.locator("img")).toBeVisible();
+  await expect
+    .poll(() => sourceFlag.locator("img").evaluate((image: HTMLImageElement) => image.naturalWidth))
+    .toBeGreaterThan(0);
+  await sourceFlag.focus();
+  await expect(sourceFlag).toBeFocused();
   await expect(card.getByRole("link", { name: "Open step sheet in a new tab" })).toHaveCSS(
     "color",
     "rgb(31, 36, 48)",

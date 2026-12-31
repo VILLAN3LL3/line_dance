@@ -30,7 +30,8 @@ indicates open content. Native selection fields use the browser's own controls.
   levels are left unchanged. Review imported values and the expandable original metadata before
   saving; enter unrecognized or ambiguous values manually. Results without a verifiable reference
   and source URL are omitted with a notice.
-  Imported metadata includes a link to the original CopperKnob page. Without a valid key the
+  Imported metadata includes a link to the original CopperKnob page. On choreography and practice
+  cards, select the CopperKnob flag to open the source. Without a valid key the
   search is hidden and CopperKnob stepsheet link checks are skipped.
   Changing the stepsheet to another CopperKnob link updates the dance's reference used for
   matching. If the stepsheet is removed or points elsewhere, the original source reference is

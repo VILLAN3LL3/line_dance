@@ -1,5 +1,6 @@
 export { ChoreographyCard } from "./views/ChoreographyCard";
 export { ChoreographyLevelBadge } from "./views/ChoreographyLevelBadge";
+export { CopperKnobSourceFlag } from "./views/CopperKnobSourceFlag";
 export { ChoreographySearchPage } from "./views/ChoreographySearchPage";
 export {
   useAllChoreographiesQuery,

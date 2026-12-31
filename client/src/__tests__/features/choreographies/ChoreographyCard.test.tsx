@@ -79,6 +79,32 @@ describe("ChoreographyCard", () => {
     vi.unstubAllGlobals();
   });
 
+  it("shows a linked CopperKnob flag only when a source is available", () => {
+    const url = "https://www.copperknob.co.uk/stepsheets/ABC123/example";
+    const onParentClick = vi.fn();
+    const { rerender } = render(
+      <div onClick={onParentClick}>
+        <ChoreographyCard choreography={makeChoreography({ copperknob_source_url: url })} />
+      </div>,
+    );
+
+    const link = screen.getByRole("link", { name: "Data from CopperKnob" });
+    expect(link).toHaveAttribute("href", url);
+    expect(link).toHaveAttribute("title", "Data from CopperKnob");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(link.querySelector("img")).toHaveAttribute("alt", "");
+    fireEvent.click(link);
+    expect(onParentClick).not.toHaveBeenCalled();
+
+    rerender(
+      <div onClick={onParentClick}>
+        <ChoreographyCard choreography={makeChoreography()} />
+      </div>,
+    );
+    expect(screen.queryByRole("link", { name: "Data from CopperKnob" })).toBeNull();
+  });
+
   it("fades overflowing choreographers until clicked and supports collapsing again", () => {
     const originalGetComputedStyle = globalThis.getComputedStyle;
     vi.spyOn(globalThis, "getComputedStyle").mockImplementation((element) => {

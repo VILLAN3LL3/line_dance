@@ -187,6 +187,35 @@ describe("PracticeCardBack", () => {
     days_overdue: 0,
   });
 
+  it("shows a linked CopperKnob flag when the dance has a source", () => {
+    const url = "https://www.copperknob.co.uk/stepsheets/ABC123/example";
+    const { rerender } = render(
+      <PracticeCardBack
+        choreography={{ ...dance, copperknob_source_url: url }}
+        summary={summary}
+        isSaving={false}
+        onPractice={vi.fn()}
+        onShowHistory={vi.fn()}
+      />,
+    );
+    const link = screen.getByRole("link", { name: "Data from CopperKnob" });
+    expect(link).toHaveAttribute("href", url);
+    expect(link).toHaveAttribute("title", "Data from CopperKnob");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+
+    rerender(
+      <PracticeCardBack
+        choreography={dance}
+        summary={summary}
+        isSaving={false}
+        onPractice={vi.fn()}
+        onShowHistory={vi.fn()}
+      />,
+    );
+    expect(screen.queryByRole("link", { name: "Data from CopperKnob" })).toBeNull();
+  });
+
   it("shows the music, restarts and tags, and the practice record", () => {
     render(
       <PracticeCardBack
