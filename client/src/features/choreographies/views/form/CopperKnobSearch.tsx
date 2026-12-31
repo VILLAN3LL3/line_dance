@@ -10,6 +10,14 @@ interface CopperKnobSearchProps {
   onSelect: (dance: CopperKnobDance) => void;
 }
 
+const SEARCH_TYPE_OPTIONS = [
+  { value: "all", label: "All" },
+  { value: "title", label: "Title" },
+  { value: "choreographer", label: "Choreographer" },
+  { value: "music", label: "Music" },
+  { value: "ref", label: "Ref" },
+] as const;
+
 export const CopperKnobSearch: React.FC<CopperKnobSearchProps> = ({
   viewModel,
   sourceUrl,
@@ -111,7 +119,9 @@ export const CopperKnobSearch: React.FC<CopperKnobSearchProps> = ({
                   if (state.query.trim() && !state.isSearching) actions.search();
                 }
               }}
-              placeholder="Title, choreographer or music"
+              placeholder={
+                state.type === "ref" ? "CopperKnob reference" : "Title, choreographer or music"
+              }
               autoComplete="off"
             />
           </div>
@@ -171,7 +181,21 @@ export const CopperKnobSearch: React.FC<CopperKnobSearchProps> = ({
           {state.isSearching ? "Searching..." : "Search CopperKnob"}
         </button>
       </div>
-      {state.error && <p role="alert">CopperKnob search is temporarily unavailable.</p>}
+      <div className="copperknob-search__filter" role="radiogroup" aria-label="Search in">
+        {SEARCH_TYPE_OPTIONS.map((option) => (
+          <label key={option.value} className="copperknob-search__filter-option">
+            <input
+              type="radio"
+              name="copperknob-search-type"
+              value={option.value}
+              checked={state.type === option.value}
+              onChange={() => actions.setType(option.value)}
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
+      {state.errorMessage && <p role="alert">{state.errorMessage}</p>}
       {state.skipped > 0 && (
         <p role="status">
           {state.skipped} result(s) could not be shown because their source could not be verified.

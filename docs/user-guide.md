@@ -19,8 +19,9 @@ indicates open content. Native selection fields use the browser's own controls.
 - Choreographer names in cards are limited to two lines, with a fade-out on overflow; click to expand or collapse the full list.
 - Use the 👁️ action on a compact choreography card to open its full detail view in a new tab. Edit opens the form at `/choreographies/:id/edit`; saving or cancelling returns to the detail view at `/choreographies/:id`. Older `?edit=1` links redirect to the edit route.
 - Create, edit, and delete choreographies with ratings (0–5).
-- With a configured CopperKnob API key, search CopperKnob from the choreography form and select
-  a result from the dropdown to fill empty fields. Existing values are kept. Recognized English or
+- With a configured CopperKnob API key, search CopperKnob from the choreography form or select
+  "Ref" to look up a dance directly by its reference. Select a result from the dropdown to fill
+  empty fields. Existing values are kept. Recognized English or
   French dates supply the creation year; clearly separated choreographers and music in the form
   `title - artist`, with optional `: extra information`, are split into fields. For the level, the
   first two words, then the first word, are matched against existing levels; unknown or untranslated

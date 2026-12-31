@@ -3,9 +3,9 @@ import { useState } from "react";
 
 import { getApiErrorMessage } from "../../../shared/http/apiErrors";
 import type { CopperKnobDance } from "../../../types";
-import { fetchCopperKnobStatus, searchCopperKnob } from "../api";
+import { fetchCopperKnobDance, fetchCopperKnobStatus, searchCopperKnob } from "../api";
 
-type SearchType = "all" | "title" | "music" | "choreographer";
+type SearchType = "all" | "title" | "music" | "choreographer" | "ref";
 const statusKey = ["copperknob", "status"] as const;
 
 export function useCopperKnobSearch(initialDance?: CopperKnobDance) {
@@ -16,14 +16,30 @@ export function useCopperKnobSearch(initialDance?: CopperKnobDance) {
   const queryClient = useQueryClient();
   const status = useQuery({ queryKey: statusKey, queryFn: () => fetchCopperKnobStatus() });
   const search = useMutation({
-    mutationFn: (input: { query: string; type: SearchType }) =>
-      searchCopperKnob(input.query, input.type),
+    mutationFn: async (input: { query: string; type: SearchType }) => {
+      if (input.type === "ref") {
+        const dance = await fetchCopperKnobDance(input.query.toUpperCase());
+        return { data: [dance], skipped: 0 };
+      }
+      return searchCopperKnob(input.query, input.type);
+    },
     onError: async (error) => {
       if (getApiErrorMessage(error) === "disabled") {
         await queryClient.invalidateQueries({ queryKey: statusKey });
       }
     },
   });
+  const apiError = search.isError ? getApiErrorMessage(search.error) : null;
+  let errorMessage: string | null = null;
+  if (search.isError && apiError !== "disabled") {
+    if (search.variables?.type === "ref" && apiError === "Invalid CopperKnob reference") {
+      errorMessage = "Enter a valid CopperKnob reference.";
+    } else if (search.variables?.type === "ref" && apiError === "not_found") {
+      errorMessage = "No dance found for this CopperKnob reference.";
+    } else {
+      errorMessage = "CopperKnob search is temporarily unavailable.";
+    }
+  }
   return {
     state: {
       enabled: status.data?.enabled === true,
@@ -36,7 +52,7 @@ export function useCopperKnobSearch(initialDance?: CopperKnobDance) {
       resultsOpen,
       searched: search.isSuccess,
       isSearching: search.isPending,
-      error: search.isError && getApiErrorMessage(search.error) !== "disabled",
+      errorMessage,
     },
     actions: {
       select: setSelected,

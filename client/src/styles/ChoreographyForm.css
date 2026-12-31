@@ -260,6 +260,22 @@ button.choreography-form-tab:focus-visible {
   box-shadow: none;
 }
 
+.copperknob-search__filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 8px;
+}
+
+.copperknob-search__filter-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
 .copperknob-search__submit {
   min-height: 42px;
   white-space: nowrap;
