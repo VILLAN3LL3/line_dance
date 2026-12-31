@@ -147,6 +147,9 @@ decorative; icon-only controls must have an accessible name, and meaningful stat
 Feature-specific mappings belong in their views rather than model data. Native select options
 use text without icons; the dancer in the app title is retained as branding.
 
+Ordinary links use the theme's primary color by default. Navigation and button-style links retain
+their own styles.
+
 ### Personal learning status
 
 Each choreography can be on the personal **wishlist** (`wishlist`) or marked **learned** (`learned`);

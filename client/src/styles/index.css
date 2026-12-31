@@ -48,6 +48,10 @@ body {
   line-height: 1.5;
 }
 
+:where(a[href]) {
+  color: var(--color-primary);
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -282,10 +286,6 @@ a.btn-edit:hover {
 
 .duplicate-warning__list li {
   margin-bottom: 4px;
-}
-
-.duplicate-warning__list a {
-  color: var(--color-primary);
 }
 
 .duplicate-warning__actions {

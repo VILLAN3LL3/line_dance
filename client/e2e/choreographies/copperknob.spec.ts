@@ -1,4 +1,23 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+import {
+  API_BASE,
+  addSessionChoreographyViaApi,
+  createDanceCourseViaApi,
+  createDanceGroupViaApi,
+  createSessionViaApi,
+} from "../helpers/api";
+
+async function primaryColor(page: Page) {
+  return page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.color = "var(--color-primary)";
+    document.body.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+}
 
 test("imports a selected CopperKnob dance and preserves attribution", async ({ page }) => {
   const name = `CopperKnob E2E ${Date.now()}`;
@@ -45,6 +64,8 @@ test("imports a selected CopperKnob dance and preserves attribution", async ({ p
   await expect(page.getByLabel("Choreography Name *")).toHaveValue(name);
   await expect(page.getByLabel("Official Level *")).toHaveValue("BEGINNER");
   await expect(page.getByLabel("Year Created")).toHaveValue("2022");
+  const expectedColor = await primaryColor(page);
+  await expect(page.locator(".copperknob-import__title a")).toHaveCSS("color", expectedColor);
   await page.getByText("Original CopperKnob metadata").click();
   await expect(page.getByText("Beginner Cha Cha", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Save Choreography" }).click();
@@ -57,6 +78,49 @@ test("imports a selected CopperKnob dance and preserves attribution", async ({ p
     "href",
     url,
   );
+  await expect(card.getByRole("link", { name: "CopperKnob", exact: true })).toHaveCSS(
+    "color",
+    expectedColor,
+  );
+  await expect(card.getByRole("link", { name: "Open step sheet in a new tab" })).toHaveCSS(
+    "color",
+    "rgb(31, 36, 48)",
+  );
+});
+
+test("uses the theme link color in tables and course sessions", async ({ page, request }) => {
+  const name = `Link color ${Date.now()}`;
+  const url = "https://www.copperknob.co.uk/stepsheets/WJ7H2LC/papaoutai";
+  const created = await request.post(`${API_BASE}/choreographies`, {
+    data: { name, level: "Beginner", copperknob_source_url: url },
+  });
+  expect(created.ok()).toBeTruthy();
+  const { id } = (await created.json()) as { id: number };
+  const groupId = await createDanceGroupViaApi(request, name);
+  const courseId = await createDanceCourseViaApi(request, groupId, "WS2099", "2099-01-01");
+  const sessionId = await createSessionViaApi(request, courseId, "2099-01-01");
+  await addSessionChoreographyViaApi(request, sessionId, id);
+
+  await page.goto("/");
+  const search = page.getByPlaceholder(/Search choreographies by name/i);
+  await search.fill(name);
+  await search.press("Enter");
+  await page.getByRole("button", { name: "Table", exact: true }).click();
+  const tableLink = page.locator(".choreography-row", { hasText: name }).getByRole("link", {
+    name: "CopperKnob",
+  });
+  await expect(tableLink).toHaveAttribute("href", url);
+  await expect(tableLink).toHaveCSS("color", await primaryColor(page));
+  await page.evaluate(() =>
+    document.documentElement.style.setProperty("--color-primary", "#227755"),
+  );
+  await expect(tableLink).toHaveCSS("color", "rgb(34, 119, 85)");
+
+  await page.goto(`/admin/dance-groups/${groupId}/courses/${courseId}`);
+  await page.getByRole("button", { name: "Manage", exact: true }).click();
+  const sessionLink = page.getByRole("link", { name: "Source: CopperKnob" });
+  await expect(sessionLink).toHaveAttribute("href", url);
+  await expect(sessionLink).toHaveCSS("color", await primaryColor(page));
 });
 
 test("keeps the form usable without a CopperKnob key", async ({ page }) => {
@@ -116,6 +180,11 @@ test("opens a popular dance in a prefilled new tab", async ({ page, context }) =
     "background-image",
     /linear-gradient/,
   );
+  await expect(card.getByRole("link", { name: "Add to collection" })).toHaveCSS(
+    "color",
+    "rgb(255, 255, 255)",
+  );
+  await expect(page.locator(".sidebar-title-link")).toHaveCSS("color", "rgb(255, 255, 255)");
   await expect(card.getByRole("link", { name: "View on CopperKnob" })).toHaveAttribute(
     "href",
     dance.url,

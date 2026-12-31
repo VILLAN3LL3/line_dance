@@ -132,7 +132,6 @@ button.choreography-form-tab:focus-visible {
 }
 
 .copperknob-import__title a {
-  color: var(--color-primary);
   text-underline-offset: 3px;
 }
 
