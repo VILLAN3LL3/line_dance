@@ -7,7 +7,6 @@ import {
   donutBackground,
   formatMonth,
   formatShare,
-  groupMinorItems,
   toBars,
   toDonutSlices,
   toMonthColumns,
@@ -59,29 +58,6 @@ describe("toMonthColumns", () => {
 });
 
 const item = (key: string, count: number) => ({ key, label: key.toUpperCase(), count });
-
-describe("groupMinorItems", () => {
-  it("keeps the most frequent items and sums the rest up as Other, unknown stays last", () => {
-    const grouped = groupMinorItems(
-      [item("a", 5), item("b", 4), item("c", 3), item("d", 2), item("e", 1), item("unknown", 6)],
-      3,
-    );
-    expect(grouped.items.map((entry) => [entry.key, entry.count])).toEqual([
-      ["a", 5],
-      ["b", 4],
-      ["c", 3],
-      ["other", 3],
-      ["unknown", 6],
-    ]);
-    expect(grouped.groupedCount).toBe(2);
-  });
-
-  it("adds no Other without surplus items and drops items without dances", () => {
-    const grouped = groupMinorItems([item("a", 2), item("b", 0), item("unknown", 0)], 3);
-    expect(grouped.items.map((entry) => entry.key)).toEqual(["a"]);
-    expect(grouped.groupedCount).toBe(0);
-  });
-});
 
 describe("toDonutSlices", () => {
   it("assigns the colors in order and closes the circle", () => {

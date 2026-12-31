@@ -97,28 +97,6 @@ export interface DonutSlice {
   endPercent: number;
 }
 
-/**
- * Keeps the `maxNamed` most frequent items and sums the rest up as "Other". Unknown stays an item of
- * its own, last, and does not count towards the limit.
- */
-export function groupMinorItems(
-  items: readonly StatisticsItem[],
-  maxNamed: number,
-): { items: StatisticsItem[]; groupedCount: number } {
-  const named = items.filter((item) => item.key !== UNKNOWN_KEY && item.count > 0);
-  const unknown = items.filter((item) => item.key === UNKNOWN_KEY && item.count > 0);
-  const rest = named.slice(maxNamed);
-  const result: StatisticsItem[] = named.slice(0, maxNamed);
-  if (rest.length > 0) {
-    result.push({
-      key: OTHER_KEY,
-      label: "Other",
-      count: rest.reduce((sum, item) => sum + item.count, 0),
-    });
-  }
-  return { items: [...result, ...unknown], groupedCount: rest.length };
-}
-
 /** The slices of a donut in order; items without dances are left out. */
 export function toDonutSlices(items: readonly StatisticsItem[]): DonutSlice[] {
   const shown = items.filter((item) => item.count > 0);

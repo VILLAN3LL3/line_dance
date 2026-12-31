@@ -207,12 +207,14 @@ first to the last month with data, without gaps: `learned` (by the date of the l
 learned before the first month and are reported as `undated`) and `practices` (practice log entries; interval
 steps are no practice).
 
-On the client, `client/src/features/statistics/` renders level, tempo and genre as donuts (`StatDonut`: CSS
-`conic-gradient`, no chart library; genres beyond the five most frequent are summed up as "Other") and creation
-year and choreographer as bars (`StatBarList`). Both are accessible HTML: the legend or the bar row carries label and numbers as
+On the client, `client/src/features/statistics/` renders level as a donut (`StatDonut`: CSS
+`conic-gradient`, no chart library) and creation year and choreographer as bars (`StatBarList`).
+The API still returns tempo and genre, but the dashboard does not display them. Both chart types
+are accessible HTML: the legend or the bar row carries label and numbers as
 text, the graphic is decoration and the timeline as columns with a table alternative. Its query key lives under
 the `choreographies` root, so a new learning status or practice refreshes the dashboard. The dance search of
-the Personal page is hidden in this section.
+the Personal page is hidden in this section. When CopperKnob popular dances are available, the dashboard and
+popular list use independently scrollable columns on large screens and stack on smaller screens.
 
 ### Practice log and flash cards
 

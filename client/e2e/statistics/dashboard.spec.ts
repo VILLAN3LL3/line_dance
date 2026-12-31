@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { statistics } from "../../src/__tests__/features/statistics/testData";
 import { API_BASE } from "../helpers/api";
 
 test.describe("Repertoire dashboard", () => {
@@ -29,18 +30,15 @@ test.describe("Repertoire dashboard", () => {
 
     await expect(page.getByRole("searchbox", { name: "Search dances by name" })).toHaveCount(0);
     await expect(page.getByRole("region", { name: "By level" })).toBeVisible();
+    await expect(page.locator(".personal-dashboard__panel")).toHaveCount(1);
     const choreographers = page.getByRole("region", { name: "By choreographer" });
     await expect(choreographers.getByText(`Dashboard Author ${suffix}`)).toBeVisible();
     await expect(choreographers.getByText(/2\s*\(\d+ %\)/).first()).toBeVisible();
-    await expect(
-      page.getByRole("region", { name: "By genre" }).getByText(`Genre ${suffix}`),
-    ).toBeVisible();
+    await expect(page.getByRole("region", { name: "By genre" })).toHaveCount(0);
     await expect(
       page.getByRole("region", { name: "By creation year" }).getByText("1999"),
     ).toBeVisible();
-    await expect(
-      page.getByRole("region", { name: "By tempo" }).getByText("100–119 BPM"),
-    ).toBeVisible();
+    await expect(page.getByRole("region", { name: "By tempo" })).toHaveCount(0);
 
     const tableToggle = page.getByText("Show as table");
     const icon = tableToggle.locator("svg");
@@ -52,5 +50,88 @@ test.describe("Repertoire dashboard", () => {
     await tableToggle.click();
     await expect(page.getByRole("table")).toBeHidden();
     await expect(icon).toHaveCSS("transform", "none");
+  });
+
+  test("keeps the desktop columns independently scrollable and stacks them on mobile", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1920, height: 800 });
+    await page.route("**/api/statistics/repertoire", (route) =>
+      route.fulfill({
+        json: {
+          ...statistics,
+          years: Array.from({ length: 60 }, (_, index) => ({
+            key: String(1960 + index),
+            label: String(1960 + index),
+            count: 1,
+          })),
+        },
+      }),
+    );
+    await page.route("**/api/copperknob/status", (route) =>
+      route.fulfill({ json: { enabled: true } }),
+    );
+    await page.route("**/api/copperknob/most-popular", (route) =>
+      route.fulfill({
+        json: {
+          skipped: 0,
+          data: Array.from({ length: 24 }, (_, index) => ({
+            rank: index + 1,
+            ref: `TEST${index}`,
+            title: `Popular ${index + 1}`,
+            url: `https://www.copperknob.co.uk/stepsheets/TEST${index}/dance`,
+            matches: [],
+          })),
+        },
+      }),
+    );
+
+    await page.goto("/personal/dashboard");
+    const dashboard = page.getByRole("region", { name: "Repertoire statistics" });
+    const popular = page.getByRole("region", { name: "CopperKnob popular dances" });
+    await expect(page.getByRole("heading", { name: "Most popular on CopperKnob" })).toBeVisible();
+    await expect(dashboard.getByRole("region", { name: "By level" })).toBeVisible();
+
+    const dashboardBox = await dashboard.boundingBox();
+    const popularBox = await popular.boundingBox();
+    if (!dashboardBox || !popularBox) throw new Error("Dashboard columns are not visible");
+    expect(Math.abs(dashboardBox.y - popularBox.y)).toBeLessThan(2);
+    expect(dashboardBox.x + dashboardBox.width).toBeLessThan(popularBox.x);
+    const levelHeight = await dashboard
+      .getByRole("region", { name: "By level" })
+      .evaluate((element) => element.getBoundingClientRect().height);
+    expect(levelHeight).toBeLessThan(350);
+
+    const dimensions = (element: HTMLElement) => ({
+      height: element.clientHeight,
+      contentHeight: element.scrollHeight,
+    });
+    const dashboardDimensions = await dashboard.evaluate(dimensions);
+    const popularDimensions = await popular.evaluate(dimensions);
+    expect(dashboardDimensions.contentHeight).toBeGreaterThan(dashboardDimensions.height);
+    expect(popularDimensions.contentHeight).toBeGreaterThan(popularDimensions.height);
+    await dashboard.focus();
+    await page.keyboard.press("PageDown");
+    await expect.poll(() => dashboard.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    expect(await popular.evaluate((element) => element.scrollTop)).toBe(0);
+    await dashboard.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+    const dashboardScroll = await dashboard.evaluate((element) => element.scrollTop);
+    await popular.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+    await expect.poll(() => popular.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    expect(await dashboard.evaluate((element) => element.scrollTop)).toBe(dashboardScroll);
+    await expect(popular.getByText("Popular 13", { exact: true })).toBeVisible();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const mobileDashboard = await dashboard.boundingBox();
+    const mobilePopular = await popular.boundingBox();
+    if (!mobileDashboard || !mobilePopular) throw new Error("Dashboard panels are not visible");
+    expect(mobilePopular.y).toBeGreaterThanOrEqual(mobileDashboard.y + mobileDashboard.height);
+    expect(await page.locator(".router-content").evaluate((element) => element.scrollWidth)).toBe(
+      await page.locator(".router-content").evaluate((element) => element.clientWidth),
+    );
   });
 });

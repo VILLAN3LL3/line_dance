@@ -1,4 +1,5 @@
 import "../../../styles/App.css";
+import "../../../styles/PersonalDashboard.css";
 
 import React from "react";
 import { Navigate } from "react-router-dom";
@@ -25,6 +26,8 @@ import { CopperKnobPopular } from "./CopperKnobPopular";
 const PersonalPage: React.FC = () => {
   const { state, actions } = usePersonalViewModel();
   const { activeId, activeSection, choreographies, isLoading, error } = state;
+  const splitDashboard =
+    activeId === "dashboard" && (state.popular.state.enabled || state.popular.state.error);
 
   const handleDelete = (id: number) => {
     if (!confirmAction("Are you sure you want to delete this choreography?")) return;
@@ -50,10 +53,26 @@ const PersonalPage: React.FC = () => {
     );
   } else if (activeId === "dashboard") {
     content = (
-      <>
-        <RepertoireDashboard viewModel={state.statistics} />
-        <CopperKnobPopular viewModel={state.popular} />
-      </>
+      <div className="personal-dashboard">
+        <div
+          className="personal-dashboard__panel"
+          role={splitDashboard ? "region" : undefined}
+          aria-label={splitDashboard ? "Repertoire statistics" : undefined}
+          tabIndex={splitDashboard ? 0 : undefined}
+        >
+          <RepertoireDashboard viewModel={state.statistics} />
+        </div>
+        {splitDashboard && (
+          <div
+            className="personal-dashboard__panel"
+            role="region"
+            aria-label="CopperKnob popular dances"
+            tabIndex={0}
+          >
+            <CopperKnobPopular viewModel={state.popular} />
+          </div>
+        )}
+      </div>
     );
   } else if (activeId === "log") {
     content = <PracticeLogList viewModel={state.practice.log} />;
@@ -80,7 +99,7 @@ const PersonalPage: React.FC = () => {
   }
 
   return (
-    <div className="app">
+    <div className={`app${splitDashboard ? " app--split-dashboard" : ""}`}>
       <header className="app-header">
         <h2>Personal</h2>
       </header>
@@ -89,7 +108,7 @@ const PersonalPage: React.FC = () => {
         <ErrorMessage message={error} />
       )}
 
-      <div className="list-view">
+      <div className={`list-view${splitDashboard ? " list-view--split-dashboard" : ""}`}>
         <h3 id="personal-section-title" className="personal-section-title">
           <AppIcon name={activeSection.id} /> {describeSection(activeSection)}
         </h3>
@@ -108,7 +127,12 @@ const PersonalPage: React.FC = () => {
           </div>
         )}
 
-        <section aria-labelledby="personal-section-title">{content}</section>
+        <section
+          aria-labelledby="personal-section-title"
+          className={splitDashboard ? "personal-dashboard-section" : undefined}
+        >
+          {content}
+        </section>
       </div>
     </div>
   );
