@@ -106,6 +106,10 @@ test("opens a popular dance in a prefilled new tab", async ({ page, context }) =
   );
   await page.goto("/personal/dashboard");
   const card = page.locator(".popular__card", { hasText: dance.title });
+  const softBackground = await page.locator(".popular__source").evaluate((element) => {
+    return getComputedStyle(element).backgroundColor;
+  });
+  await expect(card).toHaveCSS("background-color", softBackground);
   await expect(card.locator(".level-badge")).toHaveClass(/level-color-beginner-base/);
   await expect(card.locator(".level-badge")).toHaveCSS("background-color", "rgb(207, 227, 247)");
   await expect(card.getByRole("link", { name: "Add to collection" })).toHaveCSS(
@@ -127,6 +131,7 @@ test("opens a popular dance in a prefilled new tab", async ({ page, context }) =
     /lucide-footprints/,
   );
   const existing = page.locator(".popular__card", { hasText: "Existing dance" });
+  await expect(existing).toHaveCSS("background-color", "rgb(255, 255, 255)");
   const internalLink = existing.getByRole("link", {
     name: "View dance: A very long dance name (ID 8)",
   });

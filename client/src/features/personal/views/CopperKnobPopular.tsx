@@ -43,7 +43,10 @@ export function CopperKnobPopular({ viewModel }: { viewModel: CopperKnobPopularV
       )}
       <ol className="popular__grid">
         {state.dances.map((dance) => (
-          <li className="popular__card" key={`${dance.rank}-${dance.ref}`}>
+          <li
+            className={`popular__card${dance.matches.length === 0 ? " popular__card--not-in-collection" : ""}`}
+            key={`${dance.rank}-${dance.ref}`}
+          >
             <div className="popular__card-heading">
               <span className="popular__rank">#{dance.rank}</span>
               {dance.level && <LevelBatch level={dance.level} className="popular__level" />}

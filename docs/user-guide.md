@@ -63,7 +63,8 @@ indicates open content. Native selection fields use the browser's own controls.
   independently; on smaller screens they appear one after the other. More entries appear as you
   scroll, or by selecting "Show more dances". A dance
   already in the database is identified by its exact CopperKnob reference, with a link for each
-  match. Otherwise, "Add to collection" opens a prefilled form in a new tab; review the imported
+  match. Cards without a local match have a light violet background; "Add to collection" opens a
+  prefilled form in a new tab, where you can review the imported
   data before saving. Every card also links to the original CopperKnob page.
 - The "Practice log" lists everything you logged by day, newest first. It loads 50 entries at a time; the next ones load automatically when you scroll to the end of the list (or click "Load more"). The search field filters the whole log by dance name, not only the loaded entries. Use the delete button to remove a wrong entry. Dancing in a course session does not count as practice.
 

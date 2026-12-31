@@ -771,6 +771,9 @@ describe("PersonalPage", () => {
         expect(firstMatch).toHaveTextContent("View dance #8");
         expect(firstMatch).not.toHaveTextContent("A very long existing choreography name");
         expect(firstMatch).toHaveClass("btn-primary");
+        expect(firstMatch.closest(".popular__card")).not.toHaveClass(
+          "popular__card--not-in-collection",
+        );
         expect(secondMatch).toHaveAttribute("href", "/choreographies/9");
         expect(secondMatch).toHaveTextContent("View dance #9");
         expect(
@@ -780,6 +783,7 @@ describe("PersonalPage", () => {
           "level-color-beginner-base",
         );
         const add = screen.getAllByRole("link", { name: "Add to collection" })[0];
+        expect(add.closest(".popular__card")).toHaveClass("popular__card--not-in-collection");
         expect(add).toHaveAttribute("href", "/choreographies/new?copperknobRef=REF2");
         expect(add).toHaveAttribute("target", "_blank");
         expect(add).toHaveClass("btn-primary");
